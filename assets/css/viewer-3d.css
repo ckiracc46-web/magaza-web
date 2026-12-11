@@ -1,0 +1,445 @@
+/* ==========================================================================
+   İNCİ HOME — EKOL 3D ODA GÖRÜNTÜLEYİCİ & CANLI RENK KONFİGÜRATÖRÜ STİLLERİ
+   Kurumsal Palet: #FAF9F6 zemin | #FFFFFF kartlar | #111111 metin | #76A832 yeşil
+   ========================================================================== */
+
+.viewer-page-main {
+  padding: 28px 0 72px;
+}
+
+.viewer-top-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.viewer-top-bar h1 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  margin-top: 8px;
+}
+
+.viewer-top-bar p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+/* Oda Seçici Sekme Çubuğu */
+.room-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  padding: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.room-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.22s ease;
+}
+
+.room-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-page);
+}
+
+.room-tab.active {
+  background: var(--brand-green);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(118, 168, 50, 0.28);
+}
+
+.room-tab .tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.room-tab.active .tab-dot {
+  opacity: 1;
+}
+
+/* Ana 3D + Konfigüratör Izgarası */
+.viewer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.72fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* 3D Sahne Kartı */
+.stage-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.stage-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: min(68vh, 640px);
+  min-height: 480px;
+  background: radial-gradient(circle at 50% 40%, #F7F5F0 0%, #EAE6DC 100%);
+  touch-action: none;
+  cursor: grab;
+}
+
+.stage-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+.stage-canvas-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Üst-Sol & Üst-Sağ Sahne Rozetleri */
+.stage-hud-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.stage-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.stage-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-green);
+}
+
+.stage-hint {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
+
+/* Hızlı Kamera Açısı Butonları */
+.camera-presets-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 10px 26px rgba(17, 17, 17, 0.12);
+  max-width: calc(100% - 28px);
+  overflow-x: auto;
+}
+
+.camera-preset-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.camera-preset-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-page);
+}
+
+.camera-preset-btn.active {
+  background: var(--brand-green);
+  color: #FFFFFF;
+}
+
+/* 3D Yükleme Ekranı (Preloader) — İnci Home Logosu + İlerleme Yüzdesi (%) */
+.viewer-preloader {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: rgba(250, 249, 246, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px;
+  text-align: center;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.viewer-preloader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-logo {
+  max-height: 52px;
+  height: 52px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+}
+
+.preloader-room-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.preloader-progress-track {
+  width: min(280px, 80%);
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--border-light);
+  overflow: hidden;
+}
+
+.preloader-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--brand-green) 0%, #8CC242 100%);
+  transition: width 0.18s ease-out;
+}
+
+.preloader-percent {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brand-green);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.preloader-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Canlı Renk & Yüzey Konfigüratörü Paneli */
+.config-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.config-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.config-panel-header h2 {
+  font-size: 18px;
+  margin-top: 6px;
+}
+
+.config-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.config-group:last-of-type {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.config-group.is-hidden {
+  display: none;
+}
+
+.config-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.config-group-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.config-selected-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-green);
+}
+
+.config-slot-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: -4px;
+}
+
+.color-swatches-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 7px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.color-swatch-btn:hover {
+  border-color: var(--brand-green-border);
+  background: #FFFFFF;
+}
+
+.color-swatch-btn.active {
+  border-color: var(--brand-green);
+  background: var(--brand-green-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(118, 168, 50, 0.16);
+}
+
+.color-swatch-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  flex-shrink: 0;
+}
+
+.config-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+.config-footer-actions .btn {
+  width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .viewer-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage-canvas-wrap {
+    height: min(62vh, 540px);
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 768px) {
+  .viewer-page-main {
+    padding: 18px 0 56px;
+  }
+
+  .room-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .room-tab {
+    justify-content: center;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+
+  .stage-canvas-wrap {
+    height: 420px;
+    min-height: 380px;
+  }
+
+  .stage-hint {
+    display: none;
+  }
+
+  .camera-presets-bar {
+    bottom: 12px;
+    padding: 5px;
+    gap: 4px;
+  }
+
+  .camera-preset-btn {
+    padding: 7px 12px;
+    font-size: 11.5px;
+  }
+
+  .config-panel {
+    padding: 18px;
+  }
+}

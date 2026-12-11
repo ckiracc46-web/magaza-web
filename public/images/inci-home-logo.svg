@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none" role="img" aria-label="İnci Home Logo">
+  <!-- Kurumsal İnci Home Amblemi -->
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="56" height="56" rx="15" fill="#76A832"/>
+    <!-- Çatı / Ev formu -->
+    <path d="M12 28.5L28 14.5L44 28.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- İnci küresi -->
+    <circle cx="28" cy="29.5" r="6.2" fill="#FFFFFF"/>
+    <circle cx="26.2" cy="27.8" r="1.8" fill="#DDF0BE"/>
+    <!-- Zarif taban yayı -->
+    <path d="M17.5 41.5C20.5 38.2 24.0 36.8 28 36.8C32.0 36.8 35.5 38.2 38.5 41.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Kurumsal Tipografi -->
+  <text x="72" y="37" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="29" font-weight="700" letter-spacing="-0.6" fill="#111111">inci <tspan fill="#76A832">home</tspan></text>
+  <text x="73.5" y="53" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="3.2" fill="#6B6B6B">EVİNİZİN İNCİSİ</text>
+</svg>

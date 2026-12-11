@@ -1,0 +1,42 @@
+# ==========================================================================
+# İnci Home Showroom — .gitignore
+# 100 MB üzerindeki büyük dosyalar, Blender (.blend) kaynak dosyaları ve
+# geçici/sistem dosyaları Git deposundan hariç tutulur.
+# ==========================================================================
+
+# --- Blender 3D Kaynak ve Yedek Dosyaları ---
+*.blend
+*.blend1
+*.blend2
+*.blend3
+*.blend[0-9]*
+*.blend@
+3d-kaynaklar/*.blend
+
+# --- Büyük Arşiv ve Ham Medya / 100 MB+ Dosyalar ---
+# (GitHub dosya başı 100 MB sınırına takılabilecek ham tasarım/arşiv dosyaları)
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.iso
+*.psd
+*.psb
+*.ai
+*.mov
+*.avi
+*.mkv
+
+# --- Geçici, Önbellek ve Sistem Dosyaları ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.temp
+*.bak
+*.swp
+*.log
+__pycache__/
+*.pyc
+node_modules/
+.vscode/

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İnci Home — Modern Mobilya Showroom</title>
+  <link rel="icon" type="image/svg+xml" href="public/images/favicon.svg">
+  <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/showroom.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="anasayfa.html" class="brand-link" data-brand-logo aria-label="İnci Home Ana Sayfa"></a>
+
+    <nav class="main-nav" aria-label="Ana Menü">
+      <ul>
+        <li><a href="#koleksiyon-1">Koleksiyonlar</a></li>
+        <li><a href="ekol-3d.html">3D Oda Turu</a></li>
+        <li><a href="#uyku-setleri">Uyku Merkezi</a></li>
+        <li><a href="#siparis-sureci">Sipariş Süreci</a></li>
+        <li><a href="#iletisim">İletişim</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="selection-btn" data-open-drawer aria-label="Seçim Listesini Aç">
+        <span class="selection-label">Seçim Listesi</span>
+        <span class="selection-badge" data-selection-count>0</span>
+      </button>
+      <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Menüyü Aç">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#koleksiyon-1">Koleksiyonlar <span>→</span></a>
+  <a href="ekol-3d.html">3D Oda Turu <span>→</span></a>
+  <a href="#uyku-setleri">Uyku Merkezi <span>→</span></a>
+  <a href="#siparis-sureci">Sipariş Süreci <span>→</span></a>
+  <a href="#iletisim">İletişim <span>→</span></a>
+  <button type="button" class="mobile-list-trigger" data-open-drawer>
+    <span>Seçim Listesi</span>
+    <span class="selection-badge" data-selection-count>0</span>
+  </button>
+  <div class="mm-place">Turgut Özal Bulvarı · Onikişubat / Kahramanmaraş</div>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="showroom-hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Evinizin İncisi</span>
+        <h1>Yaşam alanlarınıza <span>ferah</span> ve zamansız dokunuşlar.</h1>
+        <p class="hero-lead">İnci Home showroom koleksiyonlarını keşfedin, kumaş ve parça kombinasyonlarınızı belirleyin, tek tıkla A4 müşteri satış teklifinizi oluşturun.</p>
+        <div class="hero-cta-row">
+          <a href="#koleksiyon-1" class="btn btn-primary btn-lg">Koleksiyonları Keşfet →</a>
+          <a href="ekol-3d.html" class="btn btn-dark btn-lg">3D Oda Turunu Aç</a>
+          <a href="ekol-oturma-urun.html" class="btn btn-secondary btn-lg">Ekol Oturma Grubu</a>
+        </div>
+        <div class="hero-trust">
+          <span>Kumaş &amp; Renk Konfigüratörü</span>
+          <span>Peşin ve Taksitli Fiyat Şeffaflığı</span>
+          <span>Tek Tıkla A4 Satış PDF'i</span>
+        </div>
+      </div>
+
+      <div class="hero-showcase-card">
+        <div class="hero-media-frame">
+          <img src="ekoloturmaodası1.jpg" data-original-src="ekoloturmaodası1.jpg" alt="İnci Home Ekol Oturma Grubu" onerror="window.InciUI && window.InciUI.handleImageError(this, 'Ekol Oturma Grubu', 'ekol.jpg')">
+        </div>
+        <div class="hero-card-caption">
+          <div>
+            <strong>Ekol Oturma Grubu</strong>
+            <small>9 farklı kumaş seçeneği · Anlık teklif PDF'i</small>
+          </div>
+          <a href="ekol-oturma-urun.html" class="btn btn-primary btn-sm">İncele →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KOLEKSİYONLAR VİTRİNİ -->
+  <section class="section-block" id="koleksiyonlar">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Oturma Grupları &amp; Koleksiyonlar</span>
+          <h2>Altı farklı karakter, tek bir showroom anlayışı</h2>
+          <p>Her koleksiyon kendi malzeme dilini, kumaş kartelasını ve mekân kurgusunu taşır. Oturma grubu fiyatlarını inceleyebilir veya ilgili koleksiyona geçebilirsiniz.</p>
+        </div>
+      </div>
+
+      <div class="collections-grid">
+        <!-- Koleksiyon I: Ekol -->
+        <article class="showroom-card" id="koleksiyon-1" data-collection-card="ekol-oturma">
+          <div class="card-media">
+            <span class="card-badge-num">Koleksiyon I</span>
+            <img src="ekol.jpg" data-original-src="ekol.jpg" alt="Ekol Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Ekol Koleksiyonu')">
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <h3 class="card-title">Ekol</h3>
+              <span class="price-pill" data-card-team>3 + 3 + 1 + 1 Takım</span>
+            </div>
+            <p class="card-desc">Görkem, asalet ve sıcak krem hatların asil mimariyle buluşması.</p>
+            <div class="card-meta-bar">
+              <div class="card-price-wrap">
+                <span class="card-price-label">Oturma Grubu Peşin</span>
+                <span class="card-price-value" data-card-cash>89.500 ₺</span>
+              </div>
+              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="ekol.html">Koleksiyonu İncele →</a>
+              <a class="btn btn-secondary" href="ekol-oturma-urun.html">Oturma Grubu</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Koleksiyon II: Okyanus -->
+        <article class="showroom-card" id="koleksiyon-2" data-collection-card="okyanus-oturma">
+          <div class="card-media">
+            <span class="card-badge-num">Koleksiyon II</span>
+            <img src="okyanus.jpg" data-original-src="okyanus.jpg" alt="Okyanus Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Okyanus Koleksiyonu')">
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <h3 class="card-title">Okyanus</h3>
+              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
+            </div>
+            <p class="card-desc">Ferahlık, dinginlik ve özgür anların evinizdeki yansıması.</p>
+            <div class="card-meta-bar">
+              <div class="card-price-wrap">
+                <span class="card-price-label">Oturma Grubu Peşin</span>
+                <span class="card-price-value" data-card-cash>78.900 ₺</span>
+              </div>
+              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="okyanus.html">Koleksiyonu İncele →</a>
+              <a class="btn btn-secondary" href="urun-detay.html?urun=okyanus-oturma">Oturma Grubu</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Koleksiyon III: Pırlanta -->
+        <article class="showroom-card" id="koleksiyon-3" data-collection-card="pirlanta-oturma">
+          <div class="card-media">
+            <span class="card-badge-num">Koleksiyon III</span>
+            <img src="pirlanta.jpg" data-original-src="pirlanta.jpg" alt="Pırlanta Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Pırlanta Koleksiyonu')">
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <h3 class="card-title">Pırlanta</h3>
+              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
+            </div>
+            <p class="card-desc">Işıltı, netlik ve zamansız bir parlaklığın yaşam alanına yansıması.</p>
+            <div class="card-meta-bar">
+              <div class="card-price-wrap">
+                <span class="card-price-label">Oturma Grubu Peşin</span>
+                <span class="card-price-value" data-card-cash>84.900 ₺</span>
+              </div>
+              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="pirlanta.html">Koleksiyonu İncele →</a>
+              <a class="btn btn-secondary" href="urun-detay.html?urun=pirlanta-oturma">Oturma Grubu</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Koleksiyon IV: Alyans -->
+        <article class="showroom-card" id="koleksiyon-4" data-collection-card="alyans-oturma">
+          <div class="card-media">
+            <span class="card-badge-num">Koleksiyon IV</span>
+            <img src="alyans.jpg" data-original-src="alyans.jpg" alt="Alyans Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Alyans Koleksiyonu')">
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <h3 class="card-title">Alyans</h3>
+              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
+            </div>
+            <p class="card-desc">Bağlılığın ve sürekliliğin sade, zarif çizgilerle ifadesi.</p>
+            <div class="card-meta-bar">
+              <div class="card-price-wrap">
+                <span class="card-price-label">Oturma Grubu Peşin</span>
+                <span class="card-price-value" data-card-cash>81.500 ₺</span>
+              </div>
+              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="alyans.html">Koleksiyonu İncele →</a>
+              <a class="btn btn-secondary" href="urun-detay.html?urun=alyans-oturma">Oturma Grubu</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Koleksiyon V: Yıldız -->
+        <article class="showroom-card" id="koleksiyon-5" data-collection-card="yildiz-oturma">
+          <div class="card-media">
+            <span class="card-badge-num">Koleksiyon V</span>
+            <img src="yildiz.jpg" data-original-src="yildiz.jpg" alt="Yıldız Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Yıldız Koleksiyonu')">
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <h3 class="card-title">Yıldız</h3>
+              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
+            </div>
+            <p class="card-desc">Parıltılı detayların gece göğünden ilham alan zarafetle buluşması.</p>
+            <div class="card-meta-bar">
+              <div class="card-price-wrap">
+                <span class="card-price-label">Oturma Grubu Peşin</span>
+                <span class="card-price-value" data-card-cash>86.500 ₺</span>
+              </div>
+              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="yildiz.html">Koleksiyonu İncele →</a>
+              <a class="btn btn-secondary" href="urun-detay.html?urun=yildiz-oturma">Oturma Grubu</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Koleksiyon VI: Atlas -->
+        <article class="showroom-card" id="koleksiyon-6" data-collection-card="atlas-oturma">
+          <div class="card-media">
+            <span class="card-badge-num">Koleksiyon VI</span>
+            <img src="atlas.jpg" data-original-src="atlas.jpg" alt="Atlas Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Atlas Koleksiyonu')">
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <h3 class="card-title">Atlas</h3>
+              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
+            </div>
+            <p class="card-desc">Geniş, kuşatıcı hatların köklü bir dinginlikle tasarlanmış hali.</p>
+            <div class="card-meta-bar">
+              <div class="card-price-wrap">
+                <span class="card-price-label">Oturma Grubu Peşin</span>
+                <span class="card-price-value" data-card-cash>92.500 ₺</span>
+              </div>
+              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="atlas.html">Koleksiyonu İncele →</a>
+              <a class="btn btn-secondary" href="urun-detay.html?urun=atlas-oturma">Oturma Grubu</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- UYKU MERKEZİ -->
+  <section class="section-block section-block--tinted" id="uyku-setleri">
+    <div class="container">
+      <div class="sleep-feature-card">
+        <div class="card-media">
+          <span class="card-badge-num">Koleksiyon VII</span>
+          <img src="uyku-merkezi.jpg" data-original-src="uyku-merkezi.jpg" alt="Uyku Merkezi" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Uyku Merkezi')">
+        </div>
+        <div class="sleep-feature-body">
+          <span class="eyebrow">Uyku Setleri</span>
+          <h2>Uyku Merkezi</h2>
+          <p>Yatak, baza ve başlığıyla eksiksiz, tek bir bütün olarak tasarlanmış konforlu uyku setleri.</p>
+          <div>
+            <a class="btn btn-primary btn-lg" href="uyku-merkezi.html">Koleksiyonu İncele →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FELSEFE -->
+  <section class="section-block" style="padding-bottom:24px;">
+    <div class="container">
+      <div class="philosophy-card">
+        <blockquote>“Sadece mobilya sunmuyoruz; yaşam alanlarınıza ruh, asalet ve yaşanmışlık katacak ferah mekânlar kurguluyoruz.”</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- SİPARİŞ SÜRECİ -->
+  <section class="section-block" id="siparis-sureci">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Sipariş Süreci</span>
+          <h2>Seçimden teslime şeffaf süreç</h2>
+          <p>Kahramanmaraş ve çevre illere özel showroom danışmanlığı, WhatsApp desteği ve tek tıkla A4 satış teklifi.</p>
+        </div>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-card">
+          <span class="flow-step-num">01</span>
+          <h3>Koleksiyonu keşfedin</h3>
+          <p>Oturma gruplarını inceleyin, parça adetlerini ve kumaş kodunuzu seçin.</p>
+        </div>
+        <div class="flow-card">
+          <span class="flow-step-num">02</span>
+          <h3>Seçim listenize ekleyin</h3>
+          <p>Birden fazla parçayı tek listede toplayın, peşin ve taksit tutarlarını anında görün.</p>
+        </div>
+        <div class="flow-card">
+          <span class="flow-step-num">03</span>
+          <h3>A4 PDF veya WhatsApp</h3>
+          <p>Tek tıkla kurumsal A4 satış teklifi PDF'i alın ya da doğrudan WhatsApp'tan paylaşın.</p>
+        </div>
+        <div class="flow-card">
+          <span class="flow-step-num">04</span>
+          <h3>Onay ve teslimat</h3>
+          <p>Ödeme ve teslimat/kurulum takvimi showroom ekibimizce netleştirilir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" id="iletisim">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="anasayfa.html" class="brand-link" data-brand-logo aria-label="İnci Home"></a>
+        <p>Yaşam alanlarınıza ferahlık, zarafet ve konfor katan modern mobilya showroomu.</p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Showroom Konumu</h4>
+          <p>Turgut Özal Bulvarı</p>
+          <p>Onikişubat / Kahramanmaraş</p>
+        </div>
+        <div class="footer-col">
+          <h4>Keşfet</h4>
+          <a href="#koleksiyon-1">Koleksiyonlar</a>
+          <a href="ekol-3d.html">3D Oda Turu</a>
+          <a href="ekol-oturma-urun.html">Ekol Oturma Grubu</a>
+          <a href="uyku-merkezi.html">Uyku Merkezi</a>
+        </div>
+        <div class="footer-col">
+          <h4>Bize Ulaşın</h4>
+          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%20koleksiyonlar%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp (0506 527 19 46)</a>
+          <a href="https://instagram.com/incihomemaras" target="_blank" rel="noopener">Instagram (@incihomemaras)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>İnci Home © 2026</span>
+      <span>Modern Mobilya Showroom</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data/products.js"></script>
+<script src="assets/js/showroom-ui.js"></script>
+<script src="assets/js/pdf-generator.js"></script>
+<script>
+  // Ana sayfa vitrin kartlarındaki fiyatları merkezi products.js verisinden senkronize et
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.INCI_CATALOG || !window.InciUI) return;
+    document.querySelectorAll('[data-collection-card]').forEach(function (card) {
+      var prodId = card.getAttribute('data-collection-card');
+      var product = window.INCI_CATALOG.getProductById(prodId);
+      if (!product) return;
+      var cashEl = card.querySelector('[data-card-cash]');
+      var instEl = card.querySelector('[data-card-inst]');
+      var teamEl = card.querySelector('[data-card-team]');
+      if (cashEl) cashEl.textContent = window.InciUI.formatTRY(product.pricing.cashPrice);
+      if (teamEl) teamEl.textContent = product.pricing.teamLabel;
+      if (instEl) {
+        var inst9 = window.InciUI.calcInstallmentPlan(product.pricing.cashPrice, 9);
+        instEl.textContent = '9 Taksit: ' + window.InciUI.formatTRY(inst9.monthly) + ' / ay';
+      }
+    });
+  });
+</script>
+</body>
+</html>

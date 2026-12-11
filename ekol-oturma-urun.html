@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inci home — Ekol Oturma Grubu</title>
+  <link rel="icon" type="image/svg+xml" href="public/images/favicon.svg">
+  <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/showroom.css">
+</head>
+<body data-product-id="ekol-oturma">
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="ekol.html" class="header-back" id="headerBackLink"><span class="arrow">←</span> Koleksiyona Dön</a>
+    <a href="anasayfa.html" class="brand-link" data-brand-logo aria-label="İnci Home Ana Sayfa"></a>
+    <div class="header-actions">
+      <button type="button" class="selection-btn" data-open-drawer aria-label="Seçim Listesini Aç">
+        <span class="selection-label">Seçim Listesi</span>
+        <span class="selection-badge" data-selection-count>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="product-page-main">
+  <div class="container" id="productPageRoot">
+    <!-- data/products.js & assets/js/product-page.js tarafından doldurulur -->
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="anasayfa.html" class="brand-link" data-brand-logo aria-label="İnci Home"></a>
+        <p>Turgut Özal Bulvarı, Onikişubat / Kahramanmaraş</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Keşfet</h4>
+          <a href="anasayfa.html">Ana Sayfa</a>
+          <a href="ekol.html">Ekol Koleksiyonu</a>
+          <a href="anasayfa.html#koleksiyon-1">Tüm Koleksiyonlar</a>
+        </div>
+        <div class="footer-col">
+          <h4>Bize Ulaşın</h4>
+          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%20Ekol%20Oturma%20Grubu%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp (0506 527 19 46)</a>
+          <a href="https://instagram.com/incihomemaras" target="_blank" rel="noopener">Instagram (@incihomemaras)</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>İnci Home © 2026</span>
+      <span id="footerProductName">Ekol Oturma Grubu</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data/products.js"></script>
+<script src="assets/js/showroom-ui.js"></script>
+<script src="assets/js/pdf-generator.js"></script>
+<script src="assets/js/product-page.js"></script>
+</body>
+</html>

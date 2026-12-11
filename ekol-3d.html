@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İnci Home — Ekol 3D Oda Turu &amp; Renk Konfigüratörü</title>
+  <link rel="icon" type="image/svg+xml" href="public/images/favicon.svg">
+  <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/showroom.css">
+  <link rel="stylesheet" href="assets/css/viewer-3d.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="anasayfa.html" class="brand-link" data-brand-logo aria-label="İnci Home Ana Sayfa"></a>
+
+    <nav class="main-nav" aria-label="Ana Menü">
+      <ul>
+        <li><a href="anasayfa.html">Ana Sayfa</a></li>
+        <li><a href="ekol.html">Ekol Koleksiyonu</a></li>
+        <li><a href="ekol-3d.html" class="active">3D Oda Turu</a></li>
+        <li><a href="ekol-oturma-urun.html">Fiyat &amp; Teklif PDF</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="selection-btn" data-open-drawer aria-label="Seçim Listesini Aç">
+        <span class="selection-label">Seçim Listesi</span>
+        <span class="selection-badge" data-selection-count>0</span>
+      </button>
+      <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Menüyü Aç">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="anasayfa.html">Ana Sayfa <span>→</span></a>
+  <a href="ekol.html">Ekol Koleksiyonu <span>→</span></a>
+  <a href="ekol-3d.html">3D Oda Turu <span>→</span></a>
+  <a href="ekol-oturma-urun.html">Fiyat &amp; Teklif PDF <span>→</span></a>
+  <button type="button" class="mobile-list-trigger" data-open-drawer>
+    <span>Seçim Listesi</span>
+    <span class="selection-badge" data-selection-count>0</span>
+  </button>
+  <div class="mm-place">Turgut Özal Bulvarı · Onikişubat / Kahramanmaraş</div>
+</div>
+
+<main class="viewer-page-main">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Konum">
+      <a href="anasayfa.html">Ana Sayfa</a>
+      <span>/</span>
+      <a href="ekol.html">Ekol Koleksiyonu</a>
+      <span>/</span>
+      <strong style="color:var(--text-primary);">3D Oda Deneyimi</strong>
+    </nav>
+
+    <div class="viewer-top-bar">
+      <div>
+        <span class="eyebrow">İnteraktif 3D Showroom</span>
+        <h1>Ekol Koleksiyonu 3D Oda Turu</h1>
+        <p>Oda içinde 360° gezinin, hızlı kamera açılarıyla detayları inceleyin ve kumaş/yüzey renklerini canlı olarak deneyin.</p>
+      </div>
+
+      <!-- Oda Seçici Sekme -->
+      <div class="room-switcher" role="tablist" aria-label="3D Oda Seçici">
+        <button type="button" class="room-tab active" role="tab" aria-selected="true" data-room="oturma">
+          <span class="tab-dot"></span>
+          <span>Ekol Oturma Odası</span>
+        </button>
+        <button type="button" class="room-tab" role="tab" aria-selected="false" data-room="yemek">
+          <span class="tab-dot"></span>
+          <span>Ekol Yemek Odası</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="viewer-layout">
+      <!-- 3D Sahne Alanı -->
+      <section class="stage-card" aria-label="3D Oda Sahnesi">
+        <div class="stage-canvas-wrap" id="stageCanvasWrap">
+          <!-- Üst Bilgi Şeridi -->
+          <div class="stage-hud-top">
+            <div class="stage-pill">
+              <span class="stage-pill-dot"></span>
+              <span id="stageRoomBadge">Ekol Oturma Odası</span>
+            </div>
+            <div class="stage-pill stage-hint">
+              Sürükle: Döndür · Kaydır: Yakınlaştır
+            </div>
+          </div>
+
+          <!-- 3D Yükleme Ekranı (Preloader): İnci Home Logosu + % İlerleme -->
+          <div class="viewer-preloader" id="viewerPreloader" role="status" aria-live="polite">
+            <img src="public/images/inci-home-logo.svg" alt="İnci Home" class="preloader-logo">
+            <div class="preloader-room-title" id="preloaderRoomTitle">Ekol Oturma Odası Yükleniyor</div>
+            <div class="preloader-progress-track">
+              <div class="preloader-progress-fill" id="preloaderFill"></div>
+            </div>
+            <div class="preloader-percent" id="preloaderPercent">0%</div>
+            <div class="preloader-sub" id="preloaderSub">Draco sıkıştırmalı 3D oda sahnesi hazırlanıyor...</div>
+          </div>
+
+          <!-- Hızlı Kamera Açısı Butonları -->
+          <div class="camera-presets-bar" id="cameraPresetsBar" aria-label="Hızlı Kamera Açıları"></div>
+        </div>
+      </section>
+
+      <!-- Canlı Renk ve Yüzey Konfigüratörü -->
+      <aside class="config-panel" aria-label="Canlı Renk ve Yüzey Konfigüratörü">
+        <div class="config-panel-header">
+          <div>
+            <span class="eyebrow">Canlı Konfigüratör</span>
+            <h2>Renk &amp; Yüzey Seçimi</h2>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="resetColorsBtn">Sıfırla</button>
+        </div>
+
+        <!-- 1. Ana Kumaş (Kumas_Ana) -->
+        <div class="config-group">
+          <div class="config-group-head">
+            <span class="config-group-title">Ana Kumaş</span>
+            <span class="config-selected-name" data-selected-label="mainFabric">Varsayılan</span>
+          </div>
+          <div class="config-slot-note">Slot: Kumas_Ana · Tüm koltuk/sandalye döşemeleri</div>
+          <div class="color-swatches-grid" data-color-group="mainFabric"></div>
+        </div>
+
+        <!-- 2. Kombin Kırlent (Kumas_Kombin — Oturma Odası) -->
+        <div class="config-group" id="cushionConfigGroup">
+          <div class="config-group-head">
+            <span class="config-group-title">Kombin Kırlent</span>
+            <span class="config-selected-name" data-selected-label="cushionFabric">Varsayılan</span>
+          </div>
+          <div class="config-slot-note">Slot: Kumas_Kombin · Oturma Odası kırlentleri</div>
+          <div class="color-swatches-grid" data-color-group="cushionFabric"></div>
+        </div>
+
+        <!-- 3. Ahşap & Bronz Detaylar (Ahsap_Baza, Masa_Tabla, Ayak_Materyal) -->
+        <div class="config-group">
+          <div class="config-group-head">
+            <span class="config-group-title">Ahşap &amp; Bronz Detaylar</span>
+            <span class="config-selected-name" data-selected-label="woodBronze">Varsayılan</span>
+          </div>
+          <div class="config-slot-note">Slotlar: Ahsap_Baza, Masa_Tabla, Ayak_Materyal</div>
+          <div class="color-swatches-grid" data-color-group="woodBronze"></div>
+        </div>
+
+        <div class="config-footer-actions">
+          <a href="ekol-oturma-urun.html" class="btn btn-primary">Fiyatları Gör &amp; A4 Satış PDF'i Al</a>
+          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%20Ekol%203D%20Oda%20koleksiyonu%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener" class="btn btn-secondary">WhatsApp'tan Bilgi Al</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="anasayfa.html" class="brand-link" data-brand-logo aria-label="İnci Home"></a>
+        <p>Yaşam alanlarınıza ferahlık, zarafet ve konfor katan modern mobilya showroomu.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Showroom Konumu</h4>
+          <p>Turgut Özal Bulvarı</p>
+          <p>Onikişubat / Kahramanmaraş</p>
+        </div>
+        <div class="footer-col">
+          <h4>Keşfet</h4>
+          <a href="anasayfa.html">Ana Sayfa</a>
+          <a href="ekol.html">Ekol Koleksiyonu</a>
+          <a href="ekol-oturma-urun.html">Ekol Oturma Grubu</a>
+        </div>
+        <div class="footer-col">
+          <h4>Bize Ulaşın</h4>
+          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%20Ekol%20koleksiyonu%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp (0506 527 19 46)</a>
+          <a href="https://instagram.com/incihomemaras" target="_blank" rel="noopener">Instagram (@incihomemaras)</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>İnci Home © 2026</span>
+      <span>Ekol 3D Showroom</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data/products.js"></script>
+<script src="assets/js/showroom-ui.js"></script>
+<script src="assets/js/pdf-generator.js"></script>
+<script type="module" src="assets/js/ekol-3d-viewer.js"></script>
+</body>
+</html>
