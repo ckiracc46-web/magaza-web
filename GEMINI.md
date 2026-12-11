@@ -1,141 +1,156 @@
 # GEMINI.md — İnci Home Showroom Proje Rehberi
 
-Bu belge, **İnci Home Showroom** web uygulaması ve 3D ürün görselleştirme projesinin klasör yapısını, mimarisini, kurumsal tasarım kurallarını ve geliştirme standartlarını açıklar.
+Bu belge, **İnci Home Showroom** web uygulaması ve 3D ürün görselleştirme projesinin standart klasör yapısını, 3D model dışa aktarma kurallarını, kurumsal tasarım standartlarını ve zorunlu Git senkronizasyon iş akışını tanımlar.
 
 ---
 
 ## 1. Proje Özeti
 
-**İnci Home Showroom**, Kahramanmaraş (Turgut Özal Bulvarı, Onikişubat) merkezli İnci Home mobilya mağazası için geliştirilmiş, derleme adımı gerektirmeyen (build-free) statik bir web showroom ve interaktif 3D oda turu uygulamasıdır.
+**İnci Home Showroom**, Kahramanmaraş (Turgut Özal Bulvarı, Onikişubat) merkezli İnci Home mobilya mağazası için geliştirilmiş, derleme adımı gerektirmeyen (build-free) statik web showroom ve interaktif 3D oda turu uygulamasıdır.
 
 ### Temel Özellikler
 - **Koleksiyon Vitrini:** 6 ana mobilya koleksiyonu (**Ekol, Okyanus, Pırlanta, Alyans, Yıldız, Atlas**) ve **Uyku Merkezi** (4 uyku seti).
-- **Ürün & Kumaş Konfigüratörü:** 9 farklı kumaş seçeneği (`MT11`, `MT07`, `KT02`, `KT04`, `KT05`, `KT08`, `KT09`, `KT11`, `MT14`), parça bazlı adet seçimi, peşin ve 3/6/9/12 taksit fiyat hesaplaması.
-- **Seçim Listesi (Sepet/Teklif Çekmecesi):** Tarayıcı `localStorage` (`inciHomeSelections`) üzerinde kalıcı seçim listesi ve WhatsApp teklif aktarımı.
-- **Dinamik Çok Sayfalı A4 Satış Teklifi PDF:** `jsPDF` ve `html2canvas` (CDN üzerinden isteğe bağlı yüklenir) ile müşteri satış teklifi PDF üretimi.
-- **İnteraktif 3D Oda Turu (`ekol-3d.html`):** Three.js + `GLTFLoader` + `DRACOLoader` + `RoomEnvironment` ile 360° kapalı oda içi gezinti, hızlı kamera açıları ve canlı renk/malzeme değiştirme (`Kumas_Ana`, `Kumas_Kombin`, `Ahsap_Baza`, `Masa_Tabla`, `Ayak_Materyal`).
-- **Blender 3D Üretim Hattı:** Python (`bpy`) script'leri ile modüler 3D mobilya üretimi ve Draco sıkıştırmalı `.glb` dışa aktarımı.
+- **Ürün & Kumaş Konfigüratörü:** 9 kumaş seçeneği (`MT11`, `MT07`, `KT02`, `KT04`, `KT05`, `KT08`, `KT09`, `KT11`, `MT14`), parça bazlı adet seçimi, peşin ve 3/6/9/12 taksit hesaplaması.
+- **Seçim Listesi:** Tarayıcı `localStorage` (`inciHomeSelections`) üzerinde kalıcı teklif listesi ve WhatsApp aktarımı.
+- **Dinamik Çok Sayfalı A4 Satış Teklifi PDF:** `jsPDF 2.5.1` + `html2canvas 1.4.1` ile müşteri satış teklifi PDF üretimi (ölçü bilgisi içermez).
+- **İnteraktif 3D Oda Turu (`ekol-3d.html`):** Three.js + `GLTFLoader` + `DRACOLoader` + `RoomEnvironment` ile 360° kapalı oda içi gezinti, kamera ön ayarları ve canlı renk/materyal değiştirme.
 
 ---
 
-## 2. Klasör ve Dosya Yapısı
+## 2. Standart Klasör ve Dosya Yapısı
+
+Proje üç net sorumluluk alanına ayrılmıştır: **Web Uygulaması**, **Web'e Hazır 3D Modeller (`public/models/`)** ve **Ham 3D Kaynaklar (`3d-kaynaklar/`)**.
 
 ```text
 inci-home-showroom/
-├── GEMINI.md                          # Bu proje rehberi
-├── .gitignore                         # .blend dosyaları, 100 MB+ arşiv/medya ve geçici dosyalar hariç tutulur
-├── _redirects                         # Hosting (Netlify/Cloudflare Pages) kök yönlendirmesi (/ -> /Anasayfa.html)
+├── GEMINI.md                              # Proje rehberi, 3D kuralları ve otomatik Git push talimatı
+├── README.md                              # Depo özeti
+├── .gitignore                             # 3d-kaynaklar/*.blend, *.blend* ve 100 MB+ dosyaları hariç tutar
+├── _redirects                             # Statik hosting kök yönlendirmesi (/ -> /Anasayfa.html)
 ├── .agent/
 │   └── rules/
-│       └── store-design.md            # Kurumsal tasarım, renk paleti, mobil uyumluluk ve kod koruma kuralları
+│       └── store-design.md                # Kurumsal tasarım, renk paleti, mobil uyumluluk ve kod koruma kuralları
 │
-├── anasayfa.html                      # Ana showroom vitrin sayfası (hero, 6 koleksiyon, uyku merkezi, sipariş süreci, iletişim)
-├── ekol.html                          # Koleksiyon I — Ekol (Oturma, Yemek, Yatak Odası + 3D linkler)
-├── okyanus.html                       # Koleksiyon II — Okyanus
-├── pirlanta.html                      # Koleksiyon III — Pırlanta
-├── alyans.html                        # Koleksiyon IV — Alyans
-├── yildiz.html                        # Koleksiyon V — Yıldız
-├── atlas.html                         # Koleksiyon VI — Atlas
-├── uyku-merkezi.html                  # Koleksiyon VII — Uyku Merkezi (4 set)
-├── ekol-oturma-urun.html              # Ekol Oturma Grubu özel detay & konfigüratör sayfası
-├── urun-detay.html                    # Genel dinamik ürün detay sayfası (?urun=... veya ?seri=...&oda=...)
-├── ekol-3d.html                       # Three.js tabanlı Ekol Oturma & Yemek Odası 3D Oda Turu
+├── [Web Sayfaları — Kök Dizin]
+│   ├── anasayfa.html                      # Ana showroom vitrin sayfası
+│   ├── ekol.html                          # Koleksiyon I — Ekol (+ 3D Oda Turu bağlantıları)
+│   ├── okyanus.html                       # Koleksiyon II — Okyanus
+│   ├── pirlanta.html                      # Koleksiyon III — Pırlanta
+│   ├── alyans.html                        # Koleksiyon IV — Alyans
+│   ├── yildiz.html                        # Koleksiyon V — Yıldız
+│   ├── atlas.html                         # Koleksiyon VI — Atlas
+│   ├── uyku-merkezi.html                  # Koleksiyon VII — Uyku Merkezi (4 set)
+│   ├── ekol-oturma-urun.html              # Ekol Oturma Grubu detay & konfigüratör sayfası
+│   ├── urun-detay.html                    # Genel dinamik ürün detay sayfası (?urun=... / ?seri=...&oda=...)
+│   ├── ekol-3d.html                       # Three.js Ekol 3D Oda Turu & Renk Konfigüratörü
+│   ├── *.jpg                              # Koleksiyon kapakları, ürün fotoğrafları ve kumaş kartelaları
+│   └── *.mp4                              # Koleksiyon oda tanıtım videoları
 │
 ├── data/
-│   └── products.js                    # Merkezi ürün kataloğu (window.INCI_CATALOG): marka bilgisi, kumaşlar, taksitler, oturma grupları
+│   └── products.js                        # Merkezi ürün kataloğu (window.INCI_CATALOG)
 │
 ├── assets/
 │   ├── css/
-│   │   ├── showroom.css               # Ana kurumsal tasarım sistemi ve responsive stiller
-│   │   └── viewer-3d.css              # 3D oda görüntüleyici sayfa ve panel stilleri
+│   │   ├── showroom.css                   # Ana kurumsal tasarım sistemi ve responsive stiller
+│   │   └── viewer-3d.css                  # 3D oda görüntüleyici stilleri
 │   └── js/
-│       ├── showroom-ui.js             # Ortak UI bileşenleri, logo/görsel yedekleme, seçim listesi çekmecesi, fiyat/taksit yardımcıları
-│       ├── product-page.js            # Ürün detay sayfası, galeri, kumaş/parça konfigüratörü ve 3D buton kontrol motoru
-│       ├── pdf-generator.js           # Çok sayfalı A4 müşteri teklif PDF oluşturucu (jsPDF + html2canvas)
-│       └── ekol-3d-viewer.js          # Three.js ES modülü: Draco GLB yükleme, oda içi kamera sınırları, canlı materyal renk değişimi
+│       ├── showroom-ui.js                 # Ortak UI, logo/görsel yedekleme, seçim çekmecesi, taksit yardımcıları
+│       ├── product-page.js                # Ürün detay sayfası ve kumaş/parça konfigüratörü motoru
+│       ├── pdf-generator.js               # Çok sayfalı A4 müşteri satış teklifi PDF üreticisi
+│       └── ekol-3d-viewer.js              # Three.js ES modülü (Draco GLB yükleme, kamera sınırları, canlı renk)
 │
 ├── public/
 │   ├── images/
-│   │   ├── inci-home-logo.svg         # Kurumsal marka logosu
-│   │   ├── favicon.svg                # Site ikonu
-│   │   └── apple-touch-icon.png       # iOS/mobil ana ekran ikonu
-│   └── models/
-│       └── ekol/
-│           ├── ekol_oturma_odasi.glb  # Web'de kullanılan Draco sıkıştırmalı 3D oturma odası modeli
-│           └── ekol_yemek_odasi.glb   # Web'de kullanılan Draco sıkıştırmalı 3D yemek odası modeli
+│   │   ├── inci-home-logo.svg             # Kurumsal marka logosu
+│   │   ├── favicon.svg                    # Site ikonu
+│   │   └── apple-touch-icon.png           # Mobil ana ekran ikonu
+│   └── models/                            # YALNIZCA web'e hazır, Draco sıkıştırılmış .glb dosyaları
+│       ├── ekol/
+│       │   ├── ekol_oturma_odasi.glb      # Ekol Oturma Odası web 3D modeli
+│       │   └── ekol_yemek_odasi.glb       # Ekol Yemek Odası web 3D modeli
+│       └── velar/
+│           └── velar_oturma_odasi.glb     # Velar Oturma Odası web 3D modeli
 │
-├── scripts/                           # Blender (bpy) 3D modelleme, sahne birleştirme ve GLB dışa aktarım script'leri
-│   ├── build_ekol_uclu.py             # Ekol 3'lü kanepe modelleme script'i
-│   ├── build_ekol_berjer.py           # Ekol berjer modelleme script'i
-│   ├── build_ekol_orta_sehpa.py       # Ekol orta sehpa modelleme script'i
-│   ├── build_ekol_zigon.py            # Ekol zigon sehpa modelleme script'i
-│   ├── build_ekol_yemek_masa.py       # Ekol yemek masası modelleme script'i
-│   ├── build_ekol_yemek_sandalye.py   # Ekol yemek sandalyesi modelleme script'i
-│   ├── build_ekol_konsol.py           # Ekol konsol & ayna modelleme script'i
-│   ├── assemble_ekol_room.py          # Ekol oturma odası sahne birleştirici
-│   ├── assemble_ekol_dining_room.py   # Ekol yemek odası sahne birleştirici
-│   └── export_ekol_rooms_glb.py       # Blender sahnelerini Draco GLB olarak dışa aktaran ve doğrulayan script
-│
-├── exports/                           # Blender script'lerinin ham GLB dışa aktarım çıktıları
-├── renders/                           # 3D modellerin doğrulama/kontrol render görselleri (*.png)
-├── textures/
-│   └── velar/                         # Velar oturma odası PBR doku haritaları (albedo, normal, roughness)
-├── models/                            # [Git'te hariç] Yerel Blender (.blend / .blend1) kaynak dosyaları
-│
-└── Kök Dizindeki Medya Dosyaları:
-    ├── *.jpg                          # Koleksiyon kapakları, Ekol kanepe/berjer kumaş varyasyonları, oda fotoğrafları ve kumaş kartelaları (kumaskt*.jpg, kumasmt*.jpg)
-    ├── *.mp4                          # Her koleksiyonun oturma/yemek/yatak odası tanıtım videoları
-    └── *.glb                          # Web 3D modelleri (ekol_oturma_odasi.glb, ekol_yemek_odasi.glb, velaroturrmaodası.glb)
+└── 3d-kaynaklar/                          # Ham 3D çalışma dosyaları, dokular, renderlar ve Blender betikleri
+    ├── velar-oturma-odasi.blend           # [Git'te hariç] Velar ham Blender dosyası
+    ├── models/                            # [Git'te hariç] Ekol ham .blend / .blend1 kaynak dosyaları
+    │   ├── ekol/                          # ekol_uclu, ekol_berjer, ekol_orta_sehpa, ekol_zigon, oda sahneleri
+    │   └── ekol_yemek/                    # ekol_yemek_masa, ekol_yemek_sandalye, ekol_konsol
+    ├── textures/
+    │   └── velar/                         # PBR doku haritaları (albedo, normal, roughness)
+    ├── renders/                           # Doğrulama ve kontrol render görselleri (*.png)
+    └── scripts/                           # Blender (bpy) üretim, sahne birleştirme ve GLB dışa aktarım betikleri
+        ├── build_ekol_*.py                # Modüler parça modelleme betikleri
+        ├── assemble_ekol_room.py          # Ekol oturma odası sahne birleştiricisi
+        ├── assemble_ekol_dining_room.py   # Ekol yemek odası sahne birleştiricisi
+        └── export_ekol_rooms_glb.py       # 3d-kaynaklar/models -> public/models Draco GLB dışa aktarım betiği
 ```
 
 ---
 
-## 3. Mimari ve Teknik Yığın
+## 3. 3D Model Dışa Aktarma Kuralları (Blender -> `public/models/`)
 
-| Katman | Teknoloji / Yaklaşım |
-| :--- | :--- |
-| **Frontend** | Saf HTML5, CSS3 (CSS Custom Properties), Vanilla JavaScript (ES5/IIFE ortak modüller + ES Module 3D viewer) |
-| **Tipografi** | Google Fonts — `Poppins` (300, 400, 500, 600, 700) |
-| **3D Görüntüleyici** | Three.js `0.160.0` (jsDelivr CDN `importmap`), `OrbitControls`, `GLTFLoader`, `DRACOLoader`, `RoomEnvironment` |
-| **PDF Üretimi** | `jsPDF 2.5.1` + `html2canvas 1.4.1` (cdnjs üzerinden dinamik yükleme) |
-| **Veri Yönetimi** | Statik katalog (`data/products.js` -> `window.INCI_CATALOG`) + Tarayıcı `localStorage` (`inciHomeSelections`) |
-| **3D Üretim Hattı** | Blender 3.6+ Python API (`bpy`) script'leri (`scripts/*.py`) -> Draco GLB dışa aktarımı |
-| **Yayınlama (Hosting)** | Statik site hosting uyumlu (Netlify / Cloudflare Pages / GitHub Pages; `_redirects` dosyası mevcut) |
+Web performansını ve canlı renk konfigüratörünü korumak için tüm 3D model üretim ve dışa aktarım süreçlerinde aşağıdaki kurallar zorunludur:
 
----
-
-## 4. Kurumsal Tasarım ve Geliştirme Kuralları
-
-Bu projede yapılacak tüm geliştirmelerde [.agent/rules/store-design.md](.agent/rules/store-design.md) kurallarına uyulmalıdır:
-
-### Renk Paleti (`assets/css/showroom.css` `:root`)
-- **Sayfa Arka Planı (`--bg-page`):** `#FAF9F6` (Kırık Beyaz)
-- **Kart & Panel Arka Planı (`--bg-card`):** `#FFFFFF` (Beyaz)
-- **Ana Metin & Başlıklar (`--text-primary`):** `#111111` (Derin Siyah)
-- **Kurumsal Vurgu (`--brand-green`):** `#76A832` (İnci Home Yeşili — üzerinde `#FFFFFF` metin)
-- **Vurgu Hover (`--brand-green-hover`):** `#5C8524` (Koyu Kurumsal Yeşil)
-
-### Kritik İş ve Kod Kuralları
-1. **Ölçü Bilgisi Eklenmez:** Üretici olunmadığı için ürün sayfalarında ve A4 teklif PDF'lerinde ölçü bilgisi yer almaz.
-2. **Mevcut Dosya Adları ve Yönlendirmeler Korunur:** `anasayfa.html`, `_redirects`, koleksiyon HTML sayfaları, `ekol-oturma-urun.html`, `urun-detay.html`, `ekol-3d.html`, mevcut görsel/video dosya adları ve `localStorage` anahtarı (`inciHomeSelections`) bozulmamalıdır.
-3. **3D Entegrasyon Alanı:** `data/products.js` içindeki tüm ürün ve modül nesnelerinde `model_3d_url` alanı yer alır. 3D modeli bulunmayan ürünlerde `null` bırakılır; arayüz yalnızca geçerli bir URL varsa 3D düğmesini etkinleştirir.
-4. **3D Materyal Slot Sözleşmesi:** Canlı renk değiştirmenin çalışması için GLB dışa aktarımlarında `Kumas_Ana`, `Kumas_Kombin`, `Ahsap_Baza`, `Masa_Tabla` ve `Ayak_Materyal` materyal slot isimleri korunmalıdır.
-5. **Büyük Dosya & Git Hijyeni:** `.blend` / `.blend1` kaynak dosyaları ve 100 MB üzerindeki arşiv/medya dosyaları `.gitignore` ile hariç tutulur; yalnızca web için optimize edilmiş `.glb` çıktıları ve web medya dosyaları depoya gönderilir.
+1. **Kaynak ve Çıktı Ayrımı:**
+   - Tüm ham `.blend` / `.blend1` çalışma dosyaları, PBR dokular, kontrol render'ları ve Blender Python (`bpy`) betikleri **`3d-kaynaklar/`** altında tutulur.
+   - Web'de kullanılacak son sıkıştırılmış `.glb` dosyaları doğrudan **`public/models/<koleksiyon>/`** klasörüne dışa aktarılır (kök dizine veya ayrı `exports/` klasörüne kopyalanmaz).
+   - Dosya isimleri web uyumlu küçük harf ASCII karakterlerle adlandırılır (`ekol_oturma_odasi.glb`, `velar_oturma_odasi.glb` vb.).
+2. **Temiz Sahne ve Geometri:**
+   - Yalnızca `MESH` nesneleri dışa aktarılır; `CAMERA`, `LIGHT`, `EMPTY` ve yardımcı nesneler export öncesinde sahneden temizlenir.
+   - Parent altındaki mesh'ler dünya dönüşümü korunarak (`Keep Transform`) parent'tan ayrılır.
+   - Tüm modifier'lar uygulanır (`Apply Modifiers`) ve tüm mesh ölçeklerinin `(1.0, 1.0, 1.0)` olduğu doğrulanır.
+3. **Draco Sıkıştırma ve Boyut Limiti:**
+   - Tüm web `.glb` çıktılarında **Draco mesh sıkıştırma** (`export_draco_mesh_compression_enable=True`, seviye `6`) zorunludur.
+   - Web deneyimi için oda sahnesi `.glb` dosyaları mümkün olduğunca hafif tutulur (hedef `< 10 MB`; GitHub sınırı gereği **hiçbir dosya `100 MB` üzerinde olamaz**).
+4. **Canlı Renk Konfigüratörü Materyal Slot Sözleşmesi:**
+   - `assets/js/ekol-3d-viewer.js` ile canlı materyal değişiminin çalışması için şu slot isimleri korunmalıdır:
+     - `Kumas_Ana` (ana döşeme kumaşı)
+     - `Kumas_Kombin` (kırlent / kombin kumaşı)
+     - `Ahsap_Baza` (ahşap baza / gövde)
+     - `Masa_Tabla` (masa ve sehpa tablası)
+     - `Ayak_Materyal` (ayak ve metal/bronz detaylar)
+5. **Doğrulama ve Katalog Bağlantısı:**
+   - `3d-kaynaklar/scripts/export_ekol_rooms_glb.py` çalıştırıldığında çıktı `.glb` dosyasının JSON başlığı okunarak boyut, üçgen sayısı, Draco uzantısı (`KHR_draco_mesh_compression`) ve materyal slotları doğrulanır.
+   - `data/products.js` içindeki ürün nesnelerinde `model_3d_url` alanı yeni `public/models/...` yolunu göstermelidir; 3D modeli hazır olmayan ürünlerde `null` bırakılır.
 
 ---
 
-## 5. Yerel Çalıştırma ve 3D Model Güncelleme
+## 4. Kurumsal Tasarım ve Kod Kuralları
 
-### Web Sitesini Yerel Olarak Önizleme
-`ekol-3d.html` sayfası ES modülleri ve `.glb` dosyaları yüklediği için `file://` yerine yerel bir HTTP sunucusu ile açılmalıdır:
+Tüm arayüz ve veri geliştirmelerinde [.agent/rules/store-design.md](.agent/rules/store-design.md) kuralları geçerlidir:
+
+- **Renk Paleti (`assets/css/showroom.css`):** `--bg-page: #FAF9F6`, `--bg-card: #FFFFFF`, `--text-primary: #111111`, `--brand-green: #76A832`, `--brand-green-hover: #5C8524`.
+- **Tipografi:** `Poppins` (300–700).
+- **Ölçü Bilgisi Eklenmez:** Üretici olunmadığı için ürün sayfalarında ve A4 teklif PDF'lerinde ölçü bilgisi yer almaz.
+- **Bağlantı ve Dosya Adı Koruması:** `anasayfa.html`, `_redirects`, koleksiyon HTML sayfaları, `ekol-oturma-urun.html`, `urun-detay.html`, `ekol-3d.html` ve `localStorage` anahtarı (`inciHomeSelections`) bozulmamalıdır.
+
+---
+
+## 5. Zorunlu Git ve Otomatik GitHub Senkronizasyon Talimatı
+
+> **ÖNEMLİ KURAL:** Bu projede yapılan **her anlamlı değişiklikten sonra** (kod düzenlemesi, yeni görsel/video ekleme, yeni web `.glb` modeli dışa aktarma, dokümantasyon veya yapılandırma güncellemesi) çalışma alanı mutlaka doğrulanmalı ve aşağıdaki komutlarla otomatik olarak GitHub'a (`origin main`) gönderilmelidir:
+
+```powershell
+git status
+git add -A
+git commit -m "<yapılan değişikliği özetleyen açık commit mesajı>"
+git push origin main
+```
+
+### Push Öncesi Kontrol Listesi
+1. **`.blend` Koruması:** `3d-kaynaklar/*.blend`, `3d-kaynaklar/**/*.blend` ve `*.blend*` dosyalarının `.gitignore` tarafından hariç tutulduğunu ve stage edilmediğini doğrulayın.
+2. **100 MB Dosya Sınırı:** Stage edilen hiçbir dosyanın `100 MB` üzerinde olmadığını kontrol edin; 100 MB üzeri ham medya/arşiv dosyalarını `.gitignore` ile hariç tutun.
+3. **Büyük Medya Gönderimleri:** Tek seferde çok sayıda yüksek boyutlu fotoğraf/video ekleniyorsa bağlantı kopmalarını önlemek için `git config http.version HTTP/1.1` kullanın ve dosyaları mantıklı küçük paketler halinde commit/push edin.
+
+---
+
+## 6. Yerel Önizleme
+
+`ekol-3d.html` sayfası ES modülleri ve `.glb` dosyaları yüklediği için yerel bir HTTP sunucusu üzerinden açılmalıdır:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Ardından tarayıcıdan `http://localhost:8000/anasayfa.html` veya `http://localhost:8000/ekol-3d.html` adresine gidin.
-
-### 3D GLB Modellerini Yeniden Dışa Aktarma (Blender)
-1. Yerel `.blend` dosyaları `models/ekol/` altında tutulur (Git'e gönderilmez).
-2. `scripts/export_ekol_rooms_glb.py` script'i Blender ile çalıştırılarak `exports/` klasörüne Draco sıkıştırmalı `.glb` dosyaları üretilir.
-3. Web uygulaması tarafından kullanılan güncel dosyalar `public/models/ekol/` altına kopyalanır.
+Ardından tarayıcıda `http://localhost:8000/anasayfa.html` veya `http://localhost:8000/ekol-3d.html` adresine gidin.

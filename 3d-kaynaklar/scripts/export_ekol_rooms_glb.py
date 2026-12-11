@@ -1,9 +1,9 @@
 """
 Ekol Oturma Odası & Ekol Yemek Odası — Web Optimize GLB (Draco) Dışa Aktarım Scripti (Blender 3.6)
 
-Kaynaklar:
-- models/ekol/ekol_oda_sahnesi.blend         -> exports/ekol_oturma_odasi.glb
-- models/ekol/ekol_yemek_odasi_sahnesi.blend -> exports/ekol_yemek_odasi.glb
+Kaynaklar ve Hedefler:
+- 3d-kaynaklar/models/ekol/ekol_oda_sahnesi.blend         -> public/models/ekol/ekol_oturma_odasi.glb
+- 3d-kaynaklar/models/ekol/ekol_yemek_odasi_sahnesi.blend -> public/models/ekol/ekol_yemek_odasi.glb
 
 Kurallar:
 - Yalnızca 3D MESH geometrileri ve materyaller dışa aktarılır (CAMERA, LIGHT, EMPTY temizlenir).
@@ -147,9 +147,10 @@ def prepare_and_export(blend_path, out_glb_path, material_renames=None):
 
 def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    project_root = os.path.dirname(script_dir)
-    models_dir = os.path.join(project_root, "models", "ekol")
-    exports_dir = os.path.join(project_root, "exports")
+    sources_root = os.path.dirname(script_dir)       # 3d-kaynaklar/
+    project_root = os.path.dirname(sources_root)     # inci-home-showroom/
+    models_dir = os.path.join(sources_root, "models", "ekol")
+    exports_dir = os.path.join(project_root, "public", "models", "ekol")
 
     jobs = [
         (
