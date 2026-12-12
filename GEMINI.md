@@ -114,29 +114,31 @@ inci-home-showroom/
 
 ---
 
-## 4. Tam Otonom Google Colab 3D Üretim Hattı (`scripts/colab_3d_worker.py`)
+## 4. Tam Otonom Google Colab 3D Üretim Hattı (`scripts/colab_3d_worker.py`) ve Drive-First Kuralı
 
-Fotoğraftan otomatik 3D mobilya ve 1024×1024 PBR kumaş üretimi için aşağıdaki mimari ve kurallar kalıcıdır:
+Fotoğraftan otomatik 3D mobilya ve 1024×1024 PBR kumaş üretimi ile katalog yayını için aşağıdaki mimari ve kurallar kalıcıdır:
 
-1. **Google Drive Kaynak Klasör Sözleşmesi:**
-   - Kök yol: `/content/drive/MyDrive/InciHome_3D/koleksiyonlar/<koleksiyon>/<oda>/`
-   - `<oda>`: `salon`, `kose-salon`, `yemek` veya `yatak`.
-   - Ürün görselleri `<oda>/<urun_foto.jpg>` veya `<oda>/<urun_adi>/<urun_foto.jpg>` biçiminde konulabilir.
-   - Kumaş görselleri ürün içindeki `<urun_adi>/kumaslar/`, oda içindeki `<oda>/kumaslar/` veya koleksiyon içindeki `<koleksiyon>/kumaslar/` klasöründen otomatik keşfedilir.
-2. **İdempotent Üretim ve Kalite Kontrol (QA) Hattı:**
+1. **Google Drive Tek Yetkili Kaynak (Drive-First) Kuralı:**
+   - Web sitesinde yayınlanacak aktif koleksiyon ve odaların tek belirleyicisi Google Drive'daki `/content/drive/MyDrive/InciHome_3D/koleksiyonlar/` klasörüdür (`kaynak_modu: "drive-first"`).
+   - **Yeni Koleksiyonları Sıfırdan Oluşturma:** Drive'da yeni açılan bir koleksiyon (örn. `zirve koleksiyon`, `bulut koleksiyonu`, `diva koleksiyonu`) GitHub'da daha önce hiç bulunmasa bile `colab_3d_worker.py` tarafından sıfırdan oluşturulup `katalog_haritasi.json` içine ve web sitesine otomatik eklenir.
+   - **Drive'da Olmayan Eski Koleksiyonlar (Yedek Korumalı Gizleme):** GitHub'da önceden kalmış ama Drive'da bulunmayan koleksiyonların (örn. `yildiz`) mevcut `.glb` dosyaları **asla silinmez** (yedek olarak depoda korunur). Ancak `katalog_haritasi.json` içindeki `koleksiyonlar` haritası ve aktif `mevcut-odalar` (`aktif: true/false`) listesi yalnızca Drive'daki aktif koleksiyonlardan sıfırdan derlenir; web katalog okuyucusu (`assets/js/ekol-3d-viewer.js`) sitede yalnızca Drive'da karşılığı olan güncel koleksiyonları gösterir.
+2. **İsim Normalizasyonu ve Etiket Okuma Esnekliği:**
+   - **Koleksiyon Kök ID Normalizasyonu:** Klasör adlarının sonundaki `koleksiyon` / `koleksiyonu` / `serisi` ekleri temizlenerek kök anahtar kelime (`bulut`, `diva`, `ekol`, `okyanus`, `velar`, `zirve` vb.) standart ID (`slug`) olarak kullanılır; hem `colab_3d_worker.py` hem de web katalog okuyucusu (`ekol-3d-viewer.js`) önceden var olan modellerle bu kök ID altında otomatik birleştirme yapar (asla çift koleksiyon oluşmaz).
+   - **Oda ve Ürün Etiket Okuma:** Oda ve ürün klasör/dosya adlarında öncelikle köşeli parantez içindeki `[etiket]` (`re.search(r'\[(.*?)\]', ad)`) okunur (örn. `bulut oturma odası [salon]`, `bulut koltuk [uclu_kanepe]`); parantez yoksa klasör/dosya adındaki anahtar kelimelerden (`kose-salon` > `yatak` > `yemek` > `salon` önceliğiyle ve `kanepe`, `berjer`, `sehpa`, `masa`, `sandalye` vb.) tip otomatik tespit edilir.
+   - Ürün görselleri `<oda>/<urun_foto.jpg>` veya `<oda>/<urun_adi>/<urun_foto.jpg>` biçiminde konulabilir; kumaş görselleri ürün/oda/koleksiyon içindeki `kumaslar/` (`Kumaşlar`) klasöründen otomatik keşfedilir.
+3. **İdempotent Üretim ve Kalite Kontrol (QA) Hattı:**
    - Çıktı `.glb` dosyası `public/models/koleksiyonlar/<koleksiyon>/<oda>/<urun_slug>.glb` konumunda zaten varsa yeniden üretilmez (`--force` verilmedikçe).
    - **Arka Plan Temizleme:** `rembg` ile ürün ayrıştırılır ve TripoSR standardında 512×512 nötr kare tuvale ortalanır.
    - **3D Mesh Üretimi:** `stabilityai/TripoSR` GPU modeli ile 3D mesh çıkarılır.
    - **Trimesh QA & Zemin Hizalama:** Bozuk/tekrarlı yüzey ve küçük gürültü parçaları temizlenir, poligon sayısı kontrol edilir (min `500`, hedef üst sınır `45.000`), glTF Y-up eksenine çevrilir, mobilya rolüne göre gerçek dünya metre ölçeğine getirilir, yatayda `(X=0, Z=0)` ortalanır ve taban kesin olarak `Y = 0.0` zemin düzlemine hizalanır. PBR kumaş kaplaması için triplanar/box UV ve `Kumas_Ana` materyal slotu atanır.
-3. **1024×1024 PBR Kumaş Haritası Standardı:**
+4. **1024×1024 PBR Kumaş Haritası Standardı:**
    - `kumaslar/` içindeki her kumaş fotoğrafından `public/models/koleksiyonlar/<koleksiyon>/<oda>/kumaslar/` altına `1024x1024` boyutunda üç harita üretilir:
      - `<kumas_slug>_albedo.jpg`
      - `<kumas_slug>_normal.jpg`
      - `<kumas_slug>_roughness.jpg`
-4. **Katalog Haritası ve İç Mimar Koordinatları:**
-   - Üretilen her yeni mobilya, oda tipine (`salon`, `kose-salon`, `yemek`, `yatak`) ve mobilya rolüne göre çarpışmasız `[x, y, z]` + `rotation_y` iç mimar koordinatlarıyla `public/models/koleksiyonlar/katalog_haritasi.json` dosyasına yazılır (`mevcut-odalar` korunur).
-5. **Otomatik GitHub Push ve GPU Kapatma:**
-   - Yeni dosya üretildiyse `.blend` ve `95 MB` güvenlik kontrollerinin ardından otomatik `git add`, `git commit` ve `git push origin main` çalıştırılır (`GITHUB_TOKEN` ortam değişkeni desteklenir).
+5. **Katalog Haritası, İç Mimar Koordinatları, Otomatik Push ve GPU Kapatma:**
+   - Üretilen her yeni mobilya, oda tipine (`salon`, `kose-salon`, `yemek`, `yatak`) ve mobilya rolüne göre çarpışmasız `[x, y, z]` + `rotation_y` iç mimar koordinatlarıyla `public/models/koleksiyonlar/katalog_haritasi.json` dosyasına yazılır.
+   - Yeni dosya üretildiyse veya Drive aktif koleksiyon listesi değiştiyse `.blend` ve `95 MB` güvenlik kontrollerinin ardından otomatik `git add`, `git commit` ve `git push origin main` çalıştırılır (`GITHUB_TOKEN` ortam değişkeni desteklenir).
    - Betik `finally` bloğunda **`google.colab.runtime.unassign()`** çağırarak GPU oturumunu kendiliğinden kapatır (kota israfını önler).
 
 ---

@@ -76,36 +76,52 @@ TARGET_MAX_FACES = 45000
 
 ROOM_TYPE_ALIASES = {
     "salon": "salon",
+    "salon-takimi": "salon",
     "oturma": "salon",
     "oturma-odasi": "salon",
     "oturma_odasi": "salon",
+    "oturma-grubu": "salon",
+    "koltuk-takimi": "salon",
     "living": "salon",
     "kose-salon": "kose-salon",
     "kose_salon": "kose-salon",
     "kose": "kose-salon",
     "kose-takimi": "kose-salon",
     "kose_takimi": "kose-salon",
+    "kose-koltuk": "kose-salon",
     "yemek": "yemek",
     "yemek-odasi": "yemek",
     "yemek_odasi": "yemek",
+    "yemek-takimi": "yemek",
     "dining": "yemek",
     "yatak": "yatak",
     "yatak-odasi": "yatak",
     "yatak_odasi": "yatak",
+    "yatak-takimi": "yatak",
     "bedroom": "yatak",
+}
+
+COLLECTION_SUFFIX_WORDS = {
+    "koleksiyon",
+    "koleksiyonu",
+    "kolleksiyon",
+    "kolleksiyonu",
+    "collection",
+    "serisi",
+    "seri",
 }
 
 # Türkçe ürün anahtar kelimelerine göre standart gerçek dünya hedef genişlikleri (metre)
 FURNITURE_ROLE_SPECS: List[Tuple[str, List[str], float, float]] = [
     # (role_key, keywords, target_max_horizontal_m, max_height_m)
     ("kose_koltuk", ["kose", "l-koltuk", "l_koltuk", "corner"], 3.05, 1.05),
-    ("uclu_kanepe", ["uclu", "3lu", "3-lu", "kanepe", "koltuk", "sofa"], 2.30, 1.00),
+    ("uclu_kanepe", ["uclu", "3lu", "3-lu", "kanepe", "kanape", "koltuk", "sofa"], 2.30, 1.00),
     ("ikili_kanepe", ["ikili", "2li", "2-li", "loveseat"], 1.85, 1.00),
     ("berjer", ["berjer", "tekli", "armchair", "chair-lounge"], 0.88, 1.05),
-    ("orta_sehpa", ["orta-sehpa", "orta_sehpa", "ortasehpa", "coffee"], 1.25, 0.50),
     ("zigon_sehpa", ["zigon", "yan-sehpa", "yan_sehpa", "side-table"], 0.65, 0.62),
-    ("puf", ["puf", "pouf", "ottoman", "bench", "benc"], 0.85, 0.52),
     ("tv_unitesi", ["tv", "tv-unitesi", "tv_unitesi", "tv-sehpasi", "unite"], 2.10, 0.72),
+    ("orta_sehpa", ["orta-sehpa", "orta_sehpa", "ortasehpa", "coffee", "sehpa"], 1.25, 0.50),
+    ("puf", ["puf", "pouf", "ottoman", "bench", "benc"], 0.85, 0.52),
     ("yemek_masasi", ["yemek-masa", "yemek_masa", "masa", "table"], 2.10, 0.82),
     ("sandalye", ["sandalye", "chair"], 0.56, 0.96),
     ("konsol", ["konsol", "sideboard", "bufe"], 2.05, 0.95),
@@ -193,10 +209,42 @@ def slugify(text: str) -> str:
     return clean.strip("-") or "urun"
 
 
+def normalize_collection_slug(raw_name: str) -> str:
+    """
+    Koleksiyon adındaki 'koleksiyon' / 'koleksiyonu' / 'serisi' eklerini ve [...] etiketlerini
+    temizleyerek kök anahtar kelimeyi standart koleksiyon ID'si (slug) olarak döndürür.
+    Örn: 'ekol koleksiyon' -> 'ekol', 'diva koleksiyonu' -> 'diva', 'Bulut Koleksiyonu' -> 'bulut'
+    """
+    base = strip_bracket_tags(raw_name) or raw_name
+    tokens = [t for t in slugify(base).split("-") if t]
+    filtered = [t for t in tokens if t not in COLLECTION_SUFFIX_WORDS]
+    root_tokens = filtered if filtered else tokens
+    return "-".join(root_tokens) or "koleksiyon"
+
+
+def normalize_collection_label(raw_name: str) -> str:
+    """Kök koleksiyon adından temiz görünen başlık üretir (örn. 'diva koleksiyonu' -> 'Diva Koleksiyonu')."""
+    base = strip_bracket_tags(raw_name) or raw_name
+    raw_words = [w for w in re.split(r"[\s\-_]+", base.strip()) if w]
+    kept = [w for w in raw_words if slugify(w) not in COLLECTION_SUFFIX_WORDS]
+    root_text = " ".join(kept) if kept else normalize_collection_slug(raw_name).replace("-", " ")
+    pretty_root = " ".join(w.capitalize() for w in root_text.split())
+    return f"{pretty_root} Koleksiyonu"
+
+
 def prettify_label(raw_name: str) -> str:
     base = strip_bracket_tags(raw_name) or raw_name
     text = re.sub(r"[-_]+", " ", base).strip()
     return " ".join(word.capitalize() for word in text.split()) if text else "Mobilya"
+
+
+# Anahtar kelime öncelik sırası (kose-salon daima genel salon/koltuk-takimi'ndan önce gelir)
+ROOM_KEYWORD_PRIORITY: List[Tuple[str, List[str]]] = [
+    ("kose-salon", ["kose-salon", "kose-takimi", "kose-koltuk", "kose"]),
+    ("yatak", ["yatak-odasi", "yatak-takimi", "yatak", "bedroom"]),
+    ("yemek", ["yemek-odasi", "yemek-takimi", "yemek", "dining"]),
+    ("salon", ["oturma-odasi", "oturma-grubu", "salon-takimi", "koltuk-takimi", "salon", "oturma", "living"]),
+]
 
 
 def normalize_room_type(folder_name: str) -> Optional[str]:
@@ -205,23 +253,26 @@ def normalize_room_type(folder_name: str) -> Optional[str]:
     Öncelik sırası:
       1) Köşeli parantez içi etiket: ör. 'bulut oturma odası [salon]' -> 'salon'
       2) Tüm klasör adının tam eşleşmesi: ör. 'kose-salon' -> 'kose-salon'
-      3) Klasör adı içinde geçen oda anahtar kelimesi (en uzun eşleşme önce)
+      3) Öncelikli anahtar kelime tespiti (kose-salon > yatak > yemek > salon)
     """
     bracket_tag = extract_bracket_tag(folder_name)
     if bracket_tag:
         tag_slug = slugify(bracket_tag)
         if tag_slug in ROOM_TYPE_ALIASES:
             return ROOM_TYPE_ALIASES[tag_slug]
+        for room_type, kws in ROOM_KEYWORD_PRIORITY:
+            for kw in kws:
+                if re.search(rf"(?:^|-){re.escape(kw)}(?:$|-)", tag_slug):
+                    return room_type
 
     full_slug = slugify(strip_bracket_tags(folder_name) or folder_name)
     if full_slug in ROOM_TYPE_ALIASES:
         return ROOM_TYPE_ALIASES[full_slug]
 
-    # Etiketsiz açıklayıcı klasör isimleri için yedek anahtar kelime eşleşmesi (uzundan kısaya)
-    for alias in sorted(ROOM_TYPE_ALIASES.keys(), key=len, reverse=True):
-        alias_slug = slugify(alias)
-        if re.search(rf"(?:^|-){re.escape(alias_slug)}(?:$|-)", full_slug):
-            return ROOM_TYPE_ALIASES[alias]
+    for room_type, kws in ROOM_KEYWORD_PRIORITY:
+        for kw in kws:
+            if re.search(rf"(?:^|-){re.escape(kw)}(?:$|-)", full_slug):
+                return room_type
 
     return None
 
@@ -680,13 +731,136 @@ def generate_pbr_fabric_maps(
 # ---------------------------------------------------------------------------
 # 4. İç Mimar Koordinat Atama ve katalog_haritasi.json Güncelleme
 # ---------------------------------------------------------------------------
+def _empty_rooms_map() -> Dict[str, Dict[str, Any]]:
+    return {
+        "salon": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
+        "kose-salon": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
+        "yemek": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
+        "yatak": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
+    }
+
+
+def deduplicate_catalog_collections(
+    catalog: Dict[str, Any],
+    allowed_collection_slugs: Optional[set] = None,
+) -> Dict[str, Any]:
+    """
+    Katalogdaki koleksiyonları kök ID (normalize_collection_slug) altında birleştirir;
+    çift kayıtları tekilleştirir.
+
+    Drive-First modu (allowed_collection_slugs verildiğinde):
+      - Yalnızca Google Drive'da aktif olarak bulunan koleksiyonları koleksiyonlar
+        haritasında tutar; Drive'da bulunmayan eski koleksiyonları sitede gizler
+        (ancak GitHub'daki yedek .glb dosyalarına asla dokunmaz).
+      - mevcut-odalar içindeki her kayda aktif: True/False bayrağı işler.
+    """
+    raw_cols = catalog.get("koleksiyonlar") or {}
+    merged_cols: Dict[str, Dict[str, Any]] = {}
+
+    for raw_key, col_val in raw_cols.items():
+        if not isinstance(col_val, dict):
+            continue
+        root_slug = normalize_collection_slug(raw_key)
+        if allowed_collection_slugs is not None and root_slug not in allowed_collection_slugs:
+            continue
+
+        target = merged_cols.get(root_slug)
+        if target is None:
+            target = {
+                "ad": normalize_collection_label(col_val.get("ad") or root_slug),
+                "aciklama": col_val.get("aciklama") or f"{normalize_collection_label(root_slug)} 3D showroom kurgusu.",
+                "urun_sayfasi": col_val.get("urun_sayfasi") or "anasayfa.html",
+                "odalar": _empty_rooms_map(),
+            }
+            merged_cols[root_slug] = target
+        else:
+            if target.get("urun_sayfasi") == "anasayfa.html" and col_val.get("urun_sayfasi"):
+                target["urun_sayfasi"] = col_val["urun_sayfasi"]
+
+        raw_rooms = col_val.get("odalar") or {}
+        for r_key, r_val in raw_rooms.items():
+            if not isinstance(r_val, dict):
+                continue
+            rt = normalize_room_type(r_key) or r_key
+            if rt not in target["odalar"]:
+                target["odalar"][rt] = {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []}
+            dest_room = target["odalar"][rt]
+
+            if r_val.get("mevcut_oda_id") and not dest_room.get("mevcut_oda_id"):
+                dest_room["mevcut_oda_id"] = r_val["mevcut_oda_id"]
+
+            # Mobilyaları id / glb_url bazında tekilleştirerek birleştir
+            existing_by_id = {m.get("id"): m for m in dest_room["mobilyalar"] if m.get("id")}
+            existing_urls = {m.get("glb_url") for m in dest_room["mobilyalar"] if m.get("glb_url")}
+            for item in r_val.get("mobilyalar") or []:
+                iid = item.get("id")
+                iurl = item.get("glb_url")
+                if iid and iid in existing_by_id:
+                    existing_by_id[iid].update(item)
+                elif iurl and iurl in existing_urls:
+                    continue
+                else:
+                    dest_room["mobilyalar"].append(item)
+                    if iid:
+                        existing_by_id[iid] = item
+                    if iurl:
+                        existing_urls.add(iurl)
+
+            # Kumaşları id bazında tekilleştirerek birleştir
+            kmap = {k.get("id"): k for k in dest_room["kumaslar"] if k.get("id")}
+            for kf in r_val.get("kumaslar") or []:
+                if kf.get("id"):
+                    kmap[kf["id"]] = kf
+            dest_room["kumaslar"] = list(kmap.values())
+
+    # mevcut-odalar kayıtlarını Drive-First kuralına göre işaretle ve yalnızca aktif olanları bağla
+    for mevcut in catalog.get("mevcut-odalar") or []:
+        m_col_raw = mevcut.get("koleksiyon")
+        m_rt_raw = mevcut.get("oda_tipi")
+        if not m_col_raw or not m_rt_raw:
+            continue
+        root_slug = normalize_collection_slug(m_col_raw)
+        rt = normalize_room_type(m_rt_raw) or "salon"
+        mevcut["koleksiyon"] = root_slug
+        mevcut["oda_tipi"] = rt
+
+        if allowed_collection_slugs is not None:
+            is_active = root_slug in allowed_collection_slugs
+            mevcut["aktif"] = is_active
+            if not is_active:
+                continue
+        else:
+            mevcut.setdefault("aktif", True)
+            if not mevcut["aktif"]:
+                continue
+
+        col_entry = merged_cols.setdefault(root_slug, {
+            "ad": normalize_collection_label(root_slug),
+            "aciklama": f"{normalize_collection_label(root_slug)} 3D showroom kurgusu.",
+            "urun_sayfasi": "anasayfa.html",
+            "odalar": _empty_rooms_map(),
+        })
+        room_entry = col_entry["odalar"].setdefault(rt, {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []})
+        if not room_entry.get("mevcut_oda_id"):
+            room_entry["mevcut_oda_id"] = mevcut.get("id")
+
+    catalog["koleksiyonlar"] = merged_cols
+    catalog["aktif_koleksiyonlar"] = list(merged_cols.keys())
+    if allowed_collection_slugs is not None:
+        catalog["kaynak_modu"] = "drive-first"
+    return catalog
+
+
 def load_catalog() -> Dict[str, Any]:
     if CATALOG_JSON_PATH.exists():
         with open(CATALOG_JSON_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
+        return deduplicate_catalog_collections(data)
     return {
         "sema_surumu": "2.0",
+        "kaynak_modu": "drive-first",
         "son_guncelleme": "",
+        "aktif_koleksiyonlar": [],
         "mevcut-odalar": [],
         "oda_tipleri": {},
         "ortak_pbr_kumaslar": [],
@@ -694,7 +868,8 @@ def load_catalog() -> Dict[str, Any]:
     }
 
 
-def save_catalog(catalog: Dict[str, Any]) -> None:
+def save_catalog(catalog: Dict[str, Any], allowed_collection_slugs: Optional[set] = None) -> None:
+    deduplicate_catalog_collections(catalog, allowed_collection_slugs=allowed_collection_slugs)
     catalog["son_guncelleme"] = datetime.datetime.now(datetime.timezone.utc).astimezone().isoformat(timespec="seconds")
     CATALOG_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(CATALOG_JSON_PATH, "w", encoding="utf-8") as f:
@@ -730,23 +905,37 @@ def assign_interior_architect_slot(
 
 
 # ---------------------------------------------------------------------------
-# 5. Drive Tarama Motoru
+# 5. Drive Tarama Motoru (Tek Yetkili Kaynak — Drive-First)
 # ---------------------------------------------------------------------------
-def discover_room_tasks(drive_root: Path) -> List[Dict[str, Any]]:
+def discover_drive_catalog(drive_root: Path) -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    /content/drive/MyDrive/InciHome_3D/koleksiyonlar/<koleksiyon>/<oda>/
-    yapısını tarar; her ürün fotoğrafını ve ilişkili kumaslar/ klasörünü toplar.
+    Google Drive'daki /content/drive/MyDrive/InciHome_3D/koleksiyonlar/<koleksiyon>/<oda>/
+    yapısını Tek Yetkili Kaynak (Drive-First) olarak tarar.
+
+    Döndürür:
+      - active_collections: Drive'da aktif olarak bulunan her koleksiyonun kök ID + görünen ad + oda haritası
+      - tasks: Her ürün fotoğrafı ve ilişkili kumaslar/ klasörü için üretim görevi listesi
     """
+    active_collections: Dict[str, Dict[str, Any]] = {}
     tasks: List[Dict[str, Any]] = []
     if not drive_root.exists():
         print(f"[UYARI] Drive kök klasörü bulunamadı: {drive_root}")
-        return tasks
+        return active_collections, tasks
 
     for col_dir in sorted(p for p in drive_root.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        col_clean_name = strip_bracket_tags(col_dir.name) or col_dir.name
-        col_slug = slugify(col_clean_name)
-        col_label = prettify_label(col_clean_name) + " Koleksiyonu"
+        if slugify(strip_bracket_tags(col_dir.name) or col_dir.name) == "kumaslar":
+            continue
+        col_slug = normalize_collection_slug(col_dir.name)
+        col_label = normalize_collection_label(col_dir.name)
         col_fabrics_dir = find_fabrics_dir(col_dir)
+
+        col_meta = active_collections.setdefault(col_slug, {
+            "slug": col_slug,
+            "ad": col_label,
+            "source_dirs": [],
+            "rooms": set(),
+        })
+        col_meta["source_dirs"].append(col_dir.name)
 
         for room_dir in sorted(p for p in col_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
             if slugify(strip_bracket_tags(room_dir.name) or room_dir.name) == "kumaslar":
@@ -756,6 +945,7 @@ def discover_room_tasks(drive_root: Path) -> List[Dict[str, Any]]:
                 print(f"[ATLA] Tanınmayan oda klasörü ({col_dir.name}/{room_dir.name}); desteklenenler: salon, kose-salon, yemek, yatak (örn. 'oda adı [salon]')")
                 continue
 
+            col_meta["rooms"].add(room_type)
             room_fabrics_dir = find_fabrics_dir(room_dir)
 
             # A) Doğrudan oda klasörü içindeki ürün görselleri
@@ -800,6 +990,12 @@ def discover_room_tasks(drive_root: Path) -> List[Dict[str, Any]]:
                     "fabric_dirs": fabric_dirs,
                 })
 
+    return active_collections, tasks
+
+
+def discover_room_tasks(drive_root: Path) -> List[Dict[str, Any]]:
+    """Geriye dönük uyumluluk sarmalayıcısı."""
+    _, tasks = discover_drive_catalog(drive_root)
     return tasks
 
 
@@ -903,15 +1099,76 @@ def unassign_colab_runtime(enabled: bool = True) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 8. Ana Çalışma Hattı
+# 8. Ana Çalışma Hattı (Tek Yetkili Kaynak: Google Drive — Drive-First)
 # ---------------------------------------------------------------------------
-def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) -> Tuple[bool, List[str]]:
-    catalog = load_catalog()
-    tasks = discover_room_tasks(drive_root)
-    print(f"[TARAMA] Toplam {len(tasks)} ürün kaynağı tespit edildi ({drive_root}).")
+def _catalog_fingerprint(cat: Dict[str, Any]) -> str:
+    clone = {k: v for k, v in cat.items() if k != "son_guncelleme"}
+    return json.dumps(clone, ensure_ascii=False, sort_keys=True)
 
-    if not tasks:
+
+def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) -> Tuple[bool, List[str]]:
+    prev_catalog = load_catalog()
+    prev_fingerprint = _catalog_fingerprint(prev_catalog)
+    prev_cols = prev_catalog.get("koleksiyonlar") or {}
+
+    active_collections, tasks = discover_drive_catalog(drive_root)
+    active_slugs = set(active_collections.keys())
+
+    print(
+        f"[TARAMA] Drive-First tarama tamamlandı ({drive_root}): "
+        f"{len(active_slugs)} aktif koleksiyon ({', '.join(sorted(active_slugs)) or 'yok'}), "
+        f"{len(tasks)} ürün kaynağı."
+    )
+
+    if not active_slugs:
+        print("[UYARI] Drive klasöründe aktif koleksiyon bulunamadı; katalog değiştirilmedi (güvenlik koruması).")
         return False, []
+
+    # Eski katalogdaki drive-dışı koleksiyonların .glb dosyaları DİSKTE KORUNUR (asla silinmez),
+    # ancak katalog_haritasi.json'daki 'koleksiyonlar' haritası YALNIZCA Drive'daki aktif
+    # koleksiyonlardan sıfırdan derlenir.
+    catalog = {
+        "sema_surumu": prev_catalog.get("sema_surumu", "2.0"),
+        "kaynak_modu": "drive-first",
+        "son_guncelleme": prev_catalog.get("son_guncelleme", ""),
+        "aciklama": prev_catalog.get(
+            "aciklama",
+            "İnci Home 3D Showroom merkezi katalog haritası (Google Drive Tek Yetkili Kaynak — Drive-First).",
+        ),
+        "aktif_koleksiyonlar": list(active_collections.keys()),
+        "mevcut-odalar": prev_catalog.get("mevcut-odalar", []),
+        "oda_tipleri": prev_catalog.get("oda_tipleri", {}),
+        "ortak_pbr_kumaslar": prev_catalog.get("ortak_pbr_kumaslar", []),
+        "koleksiyonlar": {},
+    }
+
+    # Drive'daki her aktif koleksiyonu sıfırdan (önceden GitHub'da hiç olmasa bile) oluştur
+    for col_slug, col_meta in active_collections.items():
+        prev_col = prev_cols.get(col_slug) or {}
+        catalog["koleksiyonlar"][col_slug] = {
+            "ad": col_meta["ad"],
+            "aciklama": prev_col.get("aciklama") or f"{col_meta['ad']} 3D showroom kurgusu.",
+            "urun_sayfasi": prev_col.get("urun_sayfasi") or "anasayfa.html",
+            "odalar": _empty_rooms_map(),
+        }
+
+    # Önceden GitHub'da bulunan mevcut-odalar kayıtlarını Drive-First filtresiyle işaretle ve bağla
+    for mevcut in catalog["mevcut-odalar"]:
+        m_col = normalize_collection_slug(mevcut.get("koleksiyon", ""))
+        m_rt = normalize_room_type(mevcut.get("oda_tipi", "")) or "salon"
+        mevcut["koleksiyon"] = m_col
+        mevcut["oda_tipi"] = m_rt
+        is_active = m_col in active_slugs
+        mevcut["aktif"] = is_active
+        if is_active:
+            catalog["koleksiyonlar"][m_col]["odalar"][m_rt]["mevcut_oda_id"] = mevcut.get("id")
+
+    archived_cols = sorted(set(prev_cols.keys()) - active_slugs)
+    if archived_cols:
+        print(
+            f"[DRIVE-FIRST] Drive'da bulunmayan eski koleksiyonlar katalogdan gizlendi "
+            f"(mevcut .glb yedekleri korundu): {', '.join(archived_cols)}"
+        )
 
     pipeline = TripoSRPipeline()
     any_new_files = False
@@ -923,7 +1180,6 @@ def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) ->
 
     for task in tasks:
         col_slug = task["collection_slug"]
-        col_label = task["collection_label"]
         room_type = task["room_type"]
         prod_slug = task["product_slug"]
         prod_label = task["product_label"]
@@ -934,22 +1190,17 @@ def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) ->
         out_glb_path = out_room_dir / f"{prod_slug}.glb"
         out_fabrics_dir = out_room_dir / "kumaslar"
 
-        # Koleksiyon ve oda yapısını katalogda garantiye al (mevcut verilere dokunmadan)
-        cols_dict = catalog.setdefault("koleksiyonlar", {})
-        col_entry = cols_dict.setdefault(col_slug, {
-            "ad": col_label,
-            "aciklama": f"{col_label} modüler 3D showroom kurgusu.",
-            "urun_sayfasi": "anasayfa.html",
-            "odalar": {
-                "salon": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
-                "kose-salon": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
-                "yemek": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
-                "yatak": {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []},
-            },
-        })
-        rooms_dict = col_entry.setdefault("odalar", {})
-        room_entry = rooms_dict.setdefault(room_type, {"mevcut_oda_id": None, "mobilyalar": [], "kumaslar": []})
-        mobilyalar: List[Dict[str, Any]] = room_entry.setdefault("mobilyalar", [])
+        room_entry = catalog["koleksiyonlar"][col_slug]["odalar"][room_type]
+        mobilyalar: List[Dict[str, Any]] = room_entry["mobilyalar"]
+
+        # Önceki katalogda bu ürünün atanmış koordinat/QA bilgisi varsa referans al
+        prev_room_items = (
+            prev_cols.get(col_slug, {})
+            .get("odalar", {})
+            .get(room_type, {})
+            .get("mobilyalar", [])
+        )
+        prev_item = next((m for m in prev_room_items if m.get("id") == prod_slug), None)
 
         # 1) PBR Kumaş Haritalarını (1024x1024) üret
         product_fabrics: List[Dict[str, Any]] = []
@@ -968,7 +1219,7 @@ def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) ->
                 if fcreated:
                     any_new_files = True
 
-        # 2) GLB zaten varsa yeniden üretme (ama katalogda eksikse kaydet)
+        # 2) GLB zaten varsa yeniden üretme (mevcut .glb korunur), yoksa TripoSR + trimesh QA üret
         role, target_w, max_h = infer_furniture_role(prod_slug, bracket_tag=task.get("product_tag"))
         qa_report = None
         if out_glb_path.exists() and not force:
@@ -995,34 +1246,38 @@ def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) ->
             continue
 
         # 3) Katalog haritasına iç mimar koordinatlarıyla işle
-        existing_item = next((m for m in mobilyalar if m.get("id") == prod_slug), None)
         key = (col_slug, room_type)
         used = room_used_slots.setdefault(key, set())
         fb_idx = room_fallback_idx.get(key, 0)
 
-        if existing_item is None:
+        if prev_item and isinstance(prev_item.get("position"), list):
+            pos = list(prev_item["position"])
+            rot_y = float(prev_item.get("rotation_y", 0.0))
+        else:
             pos, rot_y = assign_interior_architect_slot(room_type, role, used, catalog, fb_idx)
             room_fallback_idx[key] = fb_idx + 1
-            item_record: Dict[str, Any] = {
-                "id": prod_slug,
-                "ad": prod_label,
-                "tur": role,
-                "glb_url": to_posix_relpath(out_glb_path),
-                "position": pos,
-                "rotation_y": rot_y,
-                "scale": [1.0, 1.0, 1.0],
-                "kumaslar": product_fabrics,
-            }
-            if qa_report:
-                item_record["qa"] = qa_report
+
+        item_record: Dict[str, Any] = {
+            "id": prod_slug,
+            "ad": prod_label,
+            "tur": role,
+            "glb_url": to_posix_relpath(out_glb_path),
+            "position": pos,
+            "rotation_y": rot_y,
+            "scale": list(prev_item.get("scale", [1.0, 1.0, 1.0])) if prev_item else [1.0, 1.0, 1.0],
+            "kumaslar": product_fabrics,
+        }
+        if qa_report:
+            item_record["qa"] = qa_report
+        elif prev_item and prev_item.get("qa"):
+            item_record["qa"] = prev_item["qa"]
+
+        # Aynı oda içinde çift kayıt önle
+        existing_idx = next((i for i, m in enumerate(mobilyalar) if m.get("id") == prod_slug), None)
+        if existing_idx is None:
             mobilyalar.append(item_record)
-            any_new_files = True
         else:
-            existing_item["glb_url"] = to_posix_relpath(out_glb_path)
-            if product_fabrics:
-                existing_item["kumaslar"] = product_fabrics
-            if qa_report:
-                existing_item["qa"] = qa_report
+            mobilyalar[existing_idx] = item_record
 
         # Oda düzeyinde benzersiz kumaş havuzunu güncelle
         if product_fabrics:
@@ -1031,11 +1286,23 @@ def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) ->
                 room_kumas_map[pf["id"]] = pf
             room_entry["kumaslar"] = list(room_kumas_map.values())
 
-    if any_new_files and not dry_run:
-        save_catalog(catalog)
-        print(f"[KATALOG] Güncellendi: {to_posix_relpath(CATALOG_JSON_PATH)}")
+    if dry_run:
+        return False, []
 
-    return any_new_files, produced_labels
+    deduplicate_catalog_collections(catalog, allowed_collection_slugs=active_slugs)
+    catalog_changed = _catalog_fingerprint(catalog) != prev_fingerprint
+
+    if any_new_files or catalog_changed:
+        save_catalog(catalog, allowed_collection_slugs=active_slugs)
+        print(
+            f"[KATALOG] Drive-First harita güncellendi ({len(active_slugs)} aktif koleksiyon): "
+            f"{to_posix_relpath(CATALOG_JSON_PATH)}"
+        )
+        if not produced_labels:
+            produced_labels = [f"drive-sync({','.join(sorted(active_slugs))})"]
+        return True, produced_labels
+
+    return False, []
 
 
 def parse_args() -> argparse.Namespace:

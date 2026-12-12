@@ -953,8 +953,199 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 });
 
 // ==========================================================================
-// 8. KOLEKSİYON & 4 ODA TİPİ ARAYÜZÜ (katalog_haritasi.json)
+// 8. KATALOG NORMALİZASYONU, KOLEKSİYON BİRLEŞTİRME & 4 ODA TİPİ ARAYÜZÜ
 // ==========================================================================
+const TR_MAP_JS = {
+  'ç': 'c', 'Ç': 'c', 'ğ': 'g', 'Ğ': 'g',
+  'ı': 'i', 'İ': 'i', 'ö': 'o', 'Ö': 'o',
+  'ş': 's', 'Ş': 's', 'ü': 'u', 'Ü': 'u'
+};
+
+const COLLECTION_SUFFIX_WORDS_JS = new Set([
+  'koleksiyon', 'koleksiyonu', 'kolleksiyon', 'kolleksiyonu', 'collection', 'serisi', 'seri'
+]);
+
+const ROOM_TYPE_ALIASES_JS = {
+  salon: 'salon',
+  'salon-takimi': 'salon',
+  oturma: 'salon',
+  'oturma-odasi': 'salon',
+  'oturma-grubu': 'salon',
+  'koltuk-takimi': 'salon',
+  living: 'salon',
+  'kose-salon': 'kose-salon',
+  kose: 'kose-salon',
+  'kose-takimi': 'kose-salon',
+  'kose-koltuk': 'kose-salon',
+  yemek: 'yemek',
+  'yemek-odasi': 'yemek',
+  'yemek-takimi': 'yemek',
+  dining: 'yemek',
+  yatak: 'yatak',
+  'yatak-odasi': 'yatak',
+  'yatak-takimi': 'yatak',
+  bedroom: 'yatak'
+};
+
+function slugifyTR(text) {
+  return String(text || '')
+    .replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => TR_MAP_JS[ch] || ch)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function extractBracketTagJS(text) {
+  const m = String(text || '').match(/\[(.*?)\]/);
+  return m && m[1] ? m[1].trim() : null;
+}
+
+function stripBracketTagsJS(text) {
+  return String(text || '').replace(/\[.*?\]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeCollectionSlug(rawName) {
+  const base = stripBracketTagsJS(rawName) || String(rawName || '');
+  const tokens = slugifyTR(base).split('-').filter(Boolean);
+  const filtered = tokens.filter((t) => !COLLECTION_SUFFIX_WORDS_JS.has(t));
+  const root = filtered.length ? filtered : tokens;
+  return root.join('-') || 'koleksiyon';
+}
+
+function normalizeCollectionLabel(rawName, fallbackSlug) {
+  const base = stripBracketTagsJS(rawName || fallbackSlug || '');
+  const words = base.split(/[\s\-_]+/).filter(Boolean);
+  const kept = words.filter((w) => !COLLECTION_SUFFIX_WORDS_JS.has(slugifyTR(w)));
+  const rootWords = kept.length ? kept : String(fallbackSlug || 'koleksiyon').split('-');
+  const title = rootWords
+    .map((w) => w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1))
+    .join(' ');
+  return `${title} Koleksiyonu`;
+}
+
+const ROOM_KEYWORD_PRIORITY_JS = [
+  ['kose-salon', ['kose-salon', 'kose-takimi', 'kose-koltuk', 'kose']],
+  ['yatak', ['yatak-odasi', 'yatak-takimi', 'yatak', 'bedroom']],
+  ['yemek', ['yemek-odasi', 'yemek-takimi', 'yemek', 'dining']],
+  ['salon', ['oturma-odasi', 'oturma-grubu', 'salon-takimi', 'koltuk-takimi', 'salon', 'oturma', 'living']]
+];
+
+function normalizeRoomTypeKey(rawRoom) {
+  if (!rawRoom) return null;
+  const tag = extractBracketTagJS(rawRoom);
+  if (tag) {
+    const tagSlug = slugifyTR(tag);
+    if (ROOM_TYPE_ALIASES_JS[tagSlug]) return ROOM_TYPE_ALIASES_JS[tagSlug];
+    for (const [roomType, kws] of ROOM_KEYWORD_PRIORITY_JS) {
+      if (kws.some((kw) => new RegExp(`(?:^|-)${kw}(?:$|-)`).test(tagSlug))) return roomType;
+    }
+  }
+  const fullSlug = slugifyTR(stripBracketTagsJS(rawRoom) || rawRoom);
+  if (ROOM_TYPE_ALIASES_JS[fullSlug]) return ROOM_TYPE_ALIASES_JS[fullSlug];
+
+  for (const [roomType, kws] of ROOM_KEYWORD_PRIORITY_JS) {
+    if (kws.some((kw) => new RegExp(`(?:^|-)${kw}(?:$|-)`).test(fullSlug))) return roomType;
+  }
+  return null;
+}
+
+function normalizeCatalogData(raw) {
+  const data = raw ? { ...raw } : { ...FALLBACK_CATALOG };
+  const rawCols = data.koleksiyonlar || {};
+  const mergedCols = {};
+
+  const createEmptyRooms = () => ({
+    salon: { mevcut_oda_id: null, mobilyalar: [], kumaslar: [] },
+    'kose-salon': { mevcut_oda_id: null, mobilyalar: [], kumaslar: [] },
+    yemek: { mevcut_oda_id: null, mobilyalar: [], kumaslar: [] },
+    yatak: { mevcut_oda_id: null, mobilyalar: [], kumaslar: [] }
+  });
+
+  Object.entries(rawCols).forEach(([rawKey, colVal]) => {
+    if (!colVal || typeof colVal !== 'object') return;
+    const rootSlug = normalizeCollectionSlug(rawKey);
+    if (!mergedCols[rootSlug]) {
+      mergedCols[rootSlug] = {
+        ad: normalizeCollectionLabel(colVal.ad || rawKey, rootSlug),
+        aciklama: colVal.aciklama || `${normalizeCollectionLabel(rootSlug, rootSlug)} 3D showroom kurgusu.`,
+        urun_sayfasi: colVal.urun_sayfasi || 'anasayfa.html',
+        odalar: createEmptyRooms()
+      };
+    } else if (mergedCols[rootSlug].urun_sayfasi === 'anasayfa.html' && colVal.urun_sayfasi) {
+      mergedCols[rootSlug].urun_sayfasi = colVal.urun_sayfasi;
+    }
+
+    const dest = mergedCols[rootSlug];
+    Object.entries(colVal.odalar || {}).forEach(([rKey, rVal]) => {
+      if (!rVal || typeof rVal !== 'object') return;
+      const rt = normalizeRoomTypeKey(rKey) || rKey;
+      if (!dest.odalar[rt]) {
+        dest.odalar[rt] = { mevcut_oda_id: null, mobilyalar: [], kumaslar: [] };
+      }
+      const destRoom = dest.odalar[rt];
+      if (rVal.mevcut_oda_id && !destRoom.mevcut_oda_id) {
+        destRoom.mevcut_oda_id = rVal.mevcut_oda_id;
+      }
+
+      const seenIds = new Set(destRoom.mobilyalar.map((m) => m.id).filter(Boolean));
+      const seenUrls = new Set(destRoom.mobilyalar.map((m) => m.glb_url).filter(Boolean));
+      (rVal.mobilyalar || []).forEach((item) => {
+        if (!item) return;
+        if ((item.id && seenIds.has(item.id)) || (item.glb_url && seenUrls.has(item.glb_url))) return;
+        destRoom.mobilyalar.push({
+          ...item,
+          ad: stripBracketTagsJS(item.ad || item.id) || item.id
+        });
+        if (item.id) seenIds.add(item.id);
+        if (item.glb_url) seenUrls.add(item.glb_url);
+      });
+
+      const kMap = new Map(destRoom.kumaslar.map((k) => [k.id, k]));
+      (rVal.kumaslar || []).forEach((kf) => {
+        if (kf && kf.id) kMap.set(kf.id, kf);
+      });
+      destRoom.kumaslar = Array.from(kMap.values());
+    });
+  });
+
+  // Drive-First kuralı: katalogda aktif koleksiyonlar tanımlıysa mevcut-odalar yalnızca
+  // aktif Drive koleksiyonları için görünür ve bağlanır; Drive'da olmayan eski koleksiyonlar
+  // (yedek .glb'leri korunarak) web sitesinde yeniden listelenmez.
+  const hasExplicitCols = Object.keys(mergedCols).length > 0;
+  const activeMevcutList = [];
+
+  (data['mevcut-odalar'] || []).forEach((mevcut) => {
+    if (!mevcut || !mevcut.koleksiyon) return;
+    const rootSlug = normalizeCollectionSlug(mevcut.koleksiyon);
+    const rt = normalizeRoomTypeKey(mevcut.oda_tipi) || 'salon';
+    const normalizedMevcut = { ...mevcut, koleksiyon: rootSlug, oda_tipi: rt };
+
+    if (normalizedMevcut.aktif === false) return;
+    if (hasExplicitCols && !mergedCols[rootSlug]) return;
+
+    activeMevcutList.push(normalizedMevcut);
+
+    if (!mergedCols[rootSlug]) {
+      mergedCols[rootSlug] = {
+        ad: normalizeCollectionLabel(rootSlug, rootSlug),
+        aciklama: `${normalizeCollectionLabel(rootSlug, rootSlug)} 3D showroom kurgusu.`,
+        urun_sayfasi: 'anasayfa.html',
+        odalar: createEmptyRooms()
+      };
+    }
+    if (!mergedCols[rootSlug].odalar[rt]) {
+      mergedCols[rootSlug].odalar[rt] = { mevcut_oda_id: null, mobilyalar: [], kumaslar: [] };
+    }
+    if (!mergedCols[rootSlug].odalar[rt].mevcut_oda_id) {
+      mergedCols[rootSlug].odalar[rt].mevcut_oda_id = normalizedMevcut.id;
+    }
+  });
+
+  data['mevcut-odalar'] = activeMevcutList;
+  data.koleksiyonlar = mergedCols;
+  return data;
+}
+
 function hasRoomModels(colSlug, roomType) {
   const col = catalogData.koleksiyonlar && catalogData.koleksiyonlar[colSlug];
   if (!col || !col.odalar || !col.odalar[roomType]) return false;
@@ -966,7 +1157,68 @@ function hasAnyCollectionModels(colSlug) {
   return ['salon', 'kose-salon', 'yemek', 'yatak'].some((rt) => hasRoomModels(colSlug, rt));
 }
 
+function renderFeaturedRoomsBar() {
+  const bar = document.getElementById('featuredRoomsBar');
+  if (!bar) return;
+
+  const activeMevcut = catalogData['mevcut-odalar'] || [];
+  const quickItems = [];
+  const seenKeys = new Set();
+
+  activeMevcut.forEach((m) => {
+    const key = m.legacy_param || m.id;
+    seenKeys.add(`${m.koleksiyon}:${m.oda_tipi}`);
+    const shortLabel = (m.ad || key).replace(/\s*Odası$/i, '');
+    quickItems.push({ kind: 'mevcut', key, label: shortLabel, col: m.koleksiyon, rt: m.oda_tipi });
+  });
+
+  // Aktif Drive koleksiyonlarından hazır modüler odaları da (en fazla 4 hızlı sekme) ekle
+  const shortRoomNames = { salon: 'Salon', 'kose-salon': 'Köşe Salon', yemek: 'Yemek', yatak: 'Yatak' };
+  Object.entries(catalogData.koleksiyonlar || {}).forEach(([slug, col]) => {
+    ['salon', 'kose-salon', 'yemek', 'yatak'].forEach((rt) => {
+      if (quickItems.length >= 4) return;
+      const room = col.odalar && col.odalar[rt];
+      if (!room || !Array.isArray(room.mobilyalar) || room.mobilyalar.length === 0) return;
+      const pairKey = `${slug}:${rt}`;
+      if (seenKeys.has(pairKey)) return;
+      seenKeys.add(pairKey);
+      const shortCol = (col.ad || slug).replace(/\s*Koleksiyonu$/i, '');
+      quickItems.push({ kind: 'moduler', key: pairKey, label: `${shortCol} ${shortRoomNames[rt] || rt}`, col: slug, rt });
+    });
+  });
+
+  if (!quickItems.length) {
+    bar.style.display = 'none';
+    return;
+  }
+
+  bar.style.display = '';
+  bar.innerHTML = quickItems
+    .map((item) => {
+      const isActive = item.col === activeCollectionSlug && item.rt === activeRoomType;
+      return (
+        `<button type="button" class="room-tab ${isActive ? 'active' : ''}" role="tab" aria-selected="${isActive ? 'true' : 'false'}" ` +
+          `data-room="${item.kind === 'mevcut' ? item.key : ''}" data-col="${item.col}" data-rt="${item.rt}">` +
+          `<span class="tab-dot"></span>` +
+          `<span>${item.label}</span>` +
+        `</button>`
+      );
+    })
+    .join('');
+
+  bar.querySelectorAll('.room-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.room) {
+        loadRoom(tab.dataset.room);
+      } else if (tab.dataset.col && tab.dataset.rt) {
+        loadCollectionRoom(tab.dataset.col, tab.dataset.rt);
+      }
+    });
+  });
+}
+
 function renderCatalogSelectorUI() {
+  renderFeaturedRoomsBar();
   if (!collectionSelectorBarEl) return;
   const cols = catalogData.koleksiyonlar || {};
   const colKeys = Object.keys(cols);
@@ -1037,7 +1289,9 @@ function syncHeaderAndTabs(title, subtitle, legacyRoomParam) {
   if (viewerMainSubtitleEl && subtitle) viewerMainSubtitleEl.textContent = subtitle;
 
   document.querySelectorAll('.room-tab').forEach((tab) => {
-    const isActive = Boolean(legacyRoomParam && tab.dataset.room === legacyRoomParam);
+    const matchLegacy = Boolean(legacyRoomParam && tab.dataset.room === legacyRoomParam);
+    const matchPair = Boolean(tab.dataset.col === activeCollectionSlug && tab.dataset.rt === activeRoomType);
+    const isActive = matchLegacy || matchPair;
     tab.classList.toggle('active', isActive);
     tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
@@ -1228,7 +1482,9 @@ async function loadPrebuiltRoom(mevcutOdaMeta) {
   }
 }
 
-async function loadCollectionRoom(colSlug, roomType = 'salon') {
+async function loadCollectionRoom(colSlugRaw, roomTypeRaw = 'salon') {
+  const colSlug = normalizeCollectionSlug(colSlugRaw);
+  const roomType = normalizeRoomTypeKey(roomTypeRaw) || 'salon';
   const cols = catalogData.koleksiyonlar || {};
   const col = cols[colSlug];
   const odaTipleri = catalogData.oda_tipleri || {};
@@ -1474,27 +1730,45 @@ async function initShowroom() {
   try {
     const resp = await fetch(CATALOG_URL, { cache: 'no-cache' });
     if (resp.ok) {
-      catalogData = await resp.json();
+      catalogData = normalizeCatalogData(await resp.json());
+    } else {
+      catalogData = normalizeCatalogData(FALLBACK_CATALOG);
     }
   } catch (err) {
     console.warn('katalog_haritasi.json okunamadı, yerleşik katalog kullanılıyor:', err);
+    catalogData = normalizeCatalogData(FALLBACK_CATALOG);
   }
 
   renderCatalogSelectorUI();
 
   const params = new URLSearchParams(window.location.search);
-  const paramCol = params.get('koleksiyon');
+  const paramColRaw = params.get('koleksiyon');
+  const paramCol = paramColRaw ? normalizeCollectionSlug(paramColRaw) : null;
   const paramOda = params.get('oda');
 
+  const activeMevcut = catalogData['mevcut-odalar'] || [];
+  const activeColKeys = Object.keys(catalogData.koleksiyonlar || {});
+
   if (paramCol && catalogData.koleksiyonlar && catalogData.koleksiyonlar[paramCol]) {
-    const rt = ['salon', 'kose-salon', 'yemek', 'yatak'].includes(paramOda) ? paramOda : 'salon';
+    const rt = normalizeRoomTypeKey(paramOda) || 'salon';
     await loadCollectionRoom(paramCol, rt);
-  } else if (paramOda === 'velar' || paramOda === 'velar-oturma') {
-    await loadRoom('velar');
-  } else if (paramOda === 'yemek' || paramOda === 'ekol-yemek') {
-    await loadRoom('yemek');
-  } else {
-    await loadRoom('oturma');
+  } else if (paramOda && activeMevcut.some((m) => m.legacy_param === paramOda || m.id === paramOda)) {
+    await loadRoom(paramOda);
+  } else if (activeMevcut.length > 0) {
+    await loadRoom(activeMevcut[0].legacy_param || activeMevcut[0].id);
+  } else if (activeColKeys.length > 0) {
+    // Drive-First: hazır mevcut-oda yoksa Drive'daki ilk aktif koleksiyonun ilk hazır odasını aç
+    let chosenCol = activeColKeys[0];
+    let chosenRt = 'salon';
+    for (const slug of activeColKeys) {
+      const readyRt = ['salon', 'kose-salon', 'yemek', 'yatak'].find((rt) => hasRoomModels(slug, rt));
+      if (readyRt) {
+        chosenCol = slug;
+        chosenRt = readyRt;
+        break;
+      }
+    }
+    await loadCollectionRoom(chosenCol, chosenRt);
   }
 }
 
