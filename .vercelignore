@@ -1,4 +1,8 @@
-3d-kaynaklar
+3d-kaynaklar/models
+3d-kaynaklar/renders
+3d-kaynaklar/scripts
+*.blend
+*.blend*
 kaynak-fotograflar
 scripts
 .agent
