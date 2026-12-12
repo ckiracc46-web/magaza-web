@@ -172,6 +172,21 @@ TR_CHAR_MAP = str.maketrans({
 })
 
 
+def extract_bracket_tag(text: str) -> Optional[str]:
+    """Klasör veya dosya adındaki köşeli parantez [...] içindeki etiketi ayıklar."""
+    match = re.search(r"\[(.*?)\]", text)
+    if not match:
+        return None
+    tag = match.group(1).strip()
+    return tag or None
+
+
+def strip_bracket_tags(text: str) -> str:
+    """Metindeki [...] etiketlerini temizleyerek okunaklı ad bırakır."""
+    cleaned = re.sub(r"\[.*?\]", "", text)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
 def slugify(text: str) -> str:
     clean = text.translate(TR_CHAR_MAP).lower().strip()
     clean = re.sub(r"[^a-z0-9]+", "-", clean)
@@ -179,23 +194,74 @@ def slugify(text: str) -> str:
 
 
 def prettify_label(raw_name: str) -> str:
-    text = re.sub(r"[-_]+", " ", raw_name).strip()
+    base = strip_bracket_tags(raw_name) or raw_name
+    text = re.sub(r"[-_]+", " ", base).strip()
     return " ".join(word.capitalize() for word in text.split()) if text else "Mobilya"
 
 
 def normalize_room_type(folder_name: str) -> Optional[str]:
-    slug = slugify(folder_name)
-    return ROOM_TYPE_ALIASES.get(slug)
+    """
+    Oda klasör adından standart oda tipini (salon, kose-salon, yemek, yatak) çözer.
+    Öncelik sırası:
+      1) Köşeli parantez içi etiket: ör. 'bulut oturma odası [salon]' -> 'salon'
+      2) Tüm klasör adının tam eşleşmesi: ör. 'kose-salon' -> 'kose-salon'
+      3) Klasör adı içinde geçen oda anahtar kelimesi (en uzun eşleşme önce)
+    """
+    bracket_tag = extract_bracket_tag(folder_name)
+    if bracket_tag:
+        tag_slug = slugify(bracket_tag)
+        if tag_slug in ROOM_TYPE_ALIASES:
+            return ROOM_TYPE_ALIASES[tag_slug]
+
+    full_slug = slugify(strip_bracket_tags(folder_name) or folder_name)
+    if full_slug in ROOM_TYPE_ALIASES:
+        return ROOM_TYPE_ALIASES[full_slug]
+
+    # Etiketsiz açıklayıcı klasör isimleri için yedek anahtar kelime eşleşmesi (uzundan kısaya)
+    for alias in sorted(ROOM_TYPE_ALIASES.keys(), key=len, reverse=True):
+        alias_slug = slugify(alias)
+        if re.search(rf"(?:^|-){re.escape(alias_slug)}(?:$|-)", full_slug):
+            return ROOM_TYPE_ALIASES[alias]
+
+    return None
 
 
-def infer_furniture_role(name_slug: str) -> Tuple[str, float, float]:
-    """Ürün dosya/klasör isminden mobilya rolünü ve gerçek dünya metre ölçeğini çıkarır."""
-    for role, keywords, target_w, max_h in FURNITURE_ROLE_SPECS:
-        for kw in keywords:
-            if kw in name_slug:
+def infer_furniture_role(name_or_slug: str, bracket_tag: Optional[str] = None) -> Tuple[str, float, float]:
+    """Ürün dosya/klasör isminden ve varsa [...] etiketinden mobilya rolünü ve gerçek dünya metre ölçeğini çıkarır."""
+    tag = bracket_tag or extract_bracket_tag(name_or_slug)
+    candidates: List[str] = []
+    if tag:
+        candidates.append(slugify(tag))
+    base_clean = strip_bracket_tags(name_or_slug)
+    if base_clean:
+        candidates.append(slugify(base_clean))
+    candidates.append(slugify(name_or_slug))
+
+    for cand in candidates:
+        cand_underscore = cand.replace("-", "_")
+        # Önce doğrudan rol anahtarı eşleşmesi (örn. [uclu_kanepe], [orta_sehpa], [berjer])
+        for role, keywords, target_w, max_h in FURNITURE_ROLE_SPECS:
+            if cand_underscore == role or cand == role.replace("_", "-"):
                 return role, target_w, max_h
+        # Ardından anahtar kelime eşleşmesi
+        for role, keywords, target_w, max_h in FURNITURE_ROLE_SPECS:
+            for kw in keywords:
+                if slugify(kw) in cand:
+                    return role, target_w, max_h
+
     # Bilinmeyen parça için güvenli varsayılan mobilya ölçeği
     return "mobilya", 1.20, 1.00
+
+
+def find_fabrics_dir(parent_dir: Path) -> Optional[Path]:
+    """Büyük/küçük harf, Türkçe karakter ve [...] etiketinden bağımsız kumaslar/ klasörünü bulur."""
+    if not parent_dir.is_dir():
+        return None
+    for child in parent_dir.iterdir():
+        if child.is_dir() and not child.name.startswith("."):
+            if slugify(strip_bracket_tags(child.name) or child.name) == "kumaslar":
+                return child
+    return None
 
 
 def to_posix_relpath(path: Path) -> str:
@@ -677,52 +743,59 @@ def discover_room_tasks(drive_root: Path) -> List[Dict[str, Any]]:
         return tasks
 
     for col_dir in sorted(p for p in drive_root.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        col_slug = slugify(col_dir.name)
-        col_label = prettify_label(col_dir.name) + " Koleksiyonu"
-        col_fabrics_dir = col_dir / "kumaslar"
+        col_clean_name = strip_bracket_tags(col_dir.name) or col_dir.name
+        col_slug = slugify(col_clean_name)
+        col_label = prettify_label(col_clean_name) + " Koleksiyonu"
+        col_fabrics_dir = find_fabrics_dir(col_dir)
 
         for room_dir in sorted(p for p in col_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
-            if slugify(room_dir.name) == "kumaslar":
+            if slugify(strip_bracket_tags(room_dir.name) or room_dir.name) == "kumaslar":
                 continue
             room_type = normalize_room_type(room_dir.name)
             if room_type is None:
-                print(f"[ATLA] Tanınmayan oda klasörü ({col_dir.name}/{room_dir.name}); desteklenenler: salon, kose-salon, yemek, yatak")
+                print(f"[ATLA] Tanınmayan oda klasörü ({col_dir.name}/{room_dir.name}); desteklenenler: salon, kose-salon, yemek, yatak (örn. 'oda adı [salon]')")
                 continue
 
-            room_fabrics_dir = room_dir / "kumaslar"
+            room_fabrics_dir = find_fabrics_dir(room_dir)
 
             # A) Doğrudan oda klasörü içindeki ürün görselleri
             for img_path in sorted(p for p in room_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS):
-                prod_slug = slugify(img_path.stem)
-                fabric_dirs = [d for d in [room_fabrics_dir, col_fabrics_dir] if d.is_dir()]
+                prod_tag = extract_bracket_tag(img_path.stem)
+                prod_clean = strip_bracket_tags(img_path.stem) or prod_tag or img_path.stem
+                prod_slug = slugify(prod_clean)
+                fabric_dirs = [d for d in [room_fabrics_dir, col_fabrics_dir] if d and d.is_dir()]
                 tasks.append({
                     "collection_slug": col_slug,
                     "collection_label": col_label,
                     "room_type": room_type,
                     "product_slug": prod_slug,
-                    "product_label": prettify_label(img_path.stem),
+                    "product_label": prettify_label(prod_clean),
+                    "product_tag": prod_tag,
                     "image_path": img_path,
                     "fabric_dirs": fabric_dirs,
                 })
 
-            # B) Ürün bazlı alt klasörler: <oda>/<urun_adi>/<foto.jpg> + <oda>/<urun_adi>/kumaslar/
+            # B) Ürün bazlı alt klasörler: <oda>/<urun_adi [etiket]>/<foto.jpg> + kumaslar/
             for prod_dir in sorted(p for p in room_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
-                if slugify(prod_dir.name) == "kumaslar":
+                if slugify(strip_bracket_tags(prod_dir.name) or prod_dir.name) == "kumaslar":
                     continue
                 prod_imgs = sorted(
                     p for p in prod_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS
                 )
                 if not prod_imgs:
                     continue
-                prod_slug = slugify(prod_dir.name)
-                prod_fabrics_dir = prod_dir / "kumaslar"
-                fabric_dirs = [d for d in [prod_fabrics_dir, room_fabrics_dir, col_fabrics_dir] if d.is_dir()]
+                prod_tag = extract_bracket_tag(prod_dir.name)
+                prod_clean = strip_bracket_tags(prod_dir.name) or prod_tag or prod_dir.name
+                prod_slug = slugify(prod_clean)
+                prod_fabrics_dir = find_fabrics_dir(prod_dir)
+                fabric_dirs = [d for d in [prod_fabrics_dir, room_fabrics_dir, col_fabrics_dir] if d and d.is_dir()]
                 tasks.append({
                     "collection_slug": col_slug,
                     "collection_label": col_label,
                     "room_type": room_type,
                     "product_slug": prod_slug,
-                    "product_label": prettify_label(prod_dir.name),
+                    "product_label": prettify_label(prod_clean),
+                    "product_tag": prod_tag,
                     "image_path": prod_imgs[0],
                     "fabric_dirs": fabric_dirs,
                 })
@@ -896,7 +969,7 @@ def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) ->
                     any_new_files = True
 
         # 2) GLB zaten varsa yeniden üretme (ama katalogda eksikse kaydet)
-        role, target_w, max_h = infer_furniture_role(prod_slug)
+        role, target_w, max_h = infer_furniture_role(prod_slug, bracket_tag=task.get("product_tag"))
         qa_report = None
         if out_glb_path.exists() and not force:
             print(f"[MEVCUT] {to_posix_relpath(out_glb_path)} zaten mevcut, TripoSR atlandı.")
