@@ -54,6 +54,7 @@ import re
 import subprocess
 import sys
 import traceback
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -68,7 +69,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 MODELS_ROOT = REPO_ROOT / "public" / "models" / "koleksiyonlar"
 CATALOG_JSON_PATH = MODELS_ROOT / "katalog_haritasi.json"
 
+PRODUCT_IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+FABRICS_DIR_SLUGS = {"kumaslar", "kumas", "fabrics", "fabric"}
 MAX_GITHUB_FILE_BYTES = 95 * 1024 * 1024  # 100 MB GitHub limitine karşı güvenli eşik
 PBR_TEXTURE_SIZE = (1024, 1024)
 MIN_QA_FACES = 500
@@ -77,27 +80,39 @@ TARGET_MAX_FACES = 45000
 ROOM_TYPE_ALIASES = {
     "salon": "salon",
     "salon-takimi": "salon",
+    "salontakimi": "salon",
     "oturma": "salon",
     "oturma-odasi": "salon",
     "oturma_odasi": "salon",
+    "oturmaodasi": "salon",
     "oturma-grubu": "salon",
+    "oturmagrubu": "salon",
     "koltuk-takimi": "salon",
+    "koltuktakimi": "salon",
+    "koltuk": "salon",
     "living": "salon",
     "kose-salon": "kose-salon",
     "kose_salon": "kose-salon",
+    "kosesalon": "kose-salon",
     "kose": "kose-salon",
     "kose-takimi": "kose-salon",
     "kose_takimi": "kose-salon",
+    "kosetakimi": "kose-salon",
     "kose-koltuk": "kose-salon",
+    "kosekoltuk": "kose-salon",
     "yemek": "yemek",
     "yemek-odasi": "yemek",
     "yemek_odasi": "yemek",
+    "yemekodasi": "yemek",
     "yemek-takimi": "yemek",
+    "yemektakimi": "yemek",
     "dining": "yemek",
     "yatak": "yatak",
     "yatak-odasi": "yatak",
     "yatak_odasi": "yatak",
+    "yatakodasi": "yatak",
     "yatak-takimi": "yatak",
+    "yataktakimi": "yatak",
     "bedroom": "yatak",
 }
 
@@ -204,7 +219,8 @@ def strip_bracket_tags(text: str) -> str:
 
 
 def slugify(text: str) -> str:
-    clean = text.translate(TR_CHAR_MAP).lower().strip()
+    normalized = unicodedata.normalize("NFC", text)
+    clean = normalized.translate(TR_CHAR_MAP).lower().strip()
     clean = re.sub(r"[^a-z0-9]+", "-", clean)
     return clean.strip("-") or "urun"
 
@@ -240,10 +256,26 @@ def prettify_label(raw_name: str) -> str:
 
 # Anahtar kelime öncelik sırası (kose-salon daima genel salon/koltuk-takimi'ndan önce gelir)
 ROOM_KEYWORD_PRIORITY: List[Tuple[str, List[str]]] = [
-    ("kose-salon", ["kose-salon", "kose-takimi", "kose-koltuk", "kose"]),
-    ("yatak", ["yatak-odasi", "yatak-takimi", "yatak", "bedroom"]),
-    ("yemek", ["yemek-odasi", "yemek-takimi", "yemek", "dining"]),
-    ("salon", ["oturma-odasi", "oturma-grubu", "salon-takimi", "koltuk-takimi", "salon", "oturma", "living"]),
+    ("kose-salon", ["kose-salon", "kosesalon", "kose-takimi", "kosetakimi", "kose-koltuk", "kosekoltuk", "kose"]),
+    ("yatak", ["yatak-odasi", "yatakodasi", "yatak-takimi", "yataktakimi", "yatak", "bedroom"]),
+    ("yemek", ["yemek-odasi", "yemekodasi", "yemek-takimi", "yemektakimi", "yemek", "dining"]),
+    (
+        "salon",
+        [
+            "oturma-odasi",
+            "oturmaodasi",
+            "oturma-grubu",
+            "oturmagrubu",
+            "salon-takimi",
+            "salontakimi",
+            "koltuk-takimi",
+            "koltuktakimi",
+            "salon",
+            "oturma",
+            "koltuk",
+            "living",
+        ],
+    ),
 ]
 
 
@@ -277,16 +309,33 @@ def normalize_room_type(folder_name: str) -> Optional[str]:
     return None
 
 
-def infer_furniture_role(name_or_slug: str, bracket_tag: Optional[str] = None) -> Tuple[str, float, float]:
+def infer_furniture_role(
+    name_or_slug: str,
+    bracket_tag: Optional[str] = None,
+    fallback_names: Optional[List[str]] = None,
+) -> Tuple[str, float, float]:
     """Ürün dosya/klasör isminden ve varsa [...] etiketinden mobilya rolünü ve gerçek dünya metre ölçeğini çıkarır."""
-    tag = bracket_tag or extract_bracket_tag(name_or_slug)
     candidates: List[str] = []
-    if tag:
-        candidates.append(slugify(tag))
-    base_clean = strip_bracket_tags(name_or_slug)
-    if base_clean:
-        candidates.append(slugify(base_clean))
-    candidates.append(slugify(name_or_slug))
+
+    def _add_candidate(raw: Optional[str]) -> None:
+        if not raw:
+            return
+        s = slugify(raw)
+        if s and s not in candidates:
+            candidates.append(s)
+
+    img_tag = extract_bracket_tag(name_or_slug)
+    _add_candidate(img_tag)
+    _add_candidate(strip_bracket_tags(name_or_slug))
+    _add_candidate(name_or_slug)
+    _add_candidate(bracket_tag)
+
+    for fb in fallback_names or []:
+        if not fb:
+            continue
+        _add_candidate(extract_bracket_tag(fb))
+        _add_candidate(strip_bracket_tags(fb))
+        _add_candidate(fb)
 
     for cand in candidates:
         cand_underscore = cand.replace("-", "_")
@@ -304,13 +353,18 @@ def infer_furniture_role(name_or_slug: str, bracket_tag: Optional[str] = None) -
     return "mobilya", 1.20, 1.00
 
 
+def is_fabrics_dir_name(name: str) -> bool:
+    """Büyük/küçük harf, Türkçe karakter ve [...] etiketinden bağımsız kumaslar klasörünü tanır."""
+    return slugify(strip_bracket_tags(name) or name) in FABRICS_DIR_SLUGS
+
+
 def find_fabrics_dir(parent_dir: Path) -> Optional[Path]:
     """Büyük/küçük harf, Türkçe karakter ve [...] etiketinden bağımsız kumaslar/ klasörünü bulur."""
     if not parent_dir.is_dir():
         return None
-    for child in parent_dir.iterdir():
+    for child in sorted(parent_dir.iterdir(), key=lambda p: p.name.lower()):
         if child.is_dir() and not child.name.startswith("."):
-            if slugify(strip_bracket_tags(child.name) or child.name) == "kumaslar":
+            if is_fabrics_dir_name(child.name):
                 return child
     return None
 
@@ -907,10 +961,79 @@ def assign_interior_architect_slot(
 # ---------------------------------------------------------------------------
 # 5. Drive Tarama Motoru (Tek Yetkili Kaynak — Drive-First)
 # ---------------------------------------------------------------------------
+def _unique_slug(base_slug: str, used_slugs: set) -> str:
+    """Aynı koleksiyon/oda içinde benzersiz ürün slug'ı üretir."""
+    slug = base_slug or "urun"
+    if slug not in used_slugs:
+        used_slugs.add(slug)
+        return slug
+    idx = 2
+    while f"{slug}-{idx}" in used_slugs:
+        idx += 1
+    unique = f"{slug}-{idx}"
+    used_slugs.add(unique)
+    return unique
+
+
+def _dedupe_paths(paths: List[Optional[Path]]) -> List[Path]:
+    seen = set()
+    result: List[Path] = []
+    for p in paths:
+        if not p or not p.is_dir():
+            continue
+        key = str(p.resolve())
+        if key not in seen:
+            seen.add(key)
+            result.append(p)
+    return result
+
+
+def collect_product_images_and_fabrics(prod_dir: Path) -> Tuple[List[Path], List[Path]]:
+    """
+    <koleksiyon>/<oda>/<urun>/ klasörü altındaki tüm .jpg, .jpeg, .png dosyalarını
+    (dosya adı veya ürün klasöründe parantez etiketi şartı aramadan, kumaslar klasörü hariç)
+    ana ürün fotoğrafı olarak toplar.
+
+    Tarama sırasında gördüğü ve atladığı tüm alt klasörleri [DEBUG] olarak ekrana yazdırır.
+    """
+    product_images: List[Path] = []
+    fabric_dirs: List[Path] = []
+
+    def _walk(current_dir: Path) -> None:
+        entries = sorted(current_dir.iterdir(), key=lambda p: (not p.is_file(), p.name.lower()))
+        for entry in entries:
+            if entry.is_dir():
+                if entry.name.startswith("."):
+                    print(f"[DEBUG] Atlandı (gizli alt klasör): {entry}")
+                    continue
+                if is_fabrics_dir_name(entry.name):
+                    print(f"[DEBUG] Atlandı (kumaslar klasörü — kumaş dokusu olarak ayrıldı): {entry}")
+                    fabric_dirs.append(entry)
+                    continue
+                print(f"[DEBUG] Görülen ürün alt klasörü: {entry}")
+                _walk(entry)
+            elif entry.is_file():
+                if entry.name.startswith("."):
+                    print(f"[DEBUG] Atlandı (gizli dosya): {entry}")
+                    continue
+                if entry.suffix.lower() in PRODUCT_IMAGE_EXTS:
+                    product_images.append(entry)
+                else:
+                    print(f"[DEBUG] Atlandı (desteklenmeyen dosya uzantısı '{entry.suffix}'): {entry}")
+
+    _walk(prod_dir)
+    return product_images, fabric_dirs
+
+
 def discover_drive_catalog(drive_root: Path) -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    Google Drive'daki /content/drive/MyDrive/InciHome_3D/koleksiyonlar/<koleksiyon>/<oda>/
+    Google Drive'daki /content/drive/MyDrive/InciHome_3D/koleksiyonlar/<koleksiyon>/<oda>/<urun>/
     yapısını Tek Yetkili Kaynak (Drive-First) olarak tarar.
+
+    Kurallar:
+      - <koleksiyon>/<oda>/<urun>/ altındaki tüm .jpg, .jpeg, .png dosyaları (parantez etiketi
+        şartı aranmadan, kumaslar klasörü hariç) ana ürün fotoğrafı olarak kabul edilir.
+      - Tarama sırasında görülen ve atlanan tüm klasörler [DEBUG] önekiyle ekrana yazdırılır.
 
     Döndürür:
       - active_collections: Drive'da aktif olarak bulunan her koleksiyonun kök ID + görünen ad + oda haritası
@@ -918,16 +1041,30 @@ def discover_drive_catalog(drive_root: Path) -> Tuple[Dict[str, Dict[str, Any]],
     """
     active_collections: Dict[str, Dict[str, Any]] = {}
     tasks: List[Dict[str, Any]] = []
+
+    print(f"[DEBUG] Drive taraması başlatılıyor: {drive_root}")
     if not drive_root.exists():
         print(f"[UYARI] Drive kök klasörü bulunamadı: {drive_root}")
         return active_collections, tasks
 
-    for col_dir in sorted(p for p in drive_root.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        if slugify(strip_bracket_tags(col_dir.name) or col_dir.name) == "kumaslar":
+    seen_slugs_by_room: Dict[Tuple[str, str], set] = {}
+
+    for col_entry in sorted(drive_root.iterdir(), key=lambda p: p.name.lower()):
+        if not col_entry.is_dir():
+            print(f"[DEBUG] Atlandı (kök düzeyinde klasör değil): {col_entry}")
             continue
+        if col_entry.name.startswith("."):
+            print(f"[DEBUG] Atlandı (gizli klasör): {col_entry}")
+            continue
+        if is_fabrics_dir_name(col_entry.name):
+            print(f"[DEBUG] Atlandı (kök düzeyinde kumaslar klasörü): {col_entry}")
+            continue
+
+        col_dir = col_entry
         col_slug = normalize_collection_slug(col_dir.name)
         col_label = normalize_collection_label(col_dir.name)
         col_fabrics_dir = find_fabrics_dir(col_dir)
+        print(f"[DEBUG] Görülen koleksiyon klasörü: {col_dir} -> slug='{col_slug}', ad='{col_label}'")
 
         col_meta = active_collections.setdefault(col_slug, {
             "slug": col_slug,
@@ -937,58 +1074,122 @@ def discover_drive_catalog(drive_root: Path) -> Tuple[Dict[str, Dict[str, Any]],
         })
         col_meta["source_dirs"].append(col_dir.name)
 
-        for room_dir in sorted(p for p in col_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
-            if slugify(strip_bracket_tags(room_dir.name) or room_dir.name) == "kumaslar":
+        for room_entry in sorted(col_dir.iterdir(), key=lambda p: p.name.lower()):
+            if not room_entry.is_dir():
+                print(f"[DEBUG] Atlandı (koleksiyon düzeyinde klasör değil): {room_entry}")
                 continue
+            if room_entry.name.startswith("."):
+                print(f"[DEBUG] Atlandı (gizli klasör): {room_entry}")
+                continue
+            if is_fabrics_dir_name(room_entry.name):
+                print(f"[DEBUG] Atlandı (koleksiyon kumaslar klasörü — kumaş dokusu olarak ayrıldı): {room_entry}")
+                continue
+
+            room_dir = room_entry
             room_type = normalize_room_type(room_dir.name)
             if room_type is None:
-                print(f"[ATLA] Tanınmayan oda klasörü ({col_dir.name}/{room_dir.name}); desteklenenler: salon, kose-salon, yemek, yatak (örn. 'oda adı [salon]')")
+                print(
+                    f"[DEBUG] Atlandı (tanınmayan oda klasörü): {room_dir} | "
+                    "desteklenen oda tipleri: salon, kose-salon, yemek, yatak"
+                )
                 continue
 
+            print(f"[DEBUG] Görülen oda klasörü: {room_dir} -> oda_tipi='{room_type}'")
             col_meta["rooms"].add(room_type)
             room_fabrics_dir = find_fabrics_dir(room_dir)
+            room_seen_slugs = seen_slugs_by_room.setdefault((col_slug, room_type), set())
 
-            # A) Doğrudan oda klasörü içindeki ürün görselleri
-            for img_path in sorted(p for p in room_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS):
-                prod_tag = extract_bracket_tag(img_path.stem)
-                prod_clean = strip_bracket_tags(img_path.stem) or prod_tag or img_path.stem
-                prod_slug = slugify(prod_clean)
-                fabric_dirs = [d for d in [room_fabrics_dir, col_fabrics_dir] if d and d.is_dir()]
+            # A) Doğrudan oda klasörü içindeki ana ürün fotoğrafları (.jpg, .jpeg, .png)
+            for file_entry in sorted(p for p in room_dir.iterdir() if p.is_file()):
+                if file_entry.name.startswith("."):
+                    print(f"[DEBUG] Atlandı (gizli dosya): {file_entry}")
+                    continue
+                if file_entry.suffix.lower() not in PRODUCT_IMAGE_EXTS:
+                    print(f"[DEBUG] Atlandı (desteklenmeyen dosya uzantısı '{file_entry.suffix}'): {file_entry}")
+                    continue
+                prod_tag = extract_bracket_tag(file_entry.stem)
+                prod_clean = strip_bracket_tags(file_entry.stem) or prod_tag or file_entry.stem
+                prod_slug = _unique_slug(slugify(prod_clean), room_seen_slugs)
+                prod_label = prettify_label(prod_clean)
+                fabric_dirs = _dedupe_paths([room_fabrics_dir, col_fabrics_dir])
+                print(f"[DEBUG] Ana ürün fotoğrafı kabul edildi (oda içi): {file_entry} -> slug='{prod_slug}'")
                 tasks.append({
                     "collection_slug": col_slug,
                     "collection_label": col_label,
                     "room_type": room_type,
                     "product_slug": prod_slug,
-                    "product_label": prettify_label(prod_clean),
+                    "product_label": prod_label,
                     "product_tag": prod_tag,
-                    "image_path": img_path,
+                    "product_dir_name": "",
+                    "image_path": file_entry,
                     "fabric_dirs": fabric_dirs,
                 })
 
-            # B) Ürün bazlı alt klasörler: <oda>/<urun_adi [etiket]>/<foto.jpg> + kumaslar/
-            for prod_dir in sorted(p for p in room_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
-                if slugify(strip_bracket_tags(prod_dir.name) or prod_dir.name) == "kumaslar":
+            # B) Ürün klasörleri: <koleksiyon>/<oda>/<urun>/ altındaki TÜM .jpg/.jpeg/.png dosyaları
+            #    (parantez etiketi şartı aranmaz; kumaslar klasörü hariç tutulur)
+            for prod_entry in sorted(p for p in room_dir.iterdir() if p.is_dir()):
+                if prod_entry.name.startswith("."):
+                    print(f"[DEBUG] Atlandı (gizli klasör): {prod_entry}")
                     continue
-                prod_imgs = sorted(
-                    p for p in prod_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS
-                )
+                if is_fabrics_dir_name(prod_entry.name):
+                    print(f"[DEBUG] Atlandı (oda kumaslar klasörü — kumaş dokusu olarak ayrıldı): {prod_entry}")
+                    continue
+
+                prod_dir = prod_entry
+                print(f"[DEBUG] Görülen ürün klasörü: {prod_dir}")
+                prod_imgs, prod_fabric_dirs = collect_product_images_and_fabrics(prod_dir)
+
                 if not prod_imgs:
+                    print(f"[DEBUG] Atlandı (ürün klasöründe .jpg/.jpeg/.png fotoğraf bulunamadı): {prod_dir}")
                     continue
-                prod_tag = extract_bracket_tag(prod_dir.name)
-                prod_clean = strip_bracket_tags(prod_dir.name) or prod_tag or prod_dir.name
-                prod_slug = slugify(prod_clean)
-                prod_fabrics_dir = find_fabrics_dir(prod_dir)
-                fabric_dirs = [d for d in [prod_fabrics_dir, room_fabrics_dir, col_fabrics_dir] if d and d.is_dir()]
-                tasks.append({
-                    "collection_slug": col_slug,
-                    "collection_label": col_label,
-                    "room_type": room_type,
-                    "product_slug": prod_slug,
-                    "product_label": prettify_label(prod_clean),
-                    "product_tag": prod_tag,
-                    "image_path": prod_imgs[0],
-                    "fabric_dirs": fabric_dirs,
-                })
+
+                prod_dir_tag = extract_bracket_tag(prod_dir.name)
+                prod_dir_clean = strip_bracket_tags(prod_dir.name) or prod_dir_tag or prod_dir.name
+                prod_dir_slug = slugify(prod_dir_clean)
+                fabric_dirs = _dedupe_paths([*prod_fabric_dirs, room_fabrics_dir, col_fabrics_dir])
+
+                for img_path in prod_imgs:
+                    img_tag = extract_bracket_tag(img_path.stem)
+                    img_clean = strip_bracket_tags(img_path.stem) or img_tag or img_path.stem
+                    img_slug = slugify(img_clean)
+                    rel_parent_parts = [
+                        slugify(strip_bracket_tags(part) or part)
+                        for part in img_path.relative_to(prod_dir).parent.parts
+                    ]
+
+                    if len(prod_imgs) == 1 and not rel_parent_parts:
+                        base_slug = prod_dir_slug
+                        prod_label = prettify_label(prod_dir_clean)
+                    elif not rel_parent_parts and (
+                        img_slug == prod_dir_slug or img_slug.startswith(f"{prod_dir_slug}-")
+                    ):
+                        base_slug = img_slug
+                        prod_label = prettify_label(img_clean)
+                    else:
+                        raw_parts = [prod_dir_slug, *rel_parent_parts, img_slug]
+                        deduped_parts: List[str] = []
+                        for part in raw_parts:
+                            if part and (not deduped_parts or deduped_parts[-1] != part):
+                                deduped_parts.append(part)
+                        base_slug = "-".join(deduped_parts) or prod_dir_slug
+                        prod_label = f"{prettify_label(prod_dir_clean)} - {prettify_label(img_clean)}"
+
+                    prod_slug = _unique_slug(base_slug, room_seen_slugs)
+                    print(
+                        f"[DEBUG] Ana ürün fotoğrafı kabul edildi: {img_path} -> "
+                        f"slug='{prod_slug}', ad='{prod_label}'"
+                    )
+                    tasks.append({
+                        "collection_slug": col_slug,
+                        "collection_label": col_label,
+                        "room_type": room_type,
+                        "product_slug": prod_slug,
+                        "product_label": prod_label,
+                        "product_tag": img_tag or prod_dir_tag,
+                        "product_dir_name": prod_dir.name,
+                        "image_path": img_path,
+                        "fabric_dirs": fabric_dirs,
+                    })
 
     return active_collections, tasks
 
@@ -1220,7 +1421,11 @@ def process_all(drive_root: Path, force: bool = False, dry_run: bool = False) ->
                     any_new_files = True
 
         # 2) GLB zaten varsa yeniden üretme (mevcut .glb korunur), yoksa TripoSR + trimesh QA üret
-        role, target_w, max_h = infer_furniture_role(prod_slug, bracket_tag=task.get("product_tag"))
+        role, target_w, max_h = infer_furniture_role(
+            img_path.stem,
+            bracket_tag=task.get("product_tag"),
+            fallback_names=[task.get("product_dir_name") or "", prod_slug],
+        )
         qa_report = None
         if out_glb_path.exists() and not force:
             print(f"[MEVCUT] {to_posix_relpath(out_glb_path)} zaten mevcut, TripoSR atlandı.")
