@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>İnci Home — Ekol 3D Oda Turu &amp; Renk Konfigüratörü</title>
+  <title>İnci Home — 3D Showroom &amp; Canlı PBR Kumaş Konfigüratörü</title>
   <link rel="icon" type="image/svg+xml" href="public/images/favicon.svg">
   <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@
     <nav class="breadcrumb" aria-label="Konum">
       <a href="anasayfa.html">Ana Sayfa</a>
       <span>/</span>
-      <a href="ekol.html">Ekol Koleksiyonu</a>
+      <a href="ekol.html" id="breadcrumbCollectionLink">Koleksiyonlar</a>
       <span>/</span>
       <strong style="color:var(--text-primary);">3D Oda Deneyimi</strong>
     </nav>
@@ -72,22 +72,43 @@
     <div class="viewer-top-bar">
       <div>
         <span class="eyebrow">İnteraktif 3D Showroom</span>
-        <h1>Ekol Koleksiyonu 3D Oda Turu</h1>
-        <p>Oda içinde 360° gezinin, hızlı kamera açılarıyla detayları inceleyin ve kumaş/yüzey renklerini canlı olarak deneyin.</p>
+        <h1 id="viewerMainTitle">İnci Home 3D Oda Turu</h1>
+        <p id="viewerMainSubtitle">Koleksiyon ve oda seçin, 360° gezinin; sahnedeki herhangi bir mobilyaya tıklayarak PBR kumaş ve yüzey dokularını canlı deneyin.</p>
       </div>
 
-      <!-- Oda Seçici Sekme -->
-      <div class="room-switcher" role="tablist" aria-label="3D Oda Seçici">
+      <!-- Hızlı Hazır 3D Odalar (Mevcut GLB Odaları) -->
+      <div class="room-switcher" id="featuredRoomsBar" role="tablist" aria-label="Hazır 3D Odalar">
         <button type="button" class="room-tab active" role="tab" aria-selected="true" data-room="oturma">
           <span class="tab-dot"></span>
-          <span>Ekol Oturma Odası</span>
+          <span>Ekol Oturma</span>
         </button>
         <button type="button" class="room-tab" role="tab" aria-selected="false" data-room="yemek">
           <span class="tab-dot"></span>
-          <span>Ekol Yemek Odası</span>
+          <span>Ekol Yemek</span>
+        </button>
+        <button type="button" class="room-tab" role="tab" aria-selected="false" data-room="velar">
+          <span class="tab-dot"></span>
+          <span>Velar Oturma</span>
         </button>
       </div>
     </div>
+
+    <!-- Koleksiyon & 4 Oda Tipi Seçim Çubuğu (katalog_haritasi.json) -->
+    <section class="catalog-selector-bar" aria-label="Koleksiyon ve Oda Seçici">
+      <div class="catalog-selector-row">
+        <span class="catalog-selector-label">Koleksiyon</span>
+        <div class="catalog-pills-scroll" id="collectionSelectorBar" role="tablist" aria-label="Koleksiyonlar"></div>
+      </div>
+      <div class="catalog-selector-row">
+        <span class="catalog-selector-label">Oda Tipi</span>
+        <div class="catalog-pills-scroll" id="roomTypeSelectorBar" role="tablist" aria-label="Oda Tipleri">
+          <button type="button" class="room-type-pill active" data-room-type="salon">Salon</button>
+          <button type="button" class="room-type-pill" data-room-type="kose-salon">Köşe Salon</button>
+          <button type="button" class="room-type-pill" data-room-type="yemek">Yemek Odası</button>
+          <button type="button" class="room-type-pill" data-room-type="yatak">Yatak Odası</button>
+        </div>
+      </div>
+    </section>
 
     <div class="viewer-layout">
       <!-- 3D Sahne Alanı -->
@@ -100,8 +121,14 @@
               <span id="stageRoomBadge">Ekol Oturma Odası</span>
             </div>
             <div class="stage-pill stage-hint">
-              Sürükle: Döndür · Kaydır: Yakınlaştır
+              Tıkla: Mobilya Seç · Sürükle: Döndür · Kaydır: Yakınlaştır
             </div>
+          </div>
+
+          <!-- Modüler Mobilya Bekleniyor Bilgi Bandı (Yalnızca boş oda önizlemesinde görünür) -->
+          <div class="stage-empty-notice is-hidden" id="stageEmptyNotice" role="status">
+            <strong>Mimari Oda Önizlemesi Hazır</strong>
+            <span id="stageEmptyNoticeText">Bu koleksiyonun bu odası için 3D mobilya modelleri Drive/Colab hattından yüklendiğinde otomatik olarak iç mimar koordinatlarına yerleşecektir.</span>
           </div>
 
           <!-- 3D Yükleme Ekranı (Preloader): İnci Home Logosu + % İlerleme -->
@@ -112,7 +139,7 @@
               <div class="preloader-progress-fill" id="preloaderFill"></div>
             </div>
             <div class="preloader-percent" id="preloaderPercent">0%</div>
-            <div class="preloader-sub" id="preloaderSub">Draco sıkıştırmalı 3D oda sahnesi hazırlanıyor...</div>
+            <div class="preloader-sub" id="preloaderSub">3D oda sahnesi ve PBR dokular hazırlanıyor...</div>
           </div>
 
           <!-- Hızlı Kamera Açısı Butonları -->
@@ -120,40 +147,66 @@
         </div>
       </section>
 
-      <!-- Canlı Renk ve Yüzey Konfigüratörü -->
-      <aside class="config-panel" aria-label="Canlı Renk ve Yüzey Konfigüratörü">
+      <!-- Canlı Mobilya, PBR Kumaş ve Yüzey Konfigüratörü -->
+      <aside class="config-panel" aria-label="Canlı PBR Kumaş ve Yüzey Konfigüratörü">
         <div class="config-panel-header">
           <div>
-            <span class="eyebrow">Canlı Konfigüratör</span>
-            <h2>Renk &amp; Yüzey Seçimi</h2>
+            <span class="eyebrow">Canlı PBR Konfigüratör</span>
+            <h2>Kumaş &amp; Yüzey Seçimi</h2>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="resetColorsBtn">Sıfırla</button>
         </div>
 
-        <!-- 1. Ana Kumaş (Kumas_Ana) -->
+        <!-- 0. Seçili Mobilya Parçası -->
+        <div class="config-group" id="furnitureSelectGroup">
+          <div class="config-group-head">
+            <span class="config-group-title">Seçili Mobilya</span>
+            <span class="config-selected-name" id="selectedFurnitureLabel">Tüm Oda (Ortak)</span>
+          </div>
+          <div class="config-slot-note">3D sahnede bir mobilyaya tıklayın veya aşağıdan seçin</div>
+          <div class="furniture-chips-grid" id="furnitureChipsGrid"></div>
+        </div>
+
+        <!-- 1. Canlı PBR Kumaş Haritaları (Albedo + Normal + Roughness) -->
+        <div class="config-group" id="pbrFabricGroup">
+          <div class="config-group-head">
+            <span class="config-group-title">PBR Kumaş Dokuları</span>
+            <span class="config-selected-name" data-selected-label="pbrFabric">Varsayılan</span>
+          </div>
+          <div class="pbr-target-row" id="pbrTargetRow">
+            <span class="config-slot-note">Gerçek doku (Albedo + Normal + Roughness)</span>
+            <div class="pbr-slot-toggle" id="pbrSlotToggle" role="group" aria-label="PBR Hedef Alan">
+              <button type="button" class="pbr-slot-btn active" data-pbr-slot="Kumas_Ana">Ana Döşeme</button>
+              <button type="button" class="pbr-slot-btn" data-pbr-slot="Kumas_Kombin">Kırlent</button>
+            </div>
+          </div>
+          <div class="pbr-swatches-grid" id="pbrSwatchesGrid"></div>
+        </div>
+
+        <!-- 2. Hızlı Renk Tonu: Ana Kumaş (Kumas_Ana) -->
         <div class="config-group">
           <div class="config-group-head">
-            <span class="config-group-title">Ana Kumaş</span>
+            <span class="config-group-title">Hızlı Renk Tonu</span>
             <span class="config-selected-name" data-selected-label="mainFabric">Varsayılan</span>
           </div>
-          <div class="config-slot-note">Slot: Kumas_Ana · Tüm koltuk/sandalye döşemeleri</div>
+          <div class="config-slot-note">Slot: Kumas_Ana · Seçili mobilya veya tüm döşemeler</div>
           <div class="color-swatches-grid" data-color-group="mainFabric"></div>
         </div>
 
-        <!-- 2. Kombin Kırlent (Kumas_Kombin — Oturma Odası) -->
+        <!-- 3. Kombin Kırlent (Kumas_Kombin — Oturma Odası) -->
         <div class="config-group" id="cushionConfigGroup">
           <div class="config-group-head">
-            <span class="config-group-title">Kombin Kırlent</span>
+            <span class="config-group-title">Kombin Kırlent Tonu</span>
             <span class="config-selected-name" data-selected-label="cushionFabric">Varsayılan</span>
           </div>
-          <div class="config-slot-note">Slot: Kumas_Kombin · Oturma Odası kırlentleri</div>
+          <div class="config-slot-note">Slot: Kumas_Kombin · Kırlent ve kombin yüzeyler</div>
           <div class="color-swatches-grid" data-color-group="cushionFabric"></div>
         </div>
 
-        <!-- 3. Ahşap & Bronz Detaylar (Ahsap_Baza, Masa_Tabla, Ayak_Materyal) -->
+        <!-- 4. Ahşap & Bronz Detaylar (Ahsap_Baza, Masa_Tabla, Ayak_Materyal) -->
         <div class="config-group">
           <div class="config-group-head">
-            <span class="config-group-title">Ahşap &amp; Bronz Detaylar</span>
+            <span class="config-group-title">Ahşap &amp; Metal Detaylar</span>
             <span class="config-selected-name" data-selected-label="woodBronze">Varsayılan</span>
           </div>
           <div class="config-slot-note">Slotlar: Ahsap_Baza, Masa_Tabla, Ayak_Materyal</div>
@@ -161,8 +214,8 @@
         </div>
 
         <div class="config-footer-actions">
-          <a href="ekol-oturma-urun.html" class="btn btn-primary">Fiyatları Gör &amp; A4 Satış PDF'i Al</a>
-          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%20Ekol%203D%20Oda%20koleksiyonu%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener" class="btn btn-secondary">WhatsApp'tan Bilgi Al</a>
+          <a href="ekol-oturma-urun.html" id="configProductLink" class="btn btn-primary">Fiyatları Gör &amp; A4 Satış PDF'i Al</a>
+          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%203D%20Showroom%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." id="configWhatsappLink" target="_blank" rel="noopener" class="btn btn-secondary">WhatsApp'tan Bilgi Al</a>
         </div>
       </aside>
     </div>
@@ -190,14 +243,14 @@
         </div>
         <div class="footer-col">
           <h4>Bize Ulaşın</h4>
-          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%20Ekol%20koleksiyonu%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp (0506 527 19 46)</a>
+          <a href="https://wa.me/905065271946?text=Merhaba%2C%20%C4%B0nci%20Home%203D%20Showroom%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp (0506 527 19 46)</a>
           <a href="https://instagram.com/incihomemaras" target="_blank" rel="noopener">Instagram (@incihomemaras)</a>
         </div>
       </div>
     </div>
     <div class="footer-bottom">
       <span>İnci Home © 2026</span>
-      <span>Ekol 3D Showroom</span>
+      <span>İnci Home 3D Showroom</span>
     </div>
   </div>
 </footer>

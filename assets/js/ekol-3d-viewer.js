@@ -1,10 +1,12 @@
 /* ==========================================================================
-   İNCİ HOME — EKOL 3D ODA GÖRÜNTÜLEYİCİ & CANLI RENK KONFİGÜRATÖRÜ
-   - Draco sıkıştırmalı GLB yükleme (DRACOLoader)
-   - Tam kapalı oda içi OrbitControls sınırları (duvar/zemin/tavan koruması)
-   - ACESFilmicToneMapping + RoomEnvironment iç mekan aydınlatması
-   - Canlı materyal slot renk değiştirme (Kumas_Ana, Kumas_Kombin,
-     Ahsap_Baza, Masa_Tabla, Ayak_Materyal)
+   İNCİ HOME — 3D SHOWROOM, MODÜLER ODA SAHNESİ & CANLI PBR KONFİGÜRATÖRÜ
+   - Mevcut hazır GLB odaları (Ekol Oturma, Ekol Yemek, Velar Oturma)
+   - Velar Oturma Odası için tamamlanmış 360° mimari kabuk + aydınlatma
+   - public/models/koleksiyonlar/katalog_haritasi.json üzerinden dinamik
+     koleksiyon + oda (salon, kose-salon, yemek, yatak) yükleme
+   - İç mimar koordinatlarıyla modüler .glb mobilya yerleşimi
+   - 3D sahneden tıklayarak mobilya seçimi + canlı PBR (albedo/normal/roughness)
+     kumaş dokusu ve renk değiştirme
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -12,43 +14,118 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildArchitecturalRoomShell } from './room-architecture.js';
+
+const CATALOG_URL = 'public/models/koleksiyonlar/katalog_haritasi.json';
 
 // ==========================================================================
-// 1. SAHNE VE KAMERA YAPILANDIRMASI
+// 1. YEDEK (FALLBACK) KATALOG VE HIZLI RENK PALETLERİ
 // ==========================================================================
-const ROOMS = {
-  oturma: {
-    id: 'oturma',
-    title: 'Ekol Oturma Odası',
-    subtitle: '3+3+1+1 Salon Kurgusu · 360° İç Mekan',
-    glbUrl: 'public/models/ekol/ekol_oturma_odasi.glb',
-    hasCushions: true,
-    // 6.20 m x 5.80 m x 3.20 m kapalı oda içi kamera güvenli kutusu
-    bounds: { minX: -2.72, maxX: 2.72, minY: 0.38, maxY: 2.72, minZ: -2.50, maxZ: 2.50 },
-    presets: [
-      { id: 'genel', label: 'Genel Salon', pos: [1.95, 1.48, 2.25], target: [0.0, 0.70, 0.0] },
-      { id: 'kanepe', label: "3'lü Kanepe", pos: [0.95, 1.18, 0.85], target: [-0.75, 0.62, -1.25] },
-      { id: 'berjer', label: 'Berjer & Sehpa', pos: [-0.90, 1.22, 1.65], target: [0.85, 0.56, -0.10] }
-    ]
-  },
-  yemek: {
-    id: 'yemek',
-    title: 'Ekol Yemek Odası',
-    subtitle: 'Masa, 6 Sandalye, Konsol & Ayna · 360° İç Mekan',
-    glbUrl: 'public/models/ekol/ekol_yemek_odasi.glb',
-    hasCushions: false,
-    bounds: { minX: -2.72, maxX: 2.72, minY: 0.38, maxY: 2.72, minZ: -2.50, maxZ: 2.50 },
-    presets: [
-      { id: 'genel', label: 'Genel Yemek Odası', pos: [1.95, 1.50, 2.25], target: [0.0, 0.70, 0.0] },
-      { id: 'masa', label: 'Masa & Sandalyeler', pos: [-1.72, 1.32, 1.55], target: [0.0, 0.68, 0.15] },
-      { id: 'konsol', label: 'Konsol & Ayna', pos: [0.85, 1.32, 0.35], target: [0.0, 1.00, -2.30] }
-    ]
-  }
+const FALLBACK_CATALOG = {
+  'mevcut-odalar': [
+    {
+      id: 'ekol-oturma',
+      legacy_param: 'oturma',
+      ad: 'Ekol Oturma Odası',
+      alt_baslik: '3+3+1+1 Salon Kurgusu · 360° Hazır Mimari Sahne',
+      koleksiyon: 'ekol',
+      oda_tipi: 'salon',
+      glb_url: 'public/models/ekol/ekol_oturma_odasi.glb',
+      mimari_hazir: true,
+      has_cushions: true,
+      materyal_slotlari: {
+        ana_kumas: ['Kumas_Ana'],
+        kombin_kumas: ['Kumas_Kombin'],
+        ahsap_metal: ['Ahsap_Baza', 'Sehpa_Ahsap', 'Sehpa_Tabla', 'Ayak_Materyal']
+      },
+      secilebilir_mobilyalar: [
+        { node: 'Ekol_Uclu_Koltuk_1', ad: "Ekol 3'lü Kanepe (Ana)", tur: 'uclu_kanepe' },
+        { node: 'Ekol_Uclu_Koltuk_2', ad: "Ekol 3'lü Kanepe (Yan)", tur: 'uclu_kanepe' },
+        { node: 'Ekol_Berjer_1', ad: 'Ekol Berjer 1', tur: 'berjer' },
+        { node: 'Ekol_Berjer_2', ad: 'Ekol Berjer 2', tur: 'berjer' },
+        { node: 'Ekol_Orta_Sehpa', ad: 'Ekol Orta Sehpa', tur: 'orta_sehpa' },
+        { node: 'Ekol_Zigon_Takimi', ad: 'Ekol Zigon Takımı', tur: 'zigon_sehpa' }
+      ],
+      kamera_sinirlari: { minX: -2.72, maxX: 2.72, minY: 0.38, maxY: 2.72, minZ: -2.50, maxZ: 2.50 },
+      kamera_on_ayarlari: [
+        { id: 'genel', label: 'Genel Salon', pos: [1.95, 1.48, 2.25], target: [0.0, 0.70, 0.0] },
+        { id: 'kanepe', label: "3'lü Kanepe", pos: [0.95, 1.18, 0.85], target: [-0.75, 0.62, -1.25] },
+        { id: 'berjer', label: 'Berjer & Sehpa', pos: [-0.90, 1.22, 1.65], target: [0.85, 0.56, -0.10] }
+      ]
+    },
+    {
+      id: 'ekol-yemek',
+      legacy_param: 'yemek',
+      ad: 'Ekol Yemek Odası',
+      alt_baslik: 'Masa, 6 Sandalye, Konsol & Ayna · 360° Hazır Mimari Sahne',
+      koleksiyon: 'ekol',
+      oda_tipi: 'yemek',
+      glb_url: 'public/models/ekol/ekol_yemek_odasi.glb',
+      mimari_hazir: true,
+      has_cushions: false,
+      materyal_slotlari: {
+        ana_kumas: ['Kumas_Ana'],
+        kombin_kumas: [],
+        ahsap_metal: ['Ahsap_Baza', 'Masa_Tabla', 'Ayak_Materyal']
+      },
+      secilebilir_mobilyalar: [
+        { node: 'Ekol_Yemek_Masasi', ad: 'Ekol Yemek Masası', tur: 'yemek_masasi' },
+        { node: 'Ekol_Yemek_Sandalyesi_1', ad: 'Ekol Yemek Sandalyesi', tur: 'sandalye' },
+        { node: 'Ekol_Konsol', ad: 'Ekol Konsol', tur: 'konsol' }
+      ],
+      kamera_sinirlari: { minX: -2.72, maxX: 2.72, minY: 0.38, maxY: 2.72, minZ: -2.50, maxZ: 2.50 },
+      kamera_on_ayarlari: [
+        { id: 'genel', label: 'Genel Yemek Odası', pos: [1.95, 1.50, 2.25], target: [0.0, 0.70, 0.0] },
+        { id: 'masa', label: 'Masa & Sandalyeler', pos: [-1.72, 1.32, 1.55], target: [0.0, 0.68, 0.15] },
+        { id: 'konsol', label: 'Konsol & Ayna', pos: [0.85, 1.32, 0.35], target: [0.0, 1.00, -2.30] }
+      ]
+    },
+    {
+      id: 'velar-oturma',
+      legacy_param: 'velar',
+      ad: 'Velar Oturma Odası',
+      alt_baslik: '3+3+1+1 Takım, TV Ünitesi, Konsol & Gümüşlük · Tamamlanmış Mimari Kabuk',
+      koleksiyon: 'velar',
+      oda_tipi: 'salon',
+      glb_url: 'public/models/velar/velar_oturma_odasi.glb',
+      mimari_hazir: false,
+      has_cushions: true,
+      mimari: {
+        width: 6.80, depth: 5.70, height: 3.20, center: [0.20, 0, 0.25],
+        wallColor: '#F3EFE8', accentWallColor: '#E7E0D5', floorStyle: 'warm-oak',
+        rug: { width: 3.90, depth: 3.10, x: 0.05, z: 0.05, color: '#E6DFD3' },
+        windowWall: 'back', tvWall: 'front', consoleWall: 'right',
+        includeCoffeeTable: true, coffeeTablePos: [-0.05, 0, 0.15]
+      },
+      materyal_slotlari: {
+        ana_kumas: ['Kumas_Ana'],
+        kombin_kumas: ['Kumas_Kombin'],
+        ahsap_metal: ['Ahsap_Baza', 'Krem_Lake', 'Metal_Koyu']
+      },
+      secilebilir_mobilyalar: [
+        { node: 'Velar_Kanepe', ad: "Velar 3'lü Kanepe (Ana)", tur: 'uclu_kanepe' },
+        { node: 'Velar_Kanepe_2', ad: "Velar 3'lü Kanepe (Yan)", tur: 'uclu_kanepe' },
+        { node: 'Velar_Berjer', ad: 'Velar Berjer 1', tur: 'berjer' },
+        { node: 'Velar_Berjer_2', ad: 'Velar Berjer 2', tur: 'berjer' },
+        { node: 'Velar_TV_Sehpasi', ad: 'Velar TV Ünitesi', tur: 'tv_unitesi' },
+        { node: 'Velar_Konsol', ad: 'Velar Konsol & Ayna', tur: 'konsol' },
+        { node: 'Velar_Gumusluk', ad: 'Velar Gümüşlük Vitrin', tur: 'gumusluk' }
+      ],
+      kamera_sinirlari: { minX: -2.75, maxX: 3.10, minY: 0.42, maxY: 2.75, minZ: -2.18, maxZ: 2.65 },
+      kamera_on_ayarlari: [
+        { id: 'genel', label: 'Genel Salon', pos: [2.20, 1.55, 2.25], target: [0.10, 0.65, 0.10] },
+        { id: 'kanepe', label: 'Velar Kanepeler', pos: [1.55, 1.25, 1.15], target: [-0.65, 0.55, -0.75] },
+        { id: 'berjer', label: 'Berjer Köşesi', pos: [-1.25, 1.22, -0.85], target: [1.20, 0.55, 0.55] },
+        { id: 'konsol', label: 'Konsol & Gümüşlük', pos: [0.40, 1.32, 0.45], target: [3.20, 0.95, 0.30] },
+        { id: 'tv', label: 'TV Ünitesi', pos: [0.25, 1.25, 0.10], target: [-0.35, 0.55, 2.75] }
+      ]
+    }
+  ],
+  oda_tipleri: {},
+  ortak_pbr_kumaslar: [],
+  koleksiyonlar: {}
 };
 
-// ==========================================================================
-// 2. CANLI RENK VE YÜZEY PALETLERİ
-// ==========================================================================
 const COLOR_GROUPS = {
   mainFabric: {
     slots: ['Kumas_Ana'],
@@ -70,7 +147,7 @@ const COLOR_GROUPS = {
     ]
   },
   woodBronze: {
-    slots: ['Ahsap_Baza', 'Masa_Tabla', 'Ayak_Materyal'],
+    slots: ['Ahsap_Baza', 'Masa_Tabla', 'Sehpa_Tabla', 'Sehpa_Ahsap', 'Ayak_Materyal', 'Krem_Lake', 'Metal_Koyu'],
     swatches: [
       { id: 'antik-bronz', name: 'Antik Bronz', hex: '#7A6248', roughness: 0.36, metalness: 0.52 },
       { id: 'ceviz', name: 'Ceviz', hex: '#5A3E2B', roughness: 0.56, metalness: 0.08 },
@@ -81,7 +158,7 @@ const COLOR_GROUPS = {
 };
 
 // ==========================================================================
-// 3. DOM REFERANSLARI VE DURUM
+// 2. DOM REFERANSLARI VE DURUM
 // ==========================================================================
 const canvasWrap = document.getElementById('stageCanvasWrap');
 const preloaderEl = document.getElementById('viewerPreloader');
@@ -90,27 +167,48 @@ const preloaderFillEl = document.getElementById('preloaderFill');
 const preloaderPercentEl = document.getElementById('preloaderPercent');
 const preloaderSubEl = document.getElementById('preloaderSub');
 const stageRoomBadgeEl = document.getElementById('stageRoomBadge');
+const stageEmptyNoticeEl = document.getElementById('stageEmptyNotice');
+const stageEmptyNoticeTextEl = document.getElementById('stageEmptyNoticeText');
 const presetsBarEl = document.getElementById('cameraPresetsBar');
 const cushionGroupEl = document.getElementById('cushionConfigGroup');
 const resetColorsBtn = document.getElementById('resetColorsBtn');
+const collectionSelectorBarEl = document.getElementById('collectionSelectorBar');
+const roomTypeSelectorBarEl = document.getElementById('roomTypeSelectorBar');
+const furnitureChipsGridEl = document.getElementById('furnitureChipsGrid');
+const selectedFurnitureLabelEl = document.getElementById('selectedFurnitureLabel');
+const pbrSwatchesGridEl = document.getElementById('pbrSwatchesGrid');
+const pbrSlotToggleEl = document.getElementById('pbrSlotToggle');
+const viewerMainTitleEl = document.getElementById('viewerMainTitle');
+const viewerMainSubtitleEl = document.getElementById('viewerMainSubtitle');
+const configProductLinkEl = document.getElementById('configProductLink');
+const configWhatsappLinkEl = document.getElementById('configWhatsappLink');
 
-const roomCache = {};
-let activeRoomKey = 'oturma';
+let catalogData = FALLBACK_CATALOG;
+const sceneCache = {};
+const pbrBundleCache = new Map();
+
+let activeSceneKey = 'mevcut:ekol-oturma';
+let activeCollectionSlug = 'ekol';
+let activeRoomType = 'salon';
+let activeRoomConfig = null;
 let activeRoomObject = null;
+let activeFurnitureItems = []; // [{ id, ad, tur, object, kumaslar, isModular }]
+let selectedFurnitureId = 'all';
+let activePbrSlot = 'Kumas_Ana';
+let activePbrFabricId = null;
 let loadRequestId = 0;
 
-// Aktif seçili renkler (oda değiştiğinde ortak slotlar korunur)
 const selectedColors = {
   mainFabric: null,
   cushionFabric: null,
   woodBronze: null
 };
 
-// Kamera yumuşak geçiş animasyonu durumu
 let camAnim = null;
+let highlightAnim = null;
 
 // ==========================================================================
-// 4. THREE.JS SAHNE, AYDINLATMA VE KAMERA KURULUMU
+// 3. THREE.JS SAHNE, AYDINLATMA VE KAMERA KURULUMU
 // ==========================================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#EFECE5');
@@ -119,7 +217,7 @@ const camera = new THREE.PerspectiveCamera(
   46,
   Math.max(1, canvasWrap.clientWidth) / Math.max(1, canvasWrap.clientHeight),
   0.08,
-  40
+  45
 );
 camera.position.set(1.95, 1.48, 2.25);
 
@@ -131,12 +229,12 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 canvasWrap.appendChild(renderer.domElement);
 
-// Dengeli iç mekan aydınlatması: RoomEnvironment + yumuşak yönlü iç ışıklar
+// Dengeli iç mekan aydınlatması: RoomEnvironment + doğal gün ışığı & tavan dolgu ışığı
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 const roomEnv = new RoomEnvironment();
 scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
@@ -149,46 +247,45 @@ hemiLight.position.set(0, 3.1, 0);
 scene.add(hemiLight);
 
 const windowKeyLight = new THREE.DirectionalLight(0xFFF8EE, 1.12);
-windowKeyLight.position.set(2.5, 2.65, 0.9);
+windowKeyLight.position.set(2.6, 2.65, 0.9);
 windowKeyLight.castShadow = true;
 windowKeyLight.shadow.mapSize.set(1024, 1024);
 windowKeyLight.shadow.camera.near = 0.5;
-windowKeyLight.shadow.camera.far = 10;
-windowKeyLight.shadow.camera.left = -3.4;
-windowKeyLight.shadow.camera.right = 3.4;
-windowKeyLight.shadow.camera.top = 3.4;
-windowKeyLight.shadow.camera.bottom = -3.4;
+windowKeyLight.shadow.camera.far = 12;
+windowKeyLight.shadow.camera.left = -4.2;
+windowKeyLight.shadow.camera.right = 4.2;
+windowKeyLight.shadow.camera.top = 4.2;
+windowKeyLight.shadow.camera.bottom = -4.2;
 windowKeyLight.shadow.bias = -0.0005;
 scene.add(windowKeyLight);
 
 const fillLight = new THREE.DirectionalLight(0xF6F4EF, 0.45);
-fillLight.position.set(-2.2, 2.3, 1.9);
+fillLight.position.set(-2.4, 2.3, 1.9);
 scene.add(fillLight);
 
-const ceilingPointLight = new THREE.PointLight(0xFFF3E2, 0.85, 8.5, 1.4);
+const ceilingPointLight = new THREE.PointLight(0xFFF3E2, 0.80, 9.5, 1.4);
 ceilingPointLight.position.set(0, 2.82, 0);
 scene.add(ceilingPointLight);
 
-// OrbitControls — 4 duvar ve 3.20 m tavan içinde sıkı kilitli kamera kontrolü
+// OrbitControls — 4 duvar ve tavan içinde sıkı kilitli kamera kontrolü
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.065;
 controls.enablePan = false;
 controls.rotateSpeed = 0.68;
 controls.zoomSpeed = 0.75;
-controls.minDistance = 1.4;
-controls.maxDistance = 3.4;
+controls.minDistance = 1.25;
+controls.maxDistance = 4.1;
 controls.minPolarAngle = 0.25;
 controls.maxPolarAngle = Math.PI / 2 - 0.04;
 controls.target.set(0, 0.70, 0);
 controls.update();
 
-// Kullanıcı elle sürüklemeye/yakınlaştırmaya başladığında otomatik preset geçişini durdur
 controls.addEventListener('start', () => {
   camAnim = null;
 });
 
-// DRACOLoader + GLTFLoader
+// DRACOLoader + GLTFLoader + TextureLoader
 const dracoLoader = new DRACOLoader();
 dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
 dracoLoader.setDecoderConfig({ type: 'js' });
@@ -197,8 +294,12 @@ dracoLoader.preload();
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(dracoLoader);
 
+const textureLoader = new THREE.TextureLoader();
+const raycaster = new THREE.Raycaster();
+const pointerNdc = new THREE.Vector2();
+
 // ==========================================================================
-// 5. PRELOADER VE KAMERA YARDIMCILARI
+// 4. PRELOADER VE KAMERA YARDIMCILARI
 // ==========================================================================
 function setPreloaderProgress(percent, roomTitle, subText) {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
@@ -208,8 +309,8 @@ function setPreloaderProgress(percent, roomTitle, subText) {
   if (preloaderSubEl && subText) preloaderSubEl.textContent = subText;
 }
 
-function showPreloader(roomTitle) {
-  setPreloaderProgress(5, roomTitle, 'Draco sıkıştırmalı 3D oda sahnesi hazırlanıyor...');
+function showPreloader(roomTitle, subText) {
+  setPreloaderProgress(6, roomTitle, subText || '3D oda sahnesi ve PBR dokular hazırlanıyor...');
   if (preloaderEl) preloaderEl.classList.remove('is-hidden');
 }
 
@@ -221,18 +322,16 @@ function hidePreloader() {
 }
 
 function clampCameraInsideRoom() {
-  const room = ROOMS[activeRoomKey];
-  if (!room) return;
-  const b = room.bounds;
+  if (!activeRoomConfig || !activeRoomConfig.bounds) return;
+  const b = activeRoomConfig.bounds;
   camera.position.x = THREE.MathUtils.clamp(camera.position.x, b.minX, b.maxX);
   camera.position.y = THREE.MathUtils.clamp(camera.position.y, b.minY, b.maxY);
   camera.position.z = THREE.MathUtils.clamp(camera.position.z, b.minZ, b.maxZ);
 }
 
 function setCameraPreset(presetId, instant = false) {
-  const room = ROOMS[activeRoomKey];
-  if (!room) return;
-  const preset = room.presets.find((p) => p.id === presetId) || room.presets[0];
+  if (!activeRoomConfig || !activeRoomConfig.presets || !activeRoomConfig.presets.length) return;
+  const preset = activeRoomConfig.presets.find((p) => p.id === presetId) || activeRoomConfig.presets[0];
 
   presetsBarEl.querySelectorAll('.camera-preset-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.preset === preset.id);
@@ -260,10 +359,9 @@ function setCameraPreset(presetId, instant = false) {
   };
 }
 
-function renderPresetButtons(roomKey) {
-  const room = ROOMS[roomKey];
-  if (!room || !presetsBarEl) return;
-  presetsBarEl.innerHTML = room.presets
+function renderPresetButtons(presets) {
+  if (!presetsBarEl || !presets) return;
+  presetsBarEl.innerHTML = presets
     .map(
       (p, idx) =>
         `<button type="button" class="camera-preset-btn ${idx === 0 ? 'active' : ''}" data-preset="${p.id}">${p.label}</button>`
@@ -276,31 +374,373 @@ function renderPresetButtons(roomKey) {
 }
 
 // ==========================================================================
-// 6. MATERYAL SLOT EŞLEŞTİRME VE CANLI RENK UYGULAMA
+// 5. PBR DOKU MOTORU (GERÇEK 1024x1024 HARİTALAR + OTOMATİK SOBEL YEDEK)
+// ==========================================================================
+function ensureBoxUVs(geometry) {
+  if (geometry.attributes.uv) return;
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  if (!geometry.attributes.normal) geometry.computeVertexNormals();
+  const norm = geometry.attributes.normal;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const nx = Math.abs(norm.getX(i)), ny = Math.abs(norm.getY(i)), nz = Math.abs(norm.getZ(i));
+    if (ny >= nx && ny >= nz) {
+      uvs[i * 2] = x * 1.2;
+      uvs[i * 2 + 1] = z * 1.2;
+    } else if (nx >= nz) {
+      uvs[i * 2] = z * 1.2;
+      uvs[i * 2 + 1] = y * 1.2;
+    } else {
+      uvs[i * 2] = x * 1.2;
+      uvs[i * 2 + 1] = y * 1.2;
+    }
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+}
+
+function deriveNormalAndRoughnessFromImage(image, repeat) {
+  // Tek albedo fotoğrafı olan katalog kumaşları için gerçek zamanlı Sobel Normal + Roughness üretir
+  const size = 256;
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = size;
+  srcCanvas.height = size;
+  const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+  sctx.drawImage(image, 0, 0, size, size);
+  const srcData = sctx.getImageData(0, 0, size, size).data;
+
+  const gray = new Float32Array(size * size);
+  for (let i = 0; i < size * size; i++) {
+    gray[i] = (0.299 * srcData[i * 4] + 0.587 * srcData[i * 4 + 1] + 0.114 * srcData[i * 4 + 2]) / 255;
+  }
+
+  const normCanvas = document.createElement('canvas');
+  normCanvas.width = size;
+  normCanvas.height = size;
+  const nctx = normCanvas.getContext('2d');
+  const normImg = nctx.createImageData(size, size);
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rctx = roughCanvas.getContext('2d');
+  const roughImg = rctx.createImageData(size, size);
+
+  const strength = 2.4;
+  for (let y = 0; y < size; y++) {
+    const ym = (y - 1 + size) % size;
+    const yp = (y + 1) % size;
+    for (let x = 0; x < size; x++) {
+      const xm = (x - 1 + size) % size;
+      const xp = (x + 1) % size;
+
+      const tl = gray[ym * size + xm], tc = gray[ym * size + x], tr = gray[ym * size + xp];
+      const ml = gray[y * size + xm],  mc = gray[y * size + x],  mr = gray[y * size + xp];
+      const bl = gray[yp * size + xm], bc = gray[yp * size + x], br = gray[yp * size + xp];
+
+      const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+      const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+      let nx = -gx * strength;
+      let ny = gy * strength;
+      let nz = 1.0;
+      const invLen = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+      nx *= invLen; ny *= invLen; nz *= invLen;
+
+      const idx = (y * size + x) * 4;
+      normImg.data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+      normImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      normImg.data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      normImg.data[idx + 3] = 255;
+
+      // Dokuma matlık aralığı: 0.76 - 0.94
+      const localAvg = (tl + tc + tr + ml + mc + mr + bl + bc + br) / 9;
+      const weave = THREE.MathUtils.clamp(0.5 + (mc - localAvg) * 3.0, 0, 1);
+      const rVal = Math.round((0.76 + (1 - weave) * 0.18) * 255);
+      roughImg.data[idx] = rVal;
+      roughImg.data[idx + 1] = rVal;
+      roughImg.data[idx + 2] = rVal;
+      roughImg.data[idx + 3] = 255;
+    }
+  }
+
+  nctx.putImageData(normImg, 0, 0);
+  rctx.putImageData(roughImg, 0, 0);
+
+  const normalTex = new THREE.CanvasTexture(normCanvas);
+  normalTex.wrapS = THREE.RepeatWrapping;
+  normalTex.wrapT = THREE.RepeatWrapping;
+  normalTex.repeat.set(repeat[0], repeat[1]);
+
+  const roughTex = new THREE.CanvasTexture(roughCanvas);
+  roughTex.wrapS = THREE.RepeatWrapping;
+  roughTex.wrapT = THREE.RepeatWrapping;
+  roughTex.repeat.set(repeat[0], repeat[1]);
+
+  return { normalMap: normalTex, roughnessMap: roughTex };
+}
+
+function loadTextureAsync(url, isSRGB, repeat) {
+  return new Promise((resolve, reject) => {
+    textureLoader.load(
+      url,
+      (tex) => {
+        if (isSRGB) tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeat[0], repeat[1]);
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      (err) => reject(err)
+    );
+  });
+}
+
+async function loadPbrFabricBundle(fabricDef) {
+  const cacheKey = `${fabricDef.albedo}|${fabricDef.normal || ''}|${fabricDef.roughness || ''}`;
+  if (pbrBundleCache.has(cacheKey)) {
+    return pbrBundleCache.get(cacheKey);
+  }
+
+  const repeat = Array.isArray(fabricDef.uv_repeat) ? fabricDef.uv_repeat : [4, 4];
+  const map = await loadTextureAsync(fabricDef.albedo, true, repeat);
+
+  let normalMap = null;
+  let roughnessMap = null;
+
+  if (fabricDef.normal && fabricDef.roughness) {
+    [normalMap, roughnessMap] = await Promise.all([
+      loadTextureAsync(fabricDef.normal, false, repeat).catch(() => null),
+      loadTextureAsync(fabricDef.roughness, false, repeat).catch(() => null)
+    ]);
+  }
+
+  if ((!normalMap || !roughnessMap) && map.image) {
+    try {
+      const derived = deriveNormalAndRoughnessFromImage(map.image, repeat);
+      if (!normalMap) normalMap = derived.normalMap;
+      if (!roughnessMap) roughnessMap = derived.roughnessMap;
+    } catch (e) {
+      // Cross-origin veya canvas kısıtı varsa yalnızca albedo ile devam et
+    }
+  }
+
+  const bundle = { map, normalMap, roughnessMap };
+  pbrBundleCache.set(cacheKey, bundle);
+  return bundle;
+}
+
+// ==========================================================================
+// 6. MATERYAL YEDEKLEME, KLONLAMA, SEÇİLİ MOBİLYA & CANLI PBR UYGULAMA
 // ==========================================================================
 function matchesSlot(matName, targetSlots) {
-  if (!matName) return false;
+  if (!matName || !targetSlots || !targetSlots.length) return false;
   return targetSlots.some((slot) => matName === slot || matName.startsWith(slot + '.'));
 }
 
-function collectRoomMaterials(root) {
-  const map = new Map();
+function captureOriginalState(root) {
+  const meshOriginals = new Map();
+  const matOriginals = new Map();
+
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
     obj.castShadow = true;
     obj.receiveShadow = true;
+    if (obj.geometry) ensureBoxUVs(obj.geometry);
+
+    const origMatRef = Array.isArray(obj.material) ? [...obj.material] : obj.material;
+    meshOriginals.set(obj, origMatRef);
+
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     mats.forEach((m) => {
-      if (m && m.name && !map.has(m)) {
-        map.set(m, {
+      if (m && !matOriginals.has(m)) {
+        matOriginals.set(m, {
           color: m.color ? m.color.clone() : null,
+          map: m.map || null,
+          normalMap: m.normalMap || null,
+          roughnessMap: m.roughnessMap || null,
           roughness: typeof m.roughness === 'number' ? m.roughness : null,
-          metalness: typeof m.metalness === 'number' ? m.metalness : null
+          metalness: typeof m.metalness === 'number' ? m.metalness : null,
+          normalScale: m.normalScale ? m.normalScale.clone() : null
         });
       }
     });
   });
-  return map;
+
+  root.userData.meshOriginals = meshOriginals;
+  root.userData.matOriginals = matOriginals;
+}
+
+function getTargetScopeMeshes() {
+  if (!activeRoomObject) return [];
+  const meshes = [];
+
+  if (selectedFurnitureId && selectedFurnitureId !== 'all') {
+    const item = activeFurnitureItems.find((f) => f.id === selectedFurnitureId);
+    if (item && item.object) {
+      item.object.traverse((o) => {
+        if (o.isMesh && o.material) meshes.push(o);
+      });
+      return meshes;
+    }
+  }
+
+  activeRoomObject.traverse((o) => {
+    if (o.isMesh && o.material && !isInsideArchitecture(o)) {
+      meshes.push(o);
+    }
+  });
+  return meshes;
+}
+
+function isInsideArchitecture(obj) {
+  let cur = obj;
+  while (cur) {
+    if (cur.userData && cur.userData.isArchitecture) return true;
+    cur = cur.parent;
+  }
+  return false;
+}
+
+function ensureIsolatedMaterialsForSelection(meshes) {
+  // Tekil bir mobilya seçiliyse ortak paylaşımlı materyali klonla ki yalnızca o parça değişsin
+  if (selectedFurnitureId === 'all') return;
+  meshes.forEach((mesh) => {
+    if (mesh.userData._isolatedMat) return;
+    if (Array.isArray(mesh.material)) {
+      mesh.material = mesh.material.map((m) => m.clone());
+    } else {
+      mesh.material = mesh.material.clone();
+    }
+    mesh.userData._isolatedMat = true;
+  });
+}
+
+function getSelectedItemObject() {
+  if (selectedFurnitureId === 'all') return null;
+  return activeFurnitureItems.find((f) => f.id === selectedFurnitureId) || null;
+}
+
+function getAvailablePbrFabrics() {
+  const item = getSelectedItemObject();
+  const list = [];
+  const seen = new Set();
+
+  const pushUnique = (arr, sourceTag) => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach((f) => {
+      if (!f || !f.id || !f.albedo || seen.has(f.id)) return;
+      seen.add(f.id);
+      list.push({ ...f, _tag: sourceTag || (f.normal ? 'PBR 1024' : 'Kartela') });
+    });
+  };
+
+  // 1) Seçili modüler mobilyanın kendi Colab 1024x1024 PBR kumaşları (en üstte)
+  if (item && item.kumaslar && item.kumaslar.length) {
+    pushUnique(item.kumaslar, 'Ürün PBR');
+  }
+
+  // 2) Aktif koleksiyon/oda düzeyindeki özel kumaşlar
+  const col = catalogData.koleksiyonlar && catalogData.koleksiyonlar[activeCollectionSlug];
+  const roomDef = col && col.odalar && col.odalar[activeRoomType];
+  if (roomDef && roomDef.kumaslar && roomDef.kumaslar.length) {
+    pushUnique(roomDef.kumaslar, 'Oda PBR');
+  }
+
+  // 3) Ortak İnci Home PBR & showroom kumaş kartelası
+  pushUnique(catalogData.ortak_pbr_kumaslar, null);
+  return list;
+}
+
+function renderPbrSwatchesUI() {
+  if (!pbrSwatchesGridEl) return;
+  const fabrics = getAvailablePbrFabrics();
+
+  pbrSwatchesGridEl.innerHTML = fabrics
+    .map((f) => {
+      const isActive = activePbrFabricId === f.id;
+      const bgStyle = `background-color:${f.preview_color || '#D8D1C6'}; background-image:url('${f.albedo}');`;
+      return (
+        `<button type="button" class="pbr-swatch-card ${isActive ? 'active' : ''}" data-pbr-id="${f.id}" title="${f.ad}">` +
+          `<span class="pbr-swatch-thumb" style="${bgStyle}"></span>` +
+          `<span class="pbr-swatch-meta">` +
+            `<span class="pbr-swatch-code">${f.kod || f.ad}</span>` +
+            `<span class="pbr-swatch-tag">${f._tag || (f.normal ? 'PBR' : 'Kumaş')}</span>` +
+          `</span>` +
+        `</button>`
+      );
+    })
+    .join('');
+
+  pbrSwatchesGridEl.querySelectorAll('.pbr-swatch-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyPbrFabric(btn.dataset.pbrId);
+    });
+  });
+}
+
+async function applyPbrFabric(fabricId) {
+  const fabrics = getAvailablePbrFabrics();
+  const fabric = fabrics.find((f) => f.id === fabricId);
+  if (!fabric || !activeRoomObject) return 0;
+
+  activePbrFabricId = fabric.id;
+  const labelEl = document.querySelector('[data-selected-label="pbrFabric"]');
+  if (labelEl) labelEl.textContent = fabric.ad + ' yükleniyor...';
+
+  pbrSwatchesGridEl.querySelectorAll('.pbr-swatch-card').forEach((b) => {
+    b.classList.toggle('active', b.dataset.pbrId === fabric.id);
+  });
+
+  try {
+    const bundle = await loadPbrFabricBundle(fabric);
+    const meshes = getTargetScopeMeshes();
+    ensureIsolatedMaterialsForSelection(meshes);
+
+    const selectedItem = getSelectedItemObject();
+    const isModularSingle = !!(selectedItem && selectedItem.isModular);
+    const targetSlots = [activePbrSlot];
+
+    let updated = 0;
+    meshes.forEach((mesh) => {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((mat) => {
+        // Modüler tek parça GLB'de tüm ana mesh'e uygula; hazır sahnede ilgili kumaş slotuna uygula
+        const slotMatch = matchesSlot(mat.name, targetSlots) || (isModularSingle && (!mat.name || matchesSlot(mat.name, ['Kumas_Ana', 'Kumas_Kombin', 'material_0', 'default'])));
+        const fallbackModular = isModularSingle && meshes.length <= 3;
+
+        if (slotMatch || fallbackModular) {
+          mat.map = bundle.map;
+          if (bundle.normalMap) {
+            mat.normalMap = bundle.normalMap;
+            if (mat.normalScale) mat.normalScale.set(0.85, 0.85);
+          }
+          if (bundle.roughnessMap) {
+            mat.roughnessMap = bundle.roughnessMap;
+          }
+          if (mat.color) mat.color.set('#FFFFFF');
+          if (typeof mat.roughness === 'number') mat.roughness = 0.92;
+          if (typeof mat.metalness === 'number') mat.metalness = 0.0;
+          mat.needsUpdate = true;
+          updated++;
+        }
+      });
+    });
+
+    if (labelEl) labelEl.textContent = fabric.ad;
+    if (window.InciUI && updated > 0) {
+      const targetName = selectedItem ? selectedItem.ad : 'Tüm Oda';
+      window.InciUI.showToast(`${targetName}: ${fabric.ad} uygulandı`);
+    }
+    return updated;
+  } catch (err) {
+    console.error('PBR kumaş yükleme hatası:', err);
+    if (labelEl) labelEl.textContent = 'Yüklenemedi';
+    return 0;
+  }
 }
 
 function applyColorGroup(groupKey, swatchId) {
@@ -311,7 +751,6 @@ function applyColorGroup(groupKey, swatchId) {
 
   selectedColors[groupKey] = swatch;
 
-  // Arayüz seçili durumunu güncelle
   const container = document.querySelector(`[data-color-group="${groupKey}"]`);
   if (container) {
     container.querySelectorAll('.color-swatch-btn').forEach((btn) => {
@@ -321,17 +760,28 @@ function applyColorGroup(groupKey, swatchId) {
   const labelEl = document.querySelector(`[data-selected-label="${groupKey}"]`);
   if (labelEl) labelEl.textContent = swatch.name;
 
-  if (!activeRoomObject || !activeRoomObject.userData.materialsMap) return 0;
+  if (!activeRoomObject) return 0;
+
+  const meshes = getTargetScopeMeshes();
+  ensureIsolatedMaterialsForSelection(meshes);
+
+  const selectedItem = getSelectedItemObject();
+  const isModularSingle = !!(selectedItem && selectedItem.isModular);
 
   let updatedCount = 0;
-  activeRoomObject.userData.materialsMap.forEach((orig, mat) => {
-    if (matchesSlot(mat.name, groupCfg.slots)) {
-      if (mat.color) {
-        mat.color.set(swatch.hex);
-      }
-      // Ayak_Materyal metal/bronz dokusunu korurken ahşap bazalarda dengeli pürüzlülük uygula
+  const visited = new Set();
+
+  meshes.forEach((mesh) => {
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    mats.forEach((mat) => {
+      if (!mat || visited.has(mat)) return;
+      const isMatch = matchesSlot(mat.name, groupCfg.slots) || (groupKey === 'mainFabric' && isModularSingle);
+      if (!isMatch) return;
+      visited.add(mat);
+
+      if (mat.color) mat.color.set(swatch.hex);
       if (typeof mat.roughness === 'number') {
-        if (mat.name.startsWith('Ayak_Materyal')) {
+        if (mat.name && mat.name.startsWith('Ayak_Materyal')) {
           mat.roughness = swatch.roughness;
         } else if (groupKey === 'woodBronze') {
           mat.roughness = Math.min(0.68, swatch.roughness + 0.12);
@@ -340,7 +790,7 @@ function applyColorGroup(groupKey, swatchId) {
         }
       }
       if (typeof mat.metalness === 'number') {
-        if (mat.name.startsWith('Ayak_Materyal')) {
+        if (mat.name && mat.name.startsWith('Ayak_Materyal')) {
           mat.metalness = swatch.metalness;
         } else if (groupKey === 'woodBronze') {
           mat.metalness = Math.min(0.32, swatch.metalness * 0.55);
@@ -350,44 +800,580 @@ function applyColorGroup(groupKey, swatchId) {
       }
       mat.needsUpdate = true;
       updatedCount++;
-    }
+    });
   });
 
   return updatedCount;
 }
 
 function resetAllColors() {
+  clearHighlightPulse();
   selectedColors.mainFabric = null;
   selectedColors.cushionFabric = null;
   selectedColors.woodBronze = null;
+  activePbrFabricId = null;
 
-  document.querySelectorAll('.color-swatch-btn.active').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.color-swatch-btn.active, .pbr-swatch-card.active').forEach((b) => b.classList.remove('active'));
   document.querySelectorAll('[data-selected-label]').forEach((el) => {
     el.textContent = 'Varsayılan';
   });
 
-  if (activeRoomObject && activeRoomObject.userData.materialsMap) {
-    activeRoomObject.userData.materialsMap.forEach((orig, mat) => {
+  if (activeRoomObject && activeRoomObject.userData.meshOriginals) {
+    activeRoomObject.userData.meshOriginals.forEach((origMat, mesh) => {
+      mesh.material = Array.isArray(origMat) ? [...origMat] : origMat;
+      mesh.userData._isolatedMat = false;
+    });
+  }
+  if (activeRoomObject && activeRoomObject.userData.matOriginals) {
+    activeRoomObject.userData.matOriginals.forEach((orig, mat) => {
       if (orig.color && mat.color) mat.color.copy(orig.color);
+      mat.map = orig.map;
+      mat.normalMap = orig.normalMap;
+      mat.roughnessMap = orig.roughnessMap;
       if (orig.roughness !== null && typeof mat.roughness === 'number') mat.roughness = orig.roughness;
       if (orig.metalness !== null && typeof mat.metalness === 'number') mat.metalness = orig.metalness;
+      if (orig.normalScale && mat.normalScale) mat.normalScale.copy(orig.normalScale);
       mat.needsUpdate = true;
     });
   }
 
   if (window.InciUI) {
-    window.InciUI.showToast('Oda renkleri varsayılan haline sıfırlandı');
+    window.InciUI.showToast('Oda kumaş ve yüzeyleri varsayılan haline sıfırlandı');
   }
 }
 
-function reapplySelectedColors() {
-  Object.keys(selectedColors).forEach((groupKey) => {
-    const sw = selectedColors[groupKey];
-    if (sw) applyColorGroup(groupKey, sw.id);
+// ==========================================================================
+// 7. MOBİLYA SEÇİCİ VE 3D SAHNE RAYCASTER TIKLAMA
+// ==========================================================================
+function clearHighlightPulse() {
+  if (!highlightAnim) return;
+  highlightAnim.items.forEach(({ mat, origEmissive, origInt }) => {
+    if (mat && mat.emissive) {
+      mat.emissive.copy(origEmissive);
+      mat.emissiveIntensity = origInt;
+    }
+  });
+  highlightAnim = null;
+}
+
+function pulseFurnitureSelection(targetObj) {
+  clearHighlightPulse();
+  if (!targetObj) return;
+  const seenMats = new Set();
+  const meshes = [];
+  targetObj.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach((m) => {
+      if (m && m.emissive && !seenMats.has(m)) {
+        seenMats.add(m);
+        meshes.push({ mat: m, origEmissive: m.emissive.clone(), origInt: m.emissiveIntensity ?? 1 });
+      }
+    });
+  });
+  highlightAnim = {
+    items: meshes,
+    startTime: performance.now(),
+    duration: 520
+  };
+}
+
+function selectFurniture(furnitureId, shouldPulse = false) {
+  selectedFurnitureId = furnitureId || 'all';
+  const item = getSelectedItemObject();
+
+  if (selectedFurnitureLabelEl) {
+    selectedFurnitureLabelEl.textContent = item ? item.ad : 'Tüm Oda (Ortak)';
+  }
+
+  if (furnitureChipsGridEl) {
+    furnitureChipsGridEl.querySelectorAll('.furniture-chip').forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.furnitureId === selectedFurnitureId);
+    });
+  }
+
+  renderPbrSwatchesUI();
+
+  if (shouldPulse && item && item.object) {
+    pulseFurnitureSelection(item.object);
+  }
+}
+
+function renderFurnitureChips() {
+  if (!furnitureChipsGridEl) return;
+  const chips = [
+    `<button type="button" class="furniture-chip ${selectedFurnitureId === 'all' ? 'active' : ''}" data-furniture-id="all">Tüm Oda (Ortak)</button>`
+  ];
+  activeFurnitureItems.forEach((item) => {
+    chips.push(
+      `<button type="button" class="furniture-chip ${selectedFurnitureId === item.id ? 'active' : ''}" data-furniture-id="${item.id}">${item.ad}</button>`
+    );
+  });
+  furnitureChipsGridEl.innerHTML = chips.join('');
+
+  furnitureChipsGridEl.querySelectorAll('.furniture-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectFurniture(btn.dataset.furnitureId, true);
+    });
   });
 }
 
-// Konfigüratör renk butonlarını oluştur
+// 3D sahnede mobilyaya tıklayarak seçme (sürükleme ile çakışmaz)
+let pointerDownPos = null;
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!pointerDownPos || !activeFurnitureItems.length) return;
+  const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  pointerDownPos = null;
+  if (dist > 6) return; // Kamera döndürme hareketiydi, tıklama değil
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNdc, camera);
+
+  const pickableRoots = activeFurnitureItems.map((f) => f.object).filter(Boolean);
+  const hits = raycaster.intersectObjects(pickableRoots, true);
+  if (hits.length > 0) {
+    let hitObj = hits[0].object;
+    while (hitObj) {
+      const matched = activeFurnitureItems.find((f) => f.object === hitObj);
+      if (matched) {
+        selectFurniture(matched.id, true);
+        if (window.InciUI) {
+          window.InciUI.showToast(`Seçili mobilya: ${matched.ad}`);
+        }
+        break;
+      }
+      hitObj = hitObj.parent;
+    }
+  }
+});
+
+// ==========================================================================
+// 8. KOLEKSİYON & 4 ODA TİPİ ARAYÜZÜ (katalog_haritasi.json)
+// ==========================================================================
+function hasRoomModels(colSlug, roomType) {
+  const col = catalogData.koleksiyonlar && catalogData.koleksiyonlar[colSlug];
+  if (!col || !col.odalar || !col.odalar[roomType]) return false;
+  const r = col.odalar[roomType];
+  return Boolean(r.mevcut_oda_id || (Array.isArray(r.mobilyalar) && r.mobilyalar.length > 0));
+}
+
+function hasAnyCollectionModels(colSlug) {
+  return ['salon', 'kose-salon', 'yemek', 'yatak'].some((rt) => hasRoomModels(colSlug, rt));
+}
+
+function renderCatalogSelectorUI() {
+  if (!collectionSelectorBarEl) return;
+  const cols = catalogData.koleksiyonlar || {};
+  const colKeys = Object.keys(cols);
+
+  collectionSelectorBarEl.innerHTML = colKeys
+    .map((slug) => {
+      const col = cols[slug];
+      const ready = hasAnyCollectionModels(slug);
+      const shortName = (col.ad || slug).replace(/\s*Koleksiyonu$/i, '');
+      return (
+        `<button type="button" class="collection-pill ${slug === activeCollectionSlug ? 'active' : ''}" data-col="${slug}">` +
+          `<span class="${ready ? 'pill-ready-dot' : 'pill-pending-dot'}"></span>` +
+          `<span>${shortName}</span>` +
+        `</button>`
+      );
+    })
+    .join('');
+
+  collectionSelectorBarEl.querySelectorAll('.collection-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slug = btn.dataset.col;
+      if (!slug) return;
+      // Yeni koleksiyonda mevcut oda tipi boşsa ilk hazır odaya geç
+      let targetRoom = activeRoomType;
+      if (!hasRoomModels(slug, targetRoom)) {
+        const firstReady = ['salon', 'kose-salon', 'yemek', 'yatak'].find((rt) => hasRoomModels(slug, rt));
+        if (firstReady) targetRoom = firstReady;
+      }
+      loadCollectionRoom(slug, targetRoom);
+    });
+  });
+
+  updateRoomTypePillsState();
+}
+
+function updateRoomTypePillsState() {
+  if (!roomTypeSelectorBarEl) return;
+  const roomLabels = {
+    salon: 'Salon',
+    'kose-salon': 'Köşe Salon',
+    yemek: 'Yemek Odası',
+    yatak: 'Yatak Odası'
+  };
+
+  roomTypeSelectorBarEl.innerHTML = ['salon', 'kose-salon', 'yemek', 'yatak']
+    .map((rt) => {
+      const ready = hasRoomModels(activeCollectionSlug, rt);
+      return (
+        `<button type="button" class="room-type-pill ${rt === activeRoomType ? 'active' : ''}" data-room-type="${rt}">` +
+          `<span class="${ready ? 'pill-ready-dot' : 'pill-pending-dot'}"></span>` +
+          `<span>${roomLabels[rt]}</span>` +
+        `</button>`
+      );
+    })
+    .join('');
+
+  roomTypeSelectorBarEl.querySelectorAll('.room-type-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rt = btn.dataset.roomType;
+      if (rt) loadCollectionRoom(activeCollectionSlug, rt);
+    });
+  });
+}
+
+function syncHeaderAndTabs(title, subtitle, legacyRoomParam) {
+  if (stageRoomBadgeEl) stageRoomBadgeEl.textContent = title;
+  if (viewerMainTitleEl) viewerMainTitleEl.textContent = title;
+  if (viewerMainSubtitleEl && subtitle) viewerMainSubtitleEl.textContent = subtitle;
+
+  document.querySelectorAll('.room-tab').forEach((tab) => {
+    const isActive = Boolean(legacyRoomParam && tab.dataset.room === legacyRoomParam);
+    tab.classList.toggle('active', isActive);
+    tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+
+  if (collectionSelectorBarEl) {
+    collectionSelectorBarEl.querySelectorAll('.collection-pill').forEach((p) => {
+      p.classList.toggle('active', p.dataset.col === activeCollectionSlug);
+    });
+  }
+  updateRoomTypePillsState();
+
+  // Sağ alt ürün & WhatsApp bağlantılarını aktif koleksiyona göre güncelle
+  const colObj = catalogData.koleksiyonlar && catalogData.koleksiyonlar[activeCollectionSlug];
+  if (configProductLinkEl && colObj && colObj.urun_sayfasi) {
+    configProductLinkEl.setAttribute('href', colObj.urun_sayfasi);
+  }
+  if (configWhatsappLinkEl) {
+    const msg = encodeURIComponent(`Merhaba, İnci Home ${title} 3D Showroom modeli hakkında bilgi almak istiyorum.`);
+    configWhatsappLinkEl.setAttribute('href', `https://wa.me/905065271946?text=${msg}`);
+  }
+}
+
+// ==========================================================================
+// 9. SAHNE YÜKLEYİCİLER (HAZIR GLB + VELAR MİMARİ KABUK + MODÜLER KATALOG)
+// ==========================================================================
+function loadGlbPromise(url, onProgress) {
+  return new Promise((resolve, reject) => {
+    gltfLoader.load(url, resolve, onProgress, reject);
+  });
+}
+
+function activateRoomScene(sceneGroup, roomCfg, furnitureItems, isEmptyPreview = false, emptyMsg = '') {
+  clearHighlightPulse();
+  if (activeRoomObject) scene.remove(activeRoomObject);
+  activeRoomObject = sceneGroup;
+  activeRoomConfig = roomCfg;
+  activeFurnitureItems = furnitureItems;
+  selectedFurnitureId = 'all';
+  activePbrFabricId = null;
+
+  if (selectedFurnitureLabelEl) {
+    selectedFurnitureLabelEl.textContent = 'Tüm Oda (Ortak)';
+  }
+  const pbrLabelEl = document.querySelector('[data-selected-label="pbrFabric"]');
+  if (pbrLabelEl) {
+    pbrLabelEl.textContent = 'Varsayılan';
+  }
+
+  scene.add(activeRoomObject);
+
+  if (cushionGroupEl) {
+    cushionGroupEl.classList.toggle('is-hidden', !roomCfg.hasCushions);
+  }
+  if (pbrSlotToggleEl) {
+    const kBtn = pbrSlotToggleEl.querySelector('[data-pbr-slot="Kumas_Kombin"]');
+    if (kBtn) kBtn.style.display = roomCfg.hasCushions ? '' : 'none';
+    if (!roomCfg.hasCushions) {
+      activePbrSlot = 'Kumas_Ana';
+      pbrSlotToggleEl.querySelectorAll('.pbr-slot-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.pbrSlot === 'Kumas_Ana');
+      });
+    }
+  }
+
+  if (stageEmptyNoticeEl) {
+    stageEmptyNoticeEl.classList.toggle('is-hidden', !isEmptyPreview);
+    if (isEmptyPreview && stageEmptyNoticeTextEl && emptyMsg) {
+      stageEmptyNoticeTextEl.textContent = emptyMsg;
+    }
+  }
+
+  renderPresetButtons(roomCfg.presets);
+  renderFurnitureChips();
+  renderPbrSwatchesUI();
+  setCameraPreset(roomCfg.presets[0].id, true);
+  renderer.render(scene, camera);
+  hidePreloader();
+}
+
+function extractPrebuiltFurnitureItems(root, metaList) {
+  const items = [];
+  if (Array.isArray(metaList) && metaList.length) {
+    metaList.forEach((m) => {
+      const node = root.getObjectByName(m.node);
+      if (node) {
+        items.push({
+          id: m.node,
+          ad: m.ad,
+          tur: m.tur || 'mobilya',
+          object: node,
+          kumaslar: [],
+          isModular: false
+        });
+      }
+    });
+  }
+  return items;
+}
+
+async function loadPrebuiltRoom(mevcutOdaMeta) {
+  const reqId = ++loadRequestId;
+  const cacheKey = 'mevcut:' + mevcutOdaMeta.id;
+  activeSceneKey = cacheKey;
+  activeCollectionSlug = mevcutOdaMeta.koleksiyon || 'ekol';
+  activeRoomType = mevcutOdaMeta.oda_tipi || 'salon';
+
+  syncHeaderAndTabs(mevcutOdaMeta.ad, mevcutOdaMeta.alt_baslik, mevcutOdaMeta.legacy_param);
+
+  const roomCfg = {
+    id: mevcutOdaMeta.id,
+    title: mevcutOdaMeta.ad,
+    hasCushions: Boolean(mevcutOdaMeta.has_cushions),
+    bounds: mevcutOdaMeta.kamera_sinirlari,
+    presets: mevcutOdaMeta.kamera_on_ayarlari
+  };
+
+  if (sceneCache[cacheKey]) {
+    const cached = sceneCache[cacheKey];
+    activateRoomScene(cached.group, roomCfg, cached.furnitureItems, false);
+    return;
+  }
+
+  showPreloader(
+    mevcutOdaMeta.ad,
+    mevcutOdaMeta.mimari_hazir
+      ? 'Draco sıkıştırmalı 3D oda sahnesi hazırlanıyor...'
+      : '3D mobilya modelleri ve 360° mimari oda kabuğu kuruluyor...'
+  );
+
+  let visualProgress = 10;
+  const fallbackTimer = setInterval(() => {
+    if (reqId !== loadRequestId) {
+      clearInterval(fallbackTimer);
+      return;
+    }
+    if (visualProgress < 88) {
+      visualProgress += 4;
+      setPreloaderProgress(visualProgress, mevcutOdaMeta.ad);
+    }
+  }, 140);
+
+  try {
+    const gltf = await loadGlbPromise(mevcutOdaMeta.glb_url, (xhr) => {
+      if (reqId !== loadRequestId) return;
+      if (xhr && xhr.lengthComputable && xhr.total > 0) {
+        const pct = Math.min(95, Math.round((xhr.loaded / xhr.total) * 95));
+        visualProgress = Math.max(visualProgress, pct);
+        setPreloaderProgress(visualProgress, mevcutOdaMeta.ad, '3D geometri ve PBR materyaller çözülüyor...');
+      }
+    });
+
+    clearInterval(fallbackTimer);
+    if (reqId !== loadRequestId) return;
+
+    const container = new THREE.Group();
+    container.name = 'RoomRoot_' + mevcutOdaMeta.id;
+
+    // Yarım kalan sahne (örn. Velar Oturma Odası) için eksik duvar, zemin, tavan, halı, pencere ve aydınlatmayı tamamla!
+    if (!mevcutOdaMeta.mimari_hazir && mevcutOdaMeta.mimari) {
+      const shell = buildArchitecturalRoomShell(mevcutOdaMeta.mimari, mevcutOdaMeta.oda_tipi || 'salon');
+      container.add(shell);
+    }
+
+    container.add(gltf.scene);
+    captureOriginalState(container);
+
+    const furnitureItems = extractPrebuiltFurnitureItems(container, mevcutOdaMeta.secilebilir_mobilyalar);
+    // Velar için eklenen tamamlayıcı orta sehpa da seçilebilir olsun
+    const extraTable = container.getObjectByName('Velar_Orta_Sehpa');
+    if (extraTable) {
+      furnitureItems.push({
+        id: 'Velar_Orta_Sehpa',
+        ad: 'Velar Orta Sehpa',
+        tur: 'orta_sehpa',
+        object: extraTable,
+        kumaslar: [],
+        isModular: false
+      });
+    }
+
+    sceneCache[cacheKey] = { group: container, furnitureItems };
+    activateRoomScene(container, roomCfg, furnitureItems, false);
+  } catch (err) {
+    clearInterval(fallbackTimer);
+    if (reqId !== loadRequestId) return;
+    console.error('3D hazır oda yükleme hatası:', err);
+    setPreloaderProgress(0, mevcutOdaMeta.ad, 'Model yüklenemedi. Lütfen yerel sunucu veya bağlantınızı kontrol edin.');
+  }
+}
+
+async function loadCollectionRoom(colSlug, roomType = 'salon') {
+  const cols = catalogData.koleksiyonlar || {};
+  const col = cols[colSlug];
+  const odaTipleri = catalogData.oda_tipleri || {};
+  const roomTypeMeta = odaTipleri[roomType] || odaTipleri.salon || {
+    ad: 'Salon',
+    mimari: { width: 6.4, depth: 5.8, height: 3.2, center: [0, 0, 0] },
+    kamera_sinirlari: { minX: -2.7, maxX: 2.7, minY: 0.4, maxY: 2.7, minZ: -2.4, maxZ: 2.4 },
+    kamera_on_ayarlari: [{ id: 'genel', label: 'Genel Görünüm', pos: [2.0, 1.5, 2.2], target: [0, 0.68, 0] }]
+  };
+
+  // Önce bu koleksiyon+oda bir hazır mevcut-oda'ya bağlıysa doğrudan onu aç (ekol-oturma, ekol-yemek, velar-oturma)
+  const roomEntry = col && col.odalar && col.odalar[roomType];
+  if (roomEntry && roomEntry.mevcut_oda_id) {
+    const mevcutList = catalogData['mevcut-odalar'] || [];
+    const found = mevcutList.find((m) => m.id === roomEntry.mevcut_oda_id);
+    if (found) {
+      await loadPrebuiltRoom(found);
+      updateBrowserUrl({ koleksiyon: colSlug, oda: roomType });
+      return;
+    }
+  }
+
+  // Modüler oda sahnesi (katalog_haritasi.json içindeki mobilyalar[] dizisinden iç mimar yerleşimi)
+  const reqId = ++loadRequestId;
+  activeCollectionSlug = colSlug;
+  activeRoomType = roomType;
+  const cacheKey = `moduler:${colSlug}:${roomType}`;
+  activeSceneKey = cacheKey;
+
+  const colName = col ? col.ad : colSlug;
+  const title = `${colName.replace(/\s*Koleksiyonu$/i, '')} — ${roomTypeMeta.ad}`;
+  const subtitle = `${roomTypeMeta.aciklama || 'Modüler 3D oda sahnesi'} · İç Mimar Yerleşimi`;
+  syncHeaderAndTabs(title, subtitle, null);
+  updateBrowserUrl({ koleksiyon: colSlug, oda: roomType });
+
+  const roomCfg = {
+    id: cacheKey,
+    title,
+    hasCushions: roomType === 'salon' || roomType === 'kose-salon',
+    bounds: roomTypeMeta.kamera_sinirlari,
+    presets: roomTypeMeta.kamera_on_ayarlari
+  };
+
+  const mobilyalar = (roomEntry && Array.isArray(roomEntry.mobilyalar)) ? roomEntry.mobilyalar : [];
+
+  if (sceneCache[cacheKey]) {
+    const cached = sceneCache[cacheKey];
+    activateRoomScene(cached.group, roomCfg, cached.furnitureItems, mobilyalar.length === 0,
+      `${colName} / ${roomTypeMeta.ad} için henüz modüler .glb eklenmedi. Google Drive koleksiyon klasörüne ürün fotoğrafı eklendiğinde Colab 3D işçisi modelleri otomatik olarak bu odaya yerleştirecektir.`);
+    return;
+  }
+
+  showPreloader(title, mobilyalar.length > 0
+    ? `${mobilyalar.length} modüler 3D mobilya iç mimar koordinatlarına yerleştiriliyor...`
+    : '360° mimari oda kabuğu hazırlanıyor...');
+
+  const container = new THREE.Group();
+  container.name = `ModularRoom_${colSlug}_${roomType}`;
+
+  const archConfig = (roomEntry && roomEntry.mimari) ? { ...roomTypeMeta.mimari, ...roomEntry.mimari } : roomTypeMeta.mimari;
+  const shell = buildArchitecturalRoomShell(archConfig, roomType);
+  container.add(shell);
+
+  const furnitureItems = [];
+  let loadedCount = 0;
+
+  for (const itemDef of mobilyalar) {
+    if (reqId !== loadRequestId) return;
+    try {
+      const gltf = await loadGlbPromise(itemDef.glb_url);
+      if (reqId !== loadRequestId) return;
+
+      const pieceRoot = new THREE.Group();
+      pieceRoot.name = itemDef.id;
+      pieceRoot.add(gltf.scene);
+
+      // Ölçek ve kesin zemin (Y=0) hizalama güvenlik katmanı
+      if (Array.isArray(itemDef.scale) && itemDef.scale.length === 3) {
+        gltf.scene.scale.set(itemDef.scale[0], itemDef.scale[1], itemDef.scale[2]);
+      }
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      if (!box.isEmpty()) {
+        gltf.scene.position.y -= box.min.y;
+      }
+
+      // İç mimar koordinatları
+      const pos = Array.isArray(itemDef.position) ? itemDef.position : [0, 0, 0];
+      pieceRoot.position.set(pos[0], pos[1], pos[2]);
+      pieceRoot.rotation.y = typeof itemDef.rotation_y === 'number' ? itemDef.rotation_y : 0;
+
+      container.add(pieceRoot);
+      furnitureItems.push({
+        id: itemDef.id,
+        ad: itemDef.ad || itemDef.id,
+        tur: itemDef.tur || 'mobilya',
+        object: pieceRoot,
+        kumaslar: Array.isArray(itemDef.kumaslar) ? itemDef.kumaslar : [],
+        isModular: true
+      });
+    } catch (err) {
+      console.warn(`Modüler mobilya yüklenemedi (${itemDef.glb_url}):`, err);
+    }
+
+    loadedCount++;
+    const pct = Math.round(15 + (loadedCount / Math.max(1, mobilyalar.length)) * 80);
+    setPreloaderProgress(pct, title, `${loadedCount} / ${mobilyalar.length} mobilya yerleştirildi`);
+  }
+
+  captureOriginalState(container);
+  sceneCache[cacheKey] = { group: container, furnitureItems };
+
+  activateRoomScene(
+    container,
+    roomCfg,
+    furnitureItems,
+    furnitureItems.length === 0,
+    `${colName} / ${roomTypeMeta.ad} için 3D mimari kabuk hazır. Drive'daki InciHome_3D/koleksiyonlar/${colSlug}/${roomType}/ klasörüne fotoğraf eklendiğinde Colab 3D işçisi mobilyaları otomatik yerleştirecektir.`
+  );
+}
+
+// Eski API uyumluluğu: loadRoom('oturma' | 'yemek' | 'velar')
+async function loadRoom(legacyKey) {
+  const mevcutList = catalogData['mevcut-odalar'] || [];
+  const found = mevcutList.find((m) => m.legacy_param === legacyKey || m.id === legacyKey) || mevcutList[0];
+  if (found) {
+    await loadPrebuiltRoom(found);
+    updateBrowserUrl({ oda: found.legacy_param || found.id });
+  }
+}
+
+function updateBrowserUrl(params) {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('koleksiyon');
+    url.searchParams.delete('oda');
+    Object.entries(params).forEach(([k, v]) => {
+      if (v) url.searchParams.set(k, v);
+    });
+    window.history.replaceState({}, '', url.toString());
+  } catch (e) {}
+}
+
+// ==========================================================================
+// 10. KONFİGÜRATÖR UI KURULUMU
+// ==========================================================================
 function buildConfiguratorUI() {
   Object.keys(COLOR_GROUPS).forEach((groupKey) => {
     const container = document.querySelector(`[data-color-group="${groupKey}"]`);
@@ -409,110 +1395,31 @@ function buildConfiguratorUI() {
     });
   });
 
+  if (pbrSlotToggleEl) {
+    pbrSlotToggleEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pbr-slot-btn');
+      if (!btn) return;
+      activePbrSlot = btn.dataset.pbrSlot || 'Kumas_Ana';
+      pbrSlotToggleEl.querySelectorAll('.pbr-slot-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+    });
+  }
+
   if (resetColorsBtn) {
     resetColorsBtn.addEventListener('click', resetAllColors);
   }
-}
 
-// ==========================================================================
-// 7. ODA YÜKLEME VE ODA SEÇİCİ
-// ==========================================================================
-function loadRoom(roomKey) {
-  const room = ROOMS[roomKey] || ROOMS.oturma;
-  activeRoomKey = room.id;
-  const reqId = ++loadRequestId;
-
-  // Sekme ve bilgi rozetlerini güncelle
   document.querySelectorAll('.room-tab').forEach((tab) => {
-    const isActive = tab.dataset.room === room.id;
-    tab.classList.toggle('active', isActive);
-    tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.room;
+      if (key) loadRoom(key);
+    });
   });
-
-  if (stageRoomBadgeEl) stageRoomBadgeEl.textContent = room.title;
-  if (cushionGroupEl) cushionGroupEl.classList.toggle('is-hidden', !room.hasCushions);
-
-  renderPresetButtons(room.id);
-
-  // Önbellekte varsa anında geçiş yap
-  if (roomCache[room.id]) {
-    if (activeRoomObject) scene.remove(activeRoomObject);
-    activeRoomObject = roomCache[room.id];
-    scene.add(activeRoomObject);
-    reapplySelectedColors();
-    setCameraPreset('genel', true);
-    hidePreloader();
-    return;
-  }
-
-  showPreloader(room.title);
-
-  // İndirme ilerlemesini akıcı göstermek için yedek kademeli animasyon
-  let visualProgress = 8;
-  const fallbackTimer = setInterval(() => {
-    if (reqId !== loadRequestId) {
-      clearInterval(fallbackTimer);
-      return;
-    }
-    if (visualProgress < 88) {
-      visualProgress += 4;
-      setPreloaderProgress(visualProgress, room.title);
-    }
-  }, 120);
-
-  gltfLoader.load(
-    room.glbUrl,
-    (gltf) => {
-      clearInterval(fallbackTimer);
-      if (reqId !== loadRequestId) return;
-
-      const root = gltf.scene;
-      root.userData.materialsMap = collectRoomMaterials(root);
-      roomCache[room.id] = root;
-
-      if (activeRoomObject) scene.remove(activeRoomObject);
-      activeRoomObject = root;
-      scene.add(activeRoomObject);
-
-      reapplySelectedColors();
-      setCameraPreset('genel', true);
-      renderer.render(scene, camera);
-      hidePreloader();
-    },
-    (xhr) => {
-      if (reqId !== loadRequestId) return;
-      if (xhr && xhr.lengthComputable && xhr.total > 0) {
-        const pct = Math.min(96, Math.round((xhr.loaded / xhr.total) * 95));
-        visualProgress = Math.max(visualProgress, pct);
-        setPreloaderProgress(visualProgress, room.title, '3D geometri ve materyaller çözülüyor...');
-      }
-    },
-    (err) => {
-      clearInterval(fallbackTimer);
-      if (reqId !== loadRequestId) return;
-      console.error('3D oda yükleme hatası:', err);
-      setPreloaderProgress(0, room.title, 'Model yüklenemedi. Lütfen sayfayı yenileyin.');
-    }
-  );
 }
 
-// Sekme butonları
-document.querySelectorAll('.room-tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    const key = tab.dataset.room;
-    if (key && key !== activeRoomKey) {
-      loadRoom(key);
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('oda', key);
-        window.history.replaceState({}, '', url.toString());
-      } catch (e) {}
-    }
-  });
-});
-
 // ==========================================================================
-// 8. BOYUTLANDIRMA VE RENDER DÖNGÜSÜ
+// 11. BOYUTLANDIRMA VE RENDER DÖNGÜSÜ
 // ==========================================================================
 function handleResize() {
   const w = Math.max(1, canvasWrap.clientWidth);
@@ -538,44 +1445,85 @@ function animate(now) {
     if (t >= 1) camAnim = null;
   }
 
+  if (highlightAnim) {
+    const t = Math.min(1, (now - highlightAnim.startTime) / highlightAnim.duration);
+    const pulse = Math.sin(t * Math.PI) * 0.22;
+    highlightAnim.items.forEach(({ mat, origEmissive, origInt }) => {
+      if (t >= 1) {
+        mat.emissive.copy(origEmissive);
+        mat.emissiveIntensity = origInt;
+      } else {
+        mat.emissive.set('#76A832');
+        mat.emissiveIntensity = pulse;
+      }
+    });
+    if (t >= 1) highlightAnim = null;
+  }
+
   controls.update();
   clampCameraInsideRoom();
   renderer.render(scene, camera);
 }
 
 // ==========================================================================
-// 9. BAŞLATMA VE QA ERİŞİM ARAYÜZÜ
+// 12. BAŞLATMA VE QA ERİŞİM ARAYÜZÜ
 // ==========================================================================
-buildConfiguratorUI();
+async function initShowroom() {
+  buildConfiguratorUI();
 
-const initialParam = new URLSearchParams(window.location.search).get('oda');
-const initialRoom = initialParam === 'yemek' ? 'yemek' : 'oturma';
-loadRoom(initialRoom);
+  try {
+    const resp = await fetch(CATALOG_URL, { cache: 'no-cache' });
+    if (resp.ok) {
+      catalogData = await resp.json();
+    }
+  } catch (err) {
+    console.warn('katalog_haritasi.json okunamadı, yerleşik katalog kullanılıyor:', err);
+  }
+
+  renderCatalogSelectorUI();
+
+  const params = new URLSearchParams(window.location.search);
+  const paramCol = params.get('koleksiyon');
+  const paramOda = params.get('oda');
+
+  if (paramCol && catalogData.koleksiyonlar && catalogData.koleksiyonlar[paramCol]) {
+    const rt = ['salon', 'kose-salon', 'yemek', 'yatak'].includes(paramOda) ? paramOda : 'salon';
+    await loadCollectionRoom(paramCol, rt);
+  } else if (paramOda === 'velar' || paramOda === 'velar-oturma') {
+    await loadRoom('velar');
+  } else if (paramOda === 'yemek' || paramOda === 'ekol-yemek') {
+    await loadRoom('yemek');
+  } else {
+    await loadRoom('oturma');
+  }
+}
+
+initShowroom();
 requestAnimationFrame(animate);
 
 window.Inci3D = {
   getState: () => ({
-    activeRoom: activeRoomKey,
+    activeScene: activeSceneKey,
+    activeCollection: activeCollectionSlug,
+    activeRoomType,
+    selectedFurniture: selectedFurnitureId,
+    furnitureList: activeFurnitureItems.map((f) => ({ id: f.id, ad: f.ad, tur: f.tur, isModular: f.isModular })),
     cameraPos: camera.position.toArray().map((n) => Number(n.toFixed(2))),
     targetPos: controls.target.toArray().map((n) => Number(n.toFixed(2))),
     distance: Number(camera.position.distanceTo(controls.target).toFixed(2)),
-    minDistance: controls.minDistance,
-    maxDistance: controls.maxDistance,
-    minPolarAngle: controls.minPolarAngle,
-    maxPolarAngle: Number(controls.maxPolarAngle.toFixed(3)),
+    activePbrSlot,
+    activePbrFabricId,
     selectedColors: {
       mainFabric: selectedColors.mainFabric ? selectedColors.mainFabric.name : null,
       cushionFabric: selectedColors.cushionFabric ? selectedColors.cushionFabric.name : null,
       woodBronze: selectedColors.woodBronze ? selectedColors.woodBronze.name : null
-    },
-    loadedMaterials: activeRoomObject && activeRoomObject.userData.materialsMap
-      ? Array.from(activeRoomObject.userData.materialsMap.keys()).map((m) => ({
-          name: m.name,
-          color: m.color ? '#' + m.color.getHexString().toUpperCase() : null
-        }))
-      : []
+    }
   }),
+  getCatalog: () => catalogData,
   loadRoom,
+  loadCollectionRoom,
+  selectFurniture,
+  applyPbrFabric,
   setCameraPreset,
   applyColorGroup,
   resetAllColors
