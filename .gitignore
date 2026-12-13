@@ -16,6 +16,10 @@
 *.blend[0-9]*
 *.blend@
 
+# Google Colab üretim kuyruğundaki harici dokulu hafif .blend dosyalarına izin ver
+!yapilacak/*.blend
+!yapilacak/**/*.blend
+
 # --- 100 MB Üzerindeki Büyük Dosyalar ve Ham Arşiv / Medya ---
 # GitHub tek dosya limiti 100 MB'dir; ham tasarım/video/arşiv dosyaları hariç tutulur.
 *.zip
