@@ -805,10 +805,11 @@ body.fs3d-open {
 }
 
 .fs3d-logo-img {
-  max-height: 36px;
-  height: 36px;
+  max-height: 32px;
+  height: 32px;
   width: auto;
-  max-width: 165px;
+  max-width: 132px;
+  aspect-ratio: 633 / 245;
   object-fit: contain;
   display: block;
   background: transparent;

@@ -1,0 +1,11 @@
+{
+  "name": "inci-home-showroom",
+  "version": "2.0.0",
+  "private": true,
+  "description": "İnci Home Showroom — Dinamik GitHub 3D Katalog ve Kurumsal Web Uygulaması",
+  "scripts": {
+    "sync:catalog": "sh -c 'PY=$([ -x /usr/bin/python3 ] && echo /usr/bin/python3 || echo python3); \"$PY\" scripts/sync_github_catalog.py'",
+    "verify:js": "node -c data/products.js && node -c assets/js/showroom-ui.js && node -c assets/js/fullscreen-3d-showroom.js && node -c assets/js/ekol-3d-viewer.js && node -c assets/js/product-page.js && node -c assets/js/pdf-generator.js",
+    "build": "npm run sync:catalog && npm run verify:js"
+  }
+}

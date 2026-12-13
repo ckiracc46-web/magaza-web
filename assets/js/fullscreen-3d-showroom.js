@@ -13,12 +13,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const LOGO_URL = './public/images/inci-home-logo.svg';
+const LOGO_URL = './public/images/inci-home-logo.png';
 
 // ==========================================================================
 // 1. SADECE KUMAŞ PBR PALETLERİ (5 Düz Bukle + 4 Kırçıllı Tüvit; Ahşap/Metal sabit)
 // ==========================================================================
-const EKOL_TEX_BASE = './3d-kaynaklar/textures/ekol';
+const EKOL_TEX_BASE = './textures/ekol';
 
 const FABRIC_PALETTES = {
   main: {
@@ -57,11 +57,11 @@ const ROOMS = {
     title: 'Ekol Oturma Odası',
     collectionTitle: 'Ekol Oturma Grubu',
     glbUrls: [
-      './public/models/ekol/ekol_oturma_odasi.glb',
-      './models/ekol/ekol_oturma_odasi.glb'
+      './models/ekol/ekol_oturma_odasi.glb',
+      './public/models/ekol/ekol_oturma_odasi.glb'
     ],
     hasCushions: true,
-    coverImage: 'ekol.jpg',
+    coverImage: 'renders/ekol/ekol_oturma_odasi/04_capraz.png',
     // 6.20 m x 5.80 m x 3.20 m iç mekân sınırları (4 duvar + tavan içine sıkı kilit)
     bounds: {
       minX: -2.62,
@@ -135,8 +135,8 @@ const ROOMS = {
     title: 'Ekol Yemek Odası',
     collectionTitle: 'Ekol Yemek Odası',
     glbUrls: [
-      './public/models/ekol/ekol_yemek_odasi.glb',
-      './models/ekol/ekol_yemek_odasi.glb'
+      './models/ekol/ekol_yemek_odasi.glb',
+      './public/models/ekol/ekol_yemek_odasi.glb'
     ],
     hasCushions: false,
     coverImage: 'public/images/ekol-yemek-kapak.png',
@@ -198,6 +198,84 @@ const ROOMS = {
   }
 };
 
+// GitHub models/ klasöründeki tüm .glb dosyalarını ROOMS haritasına otomatik senkronize eder
+const ROOM_ALIAS_MAP = {
+  ekol_oturma_odasi: 'oturma',
+  ekol_yemek_odasi: 'yemek'
+};
+
+function syncRoomsFromGithubCatalog() {
+  const gh = window.INCI_GITHUB_CATALOG;
+  if (!gh || !Array.isArray(gh.items)) return;
+
+  gh.items.forEach((item) => {
+    if (!item || !item.id || !item.glbUrl) return;
+    const key = ROOM_ALIAS_MAP[item.id] || item.roomAlias || item.id;
+    const urls = [`./${item.glbUrl.replace(/^\.?\//, '')}`];
+    if (item.fallbackGlbUrl) {
+      urls.push(`./${item.fallbackGlbUrl.replace(/^\.?\//, '')}`);
+    }
+
+    if (ROOMS[key]) {
+      ROOMS[key].glbUrls = urls;
+      ROOMS[key].title = item.title || ROOMS[key].title;
+      ROOMS[key].collectionTitle = item.collectionName || ROOMS[key].collectionTitle;
+      if (item.coverImage) ROOMS[key].coverImage = item.coverImage;
+      ROOM_ALIAS_MAP[item.id] = key;
+    } else {
+      ROOMS[key] = {
+        key,
+        title: item.title,
+        collectionTitle: item.collectionName || item.title,
+        glbUrls: urls,
+        hasCushions: Boolean(item.hasCushions),
+        coverImage: item.coverImage || '',
+        autoFrame: true,
+        bounds: null,
+        defaultCamera: { pos: [2.2, 1.5, 2.4], target: [0, 0.7, 0] },
+        hotspots: []
+      };
+      ROOM_ALIAS_MAP[item.id] = key;
+    }
+  });
+}
+
+function resolveRoomKey(rawKey) {
+  syncRoomsFromGithubCatalog();
+  if (!rawKey) return Object.keys(ROOMS)[0] || 'oturma';
+  const k = String(rawKey).trim();
+  if (ROOMS[k]) return k;
+  const low = k.toLowerCase();
+  if (ROOM_ALIAS_MAP[low] && ROOMS[ROOM_ALIAS_MAP[low]]) return ROOM_ALIAS_MAP[low];
+  const found = Object.keys(ROOMS).find((rk) => rk.toLowerCase() === low);
+  return found || Object.keys(ROOMS)[0] || 'oturma';
+}
+
+function computeAutoCameraForModel(root) {
+  const box = new THREE.Box3().setFromObject(root);
+  if (box.isEmpty()) {
+    return {
+      pos: [2.2, 1.5, 2.4],
+      target: [0, 0.7, 0],
+      minDistance: 0.9,
+      maxDistance: 6.5
+    };
+  }
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+  const maxDim = Math.max(size.x, size.y, size.z, 1.2);
+  const isFullRoom = maxDim > 4.2;
+  const dist = isFullRoom ? maxDim * 0.42 : maxDim * 1.45;
+  return {
+    pos: [center.x + dist * 0.68, center.y + dist * 0.42, center.z + dist * 0.78],
+    target: [center.x, center.y, center.z],
+    minDistance: Math.max(0.65, dist * 0.35),
+    maxDistance: Math.max(3.2, dist * 1.9)
+  };
+}
+
 // ==========================================================================
 // 3. DOM KURULUMU & MODÜL DURUMU
 // ==========================================================================
@@ -253,6 +331,7 @@ function showToast(msg) {
 
 function buildOverlayDOM() {
   if (overlayEl) return;
+  syncRoomsFromGithubCatalog();
 
   overlayEl = document.createElement('div');
   overlayEl.id = 'fs3dOverlay';
@@ -260,6 +339,16 @@ function buildOverlayDOM() {
   overlayEl.setAttribute('role', 'dialog');
   overlayEl.setAttribute('aria-modal', 'true');
   overlayEl.setAttribute('aria-label', 'İnci Home Tam Ekran 3D Showroom');
+
+  const roomTabsHTML = Object.values(ROOMS)
+    .map(
+      (r, idx) =>
+        `<button type="button" class="fs3d-room-tab${idx === 0 ? ' active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-fs-room="${r.key}">` +
+          `<span class="fs3d-room-tab-dot"></span>` +
+          `<span>${r.title}</span>` +
+        `</button>`
+    )
+    .join('');
 
   const mainSwatchesHTML = FABRIC_PALETTES.main.swatches
     .map(
@@ -288,18 +377,9 @@ function buildOverlayDOM() {
     <div class="fs3d-topbar">
       <div class="fs3d-topbar-left">
         <div class="fs3d-logo-chip">
-          <img src="${LOGO_URL}" alt="İnci Home" class="fs3d-logo-img">
+          <img src="${LOGO_URL}" alt="İnci Home" class="fs3d-logo-img" width="633" height="245">
         </div>
-        <div class="fs3d-room-tabs" role="tablist" aria-label="3D Oda Seçimi">
-          <button type="button" class="fs3d-room-tab active" role="tab" aria-selected="true" data-fs-room="oturma">
-            <span class="fs3d-room-tab-dot"></span>
-            <span>Ekol Oturma Odası</span>
-          </button>
-          <button type="button" class="fs3d-room-tab" role="tab" aria-selected="false" data-fs-room="yemek">
-            <span class="fs3d-room-tab-dot"></span>
-            <span>Ekol Yemek Odası</span>
-          </button>
-        </div>
+        <div class="fs3d-room-tabs" role="tablist" aria-label="3D Oda Seçimi">${roomTabsHTML}</div>
       </div>
 
       <button type="button" class="fs3d-exit-btn" id="fs3dExitBtn" aria-label="Tam Ekrandan Çık">
@@ -1017,7 +1097,7 @@ function loadGlbWithFallback(urls, onProgress) {
 }
 
 async function loadRoom(roomKey) {
-  const key = ROOMS[roomKey] ? roomKey : 'oturma';
+  const key = resolveRoomKey(roomKey);
   const room = ROOMS[key];
   const mySeq = ++loadSeq;
   activeRoomKey = key;
@@ -1041,6 +1121,17 @@ async function loadRoom(roomKey) {
         if (mySeq === loadSeq) setPreloader(pct, `${room.title} Yükleniyor`, '3D geometri ve kumaş yüzeyleri yükleniyor...');
       });
       snapshotRoomFabricDefaults(root);
+      if (room.autoFrame) {
+        const autoCam = computeAutoCameraForModel(root);
+        room.defaultCamera = { pos: autoCam.pos, target: autoCam.target };
+        room.bounds = {
+          minX: -12, maxX: 12, minY: 0.25, maxY: 12, minZ: -12, maxZ: 12,
+          minDistance: autoCam.minDistance,
+          maxDistance: autoCam.maxDistance,
+          minPolarAngle: 0.18,
+          maxPolarAngle: Math.PI / 2 - 0.03
+        };
+      }
       roomCache.set(key, root);
     }
 
@@ -1157,8 +1248,8 @@ function bindTriggers() {
   // Standalone ekol-3d.html otomatik tam ekran modu
   if (document.body.getAttribute('data-auto-fullscreen-3d') === 'true') {
     const params = new URLSearchParams(window.location.search);
-    const paramOda = (params.get('oda') || '').toLowerCase();
-    const initialRoom = paramOda === 'yemek' ? 'yemek' : 'oturma';
+    const paramRoom = params.get('model') || params.get('oda') || 'oturma';
+    const initialRoom = resolveRoomKey(paramRoom);
     buildOverlayDOM();
     overlayEl.dataset.exitHref = document.body.getAttribute('data-exit-href') || 'anasayfa.html';
     open(initialRoom);

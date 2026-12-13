@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>İnci Home — Modern Mobilya Showroom</title>
   <link rel="icon" type="image/svg+xml" href="public/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="public/images/favicon.png">
   <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,202 +97,19 @@
     </div>
   </section>
 
-  <!-- KOLEKSİYONLAR VİTRİNİ -->
+  <!-- KOLEKSİYONLAR VİTRİNİ (GitHub models/ & renders/ Dinamik Senkron) -->
   <section class="section-block" id="koleksiyonlar">
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="eyebrow">Koleksiyonlar Vitrini</span>
-          <h2>Özgün koleksiyonlar, tam ekran 3D showroom deneyimi</h2>
-          <p>Her koleksiyon kartından tam ekran 3D odaya geçebilir ya da parça listesi, ölçü ve kumaş seçeneklerini anında inceleyebilirsiniz.</p>
+          <span class="eyebrow">3D Koleksiyonlar Vitrini</span>
+          <h2>GitHub'da yüklü koleksiyonlar, tam ekran 3D showroom deneyimi</h2>
+          <p>Depodaki <code>models/</code> ve <code>renders/</code> klasörleriyle birebir senkronize koleksiyonları inceleyin, tam ekran 3D odada kumaşları canlı deneyin.</p>
         </div>
       </div>
 
-      <div class="collections-grid">
-        <!-- Koleksiyon I: Ekol Oturma Odası -->
-        <article class="showroom-card" id="koleksiyon-1" data-collection-card="ekol-oturma">
-          <div class="card-media">
-            <span class="card-badge-num">Koleksiyon I</span>
-            <span class="card-badge-3d">3D Hazır</span>
-            <img src="ekol.jpg" data-original-src="ekol.jpg" alt="Ekol Oturma Odası" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Ekol Oturma Odası')">
-          </div>
-          <div class="card-body">
-            <div class="card-top-row">
-              <h3 class="card-title">Ekol Oturma Odası</h3>
-              <span class="price-pill" data-card-team>3 + 3 + 1 + 1 Takım</span>
-            </div>
-            <p class="card-desc">Görkem, asalet ve sıcak krem hatların asil mimariyle buluşması; canlı kumaş konfigüratörü ve 4 parça 3D bilgi noktası.</p>
-            <div class="card-meta-bar">
-              <div class="card-price-wrap">
-                <span class="card-price-label">Oturma Grubu Peşin</span>
-                <span class="card-price-value" data-card-cash>89.500 ₺</span>
-              </div>
-              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary" data-open-3d="oturma">3D Gör</button>
-              <button type="button" class="btn btn-secondary" data-open-detail="ekol-oturma">Ürünü İncele</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Koleksiyon I-B: Ekol Yemek Odası -->
-        <article class="showroom-card" id="koleksiyon-ekol-yemek">
-          <div class="card-media">
-            <span class="card-badge-num">Koleksiyon I · Yemek</span>
-            <span class="card-badge-3d">3D Hazır</span>
-            <img src="public/images/ekol-yemek-kapak.png" data-original-src="public/images/ekol-yemek-kapak.png" alt="Ekol Yemek Odası" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Ekol Yemek Odası', 'ekol.jpg')">
-          </div>
-          <div class="card-body">
-            <div class="card-top-row">
-              <h3 class="card-title">Ekol Yemek Odası</h3>
-              <span class="price-pill">Masa + 6 Sandalye + Konsol</span>
-            </div>
-            <p class="card-desc">Krem lake ve füme bronz detayların zarif dengesi; masa, 6 sandalye ve organik aynalı konsol ile tam ekran 3D yemek odası.</p>
-            <div class="card-meta-bar">
-              <div class="card-price-wrap">
-                <span class="card-price-label">Yemek Odası Takım</span>
-                <span class="card-price-value">102.500 ₺</span>
-              </div>
-              <span class="card-price-installment">9 Taksit imkânı</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary" data-open-3d="yemek">3D Gör</button>
-              <button type="button" class="btn btn-secondary" data-open-detail="ekol-yemek">Ürünü İncele</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Koleksiyon II: Okyanus -->
-        <article class="showroom-card" id="koleksiyon-2" data-collection-card="okyanus-oturma">
-          <div class="card-media">
-            <span class="card-badge-num">Koleksiyon II</span>
-            <img src="okyanus.jpg" data-original-src="okyanus.jpg" alt="Okyanus Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Okyanus Koleksiyonu')">
-          </div>
-          <div class="card-body">
-            <div class="card-top-row">
-              <h3 class="card-title">Okyanus</h3>
-              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
-            </div>
-            <p class="card-desc">Ferahlık, dinginlik ve özgür anların evinizdeki yansıması.</p>
-            <div class="card-meta-bar">
-              <div class="card-price-wrap">
-                <span class="card-price-label">Oturma Grubu Peşin</span>
-                <span class="card-price-value" data-card-cash>78.900 ₺</span>
-              </div>
-              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Okyanus 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
-              <button type="button" class="btn btn-secondary" data-open-detail="okyanus-oturma">Ürünü İncele</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Koleksiyon III: Pırlanta -->
-        <article class="showroom-card" id="koleksiyon-3" data-collection-card="pirlanta-oturma">
-          <div class="card-media">
-            <span class="card-badge-num">Koleksiyon III</span>
-            <img src="pirlanta.jpg" data-original-src="pirlanta.jpg" alt="Pırlanta Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Pırlanta Koleksiyonu')">
-          </div>
-          <div class="card-body">
-            <div class="card-top-row">
-              <h3 class="card-title">Pırlanta</h3>
-              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
-            </div>
-            <p class="card-desc">Işıltı, netlik ve zamansız bir parlaklığın yaşam alanına yansıması.</p>
-            <div class="card-meta-bar">
-              <div class="card-price-wrap">
-                <span class="card-price-label">Oturma Grubu Peşin</span>
-                <span class="card-price-value" data-card-cash>84.900 ₺</span>
-              </div>
-              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Pırlanta 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
-              <button type="button" class="btn btn-secondary" data-open-detail="pirlanta-oturma">Ürünü İncele</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Koleksiyon IV: Alyans -->
-        <article class="showroom-card" id="koleksiyon-4" data-collection-card="alyans-oturma">
-          <div class="card-media">
-            <span class="card-badge-num">Koleksiyon IV</span>
-            <img src="alyans.jpg" data-original-src="alyans.jpg" alt="Alyans Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Alyans Koleksiyonu')">
-          </div>
-          <div class="card-body">
-            <div class="card-top-row">
-              <h3 class="card-title">Alyans</h3>
-              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
-            </div>
-            <p class="card-desc">Bağlılığın ve sürekliliğin sade, zarif çizgilerle ifadesi.</p>
-            <div class="card-meta-bar">
-              <div class="card-price-wrap">
-                <span class="card-price-label">Oturma Grubu Peşin</span>
-                <span class="card-price-value" data-card-cash>81.500 ₺</span>
-              </div>
-              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Alyans 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
-              <button type="button" class="btn btn-secondary" data-open-detail="alyans-oturma">Ürünü İncele</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Koleksiyon V: Yıldız -->
-        <article class="showroom-card" id="koleksiyon-5" data-collection-card="yildiz-oturma">
-          <div class="card-media">
-            <span class="card-badge-num">Koleksiyon V</span>
-            <img src="yildiz.jpg" data-original-src="yildiz.jpg" alt="Yıldız Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Yıldız Koleksiyonu')">
-          </div>
-          <div class="card-body">
-            <div class="card-top-row">
-              <h3 class="card-title">Yıldız</h3>
-              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
-            </div>
-            <p class="card-desc">Parıltılı detayların gece göğünden ilham alan zarafetle buluşması.</p>
-            <div class="card-meta-bar">
-              <div class="card-price-wrap">
-                <span class="card-price-label">Oturma Grubu Peşin</span>
-                <span class="card-price-value" data-card-cash>86.500 ₺</span>
-              </div>
-              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Yıldız 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
-              <button type="button" class="btn btn-secondary" data-open-detail="yildiz-oturma">Ürünü İncele</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Koleksiyon VI: Atlas -->
-        <article class="showroom-card" id="koleksiyon-6" data-collection-card="atlas-oturma">
-          <div class="card-media">
-            <span class="card-badge-num">Koleksiyon VI</span>
-            <img src="atlas.jpg" data-original-src="atlas.jpg" alt="Atlas Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Atlas Koleksiyonu')">
-          </div>
-          <div class="card-body">
-            <div class="card-top-row">
-              <h3 class="card-title">Atlas</h3>
-              <span class="price-pill" data-card-team>3 + 3 + 1 Takım</span>
-            </div>
-            <p class="card-desc">Geniş, kuşatıcı hatların köklü bir dinginlikle tasarlanmış hali.</p>
-            <div class="card-meta-bar">
-              <div class="card-price-wrap">
-                <span class="card-price-label">Oturma Grubu Peşin</span>
-                <span class="card-price-value" data-card-cash>92.500 ₺</span>
-              </div>
-              <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Atlas 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
-              <button type="button" class="btn btn-secondary" data-open-detail="atlas-oturma">Ürünü İncele</button>
-            </div>
-          </div>
-        </article>
-      </div>
+      <div class="github-collection-tabs" id="githubCollectionTabs" role="tablist" aria-label="Koleksiyon Kategorileri"></div>
+      <div class="collections-grid" id="githubProductsGrid" aria-live="polite"></div>
     </div>
   </section>
 
@@ -301,7 +119,11 @@
       <div class="sleep-feature-card">
         <div class="card-media">
           <span class="card-badge-num">Koleksiyon VII</span>
-          <img src="uyku-merkezi.jpg" data-original-src="uyku-merkezi.jpg" alt="Uyku Merkezi" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Uyku Merkezi')">
+          <div class="card-3d-placeholder" role="img" aria-label="İnci Home Uyku Merkezi — 4 Özel Uyku Seti">
+            <span class="card-3d-placeholder__badge">UYKU MERKEZİ</span>
+            <strong class="card-3d-placeholder__title">4 Özel Uyku Seti</strong>
+            <span class="card-3d-placeholder__sub">Yatak, baza ve başlık tek bütün halinde showroom deneyimiyle sunulur.</span>
+          </div>
         </div>
         <div class="sleep-feature-body">
           <span class="eyebrow">Uyku Setleri</span>
@@ -373,8 +195,9 @@
       <button type="button" class="drawer-close" id="detailModalCloseBtn" aria-label="Kapat">×</button>
     </div>
     <div class="detail-modal-body">
-      <div>
-        <div class="fs3d-detail-box-label" style="margin-bottom:10px;">Parça Listesi &amp; Ölçü Bilgileri</div>
+      <div class="detail-modal-gallery" id="detailModalGallery" style="display:none;"></div>
+      <div id="detailModalPiecesSection">
+        <div class="fs3d-detail-box-label" style="margin-bottom:10px;">Parça Listesi &amp; Malzeme Özellikleri</div>
         <div class="detail-pieces-list" id="detailModalPieces"></div>
       </div>
       <div>
@@ -383,7 +206,7 @@
       </div>
     </div>
     <div class="detail-modal-footer">
-      <div>
+      <div id="detailModalPriceWrap">
         <div class="card-price-label">Peşin Takım Fiyatı</div>
         <div class="card-price-value" id="detailModalPrice">—</div>
       </div>
@@ -444,129 +267,219 @@
       return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Math.round(Number(val) || 0)) + ' ₺';
     }
 
+    function esc(s) {
+      return window.InciUI ? window.InciUI.escapeHtml(s) : String(s == null ? '' : s);
+    }
+
     var FALLBACK_FABRICS = [
-      { code: 'MT11', colorHex: '#D8D1C6' },
-      { code: 'MT07', colorHex: '#B6AEA2' },
-      { code: 'KT02', colorHex: '#E5DFD6' },
-      { code: 'KT04', colorHex: '#C7BCAD' },
-      { code: 'KT05', colorHex: '#AAA093' },
-      { code: 'KT08', colorHex: '#7D766D' },
-      { code: 'KT09', colorHex: '#656059' },
-      { code: 'KT11', colorHex: '#484540' },
-      { code: 'MT14', colorHex: '#8C8378' }
+      { code: 'BK01', colorHex: '#E3D9C6' },
+      { code: 'BK02', colorHex: '#9E8B76' },
+      { code: 'BK03', colorHex: '#8C583A' },
+      { code: 'BK04', colorHex: '#5E4534' },
+      { code: 'BK05', colorHex: '#556862' }
     ];
 
-    var COLLECTION_DETAILS = {
-      'ekol-oturma': {
-        eyebrow: 'Koleksiyon I · 3D Hazır',
-        title: 'Ekol Oturma Odası',
-        desc: 'Görkem, asalet ve sıcak krem hatların modern-klasik mimariyle buluştuğu 3+3+1+1 oturma kurgusu.',
-        cashPrice: 89500,
-        room3d: 'oturma',
-        pageUrl: 'ekol-oturma-urun.html',
-        pieces: [
-          { name: "Ekol 3'lü Kanepe", dims: '235 × 98 × 80 cm', price: 31500, mat: 'Gürgen iskelet, 35 DNS HR sünger, silinebilir dokuma kumaş ve ceviz baza.' },
-          { name: 'Ekol Berjer', dims: '92 × 88 × 82 cm', price: 13250, mat: 'Kavisli ergonomik sırt kabuğu, dokuma kumaş döşeme ve ceviz ayaklar.' },
-          { name: 'Ekol Orta Sehpa', dims: '120 × 72 × 42 cm', price: 11900, mat: 'İpek mat krem lake üst tabla, ceviz bordür ve tornalı ceviz ayaklar.' },
-          { name: "Ekol Zigon Sehpa (3'lü)", dims: '58×42×56 · 46×38×49 · 35×34×42 cm', price: 7450, mat: 'İç içe geçmeli 3 kademeli krem lake ve ceviz ayak seti.' }
-        ]
-      },
-      'ekol-yemek': {
-        eyebrow: 'Koleksiyon I · Yemek Odası · 3D Hazır',
-        title: 'Ekol Yemek Odası',
-        desc: 'İpek mat krem lake yüzeyler, füme bronz detaylar ve ceviz ayaklı yemek sandalyeleriyle eksiksiz yemek alanı.',
-        cashPrice: 102500,
-        room3d: 'yemek',
-        pageUrl: 'ekol.html#yemek',
-        pieces: [
-          { name: 'Ekol Yemek Masası', dims: '205 × 98 × 77 cm', price: 34500, mat: 'Krem lake üst tabla, füme bronz orta panel ve sabit bronz-ahşap ayak.' },
-          { name: 'Ekol Yemek Sandalyesi (6 Adet)', dims: '56 × 56 × 79 cm (Oturum: 46 cm)', price: 5850, mat: 'Yarım ay kavisli sırt, silinebilir kumaş döşeme ve masif ceviz ayaklar.' },
-          { name: 'Ekol Konsol & Ayna', dims: 'Konsol: 210 × 48 × 82 cm · Ayna: 95 × 4 × 105 cm', price: 32900, mat: 'Yuvarlatılmış krem lake gövde, füme bronz üst tabla ve madalyonlu ayna.' }
-        ]
-      }
-    };
+    var activeCollectionFilter = 'all';
+    var catalogData = null;
 
-    function initHomeShowcase() {
-      // 1) Kart fiyatlarını merkezi products.js verisinden senkronize et
-      if (window.INCI_CATALOG && window.InciUI) {
-        document.querySelectorAll('[data-collection-card]').forEach(function (card) {
-          var prodId = card.getAttribute('data-collection-card');
-          var product = window.INCI_CATALOG.getProductById(prodId);
-          if (!product) return;
-          var cashEl = card.querySelector('[data-card-cash]');
-          var instEl = card.querySelector('[data-card-inst]');
-          var teamEl = card.querySelector('[data-card-team]');
-          if (cashEl) cashEl.textContent = safeFormatTRY(product.pricing.cashPrice);
-          if (teamEl) teamEl.textContent = product.pricing.teamLabel;
-          if (instEl) {
-            var inst9 = window.InciUI.calcInstallmentPlan(product.pricing.cashPrice, 9);
-            instEl.textContent = '9 Taksit: ' + safeFormatTRY(inst9.monthly) + ' / ay';
+    function buildCardMediaHTML(item) {
+      var galleryBadge = (item.galleryImages && item.galleryImages.length > 1)
+        ? '<span class="card-badge-num">' + esc(item.collectionName) + ' · ' + item.galleryImages.length + ' Görsel</span>'
+        : '<span class="card-badge-num">' + esc(item.collectionName) + '</span>';
+
+      if (item.coverImage) {
+        return (
+          '<div class="card-media">' +
+            galleryBadge +
+            '<span class="card-badge-3d">3D Hazır</span>' +
+            '<img src="' + esc(item.coverImage) + '" data-original-src="' + esc(item.coverImage) + '" alt="' + esc(item.title) + '" loading="lazy" onerror="window.InciUI && window.InciUI.handleImageError(this, \'' + esc(item.title).replace(/'/g, '') + '\')">' +
+          '</div>'
+        );
+      }
+
+      // Henüz render görseli olmayan yeni .glb ürünleri için 404 üretmeyen temiz 3D kart yer tutucusu
+      return (
+        '<div class="card-media">' +
+          galleryBadge +
+          '<span class="card-badge-3d">3D Hazır</span>' +
+          '<div class="card-3d-placeholder">' +
+            '<div class="card-3d-placeholder-orb">3D</div>' +
+            '<strong>' + esc(item.title) + '</strong>' +
+            '<small>Etkileşimli 360° 3D model önizlemeye hazır (' + esc(item.fileSizeMB) + ' MB)</small>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderCatalogUI() {
+      var tabsEl = document.getElementById('githubCollectionTabs');
+      var gridEl = document.getElementById('githubProductsGrid');
+      if (!tabsEl || !gridEl || !catalogData) return;
+
+      var cols = catalogData.collections || [];
+      var items = catalogData.items || [];
+
+      var tabsHTML =
+        '<button type="button" class="github-col-tab' + (activeCollectionFilter === 'all' ? ' active' : '') + '" role="tab" aria-selected="' + (activeCollectionFilter === 'all' ? 'true' : 'false') + '" data-col-filter="all">' +
+          '<span>Tüm 3D Koleksiyonlar</span>' +
+          '<span class="github-col-count">' + items.length + '</span>' +
+        '</button>' +
+        cols.map(function (c) {
+          var isAct = activeCollectionFilter === c.slug;
+          return (
+            '<button type="button" class="github-col-tab' + (isAct ? ' active' : '') + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" data-col-filter="' + esc(c.slug) + '">' +
+              '<span>' + esc(c.name) + '</span>' +
+              '<span class="github-col-count">' + c.itemCount + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      tabsEl.innerHTML = tabsHTML;
+
+      var visible = activeCollectionFilter === 'all'
+        ? items
+        : items.filter(function (it) { return it.collectionSlug === activeCollectionFilter; });
+
+      gridEl.innerHTML = visible.map(function (item) {
+        var priceBlock = '';
+        if (item.cashPrice) {
+          var inst9 = window.InciUI ? window.InciUI.calcInstallmentPlan(item.cashPrice, 9) : null;
+          priceBlock =
+            '<div class="card-meta-bar">' +
+              '<div class="card-price-wrap">' +
+                '<span class="card-price-label">Showroom Peşin</span>' +
+                '<span class="card-price-value">' + safeFormatTRY(item.cashPrice) + '</span>' +
+              '</div>' +
+              '<span class="card-price-installment">' + (inst9 ? ('9 Taksit: ' + safeFormatTRY(inst9.monthly) + ' / ay') : '9 Taksit imkânı') + '</span>' +
+            '</div>';
+        } else {
+          priceBlock =
+            '<div class="card-meta-bar">' +
+              '<div class="card-price-wrap">' +
+                '<span class="card-price-label">3D Model Kaynağı</span>' +
+                '<span class="card-price-value" style="font-size:14px;">' + esc(item.glbUrl) + '</span>' +
+              '</div>' +
+              '<span class="card-price-installment">' + esc(item.fileSizeMB) + ' MB · Draco GLB</span>' +
+            '</div>';
+        }
+
+        return (
+          '<article class="showroom-card" data-github-item="' + esc(item.id) + '">' +
+            buildCardMediaHTML(item) +
+            '<div class="card-body">' +
+              '<div class="card-top-row">' +
+                '<h3 class="card-title">' + esc(item.title) + '</h3>' +
+                '<span class="price-pill">' + esc(item.teamLabel) + '</span>' +
+              '</div>' +
+              '<p class="card-desc">' + esc(item.description) + '</p>' +
+              priceBlock +
+              '<div class="card-actions">' +
+                '<button type="button" class="btn btn-primary" data-open-3d="' + esc(item.roomAlias || item.id) + '">3D Gör</button>' +
+                '<button type="button" class="btn btn-secondary" data-open-detail="' + esc(item.id) + '">Ürünü İncele</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    async function initHomeShowcase() {
+      catalogData = window.INCI_GITHUB_CATALOG || null;
+      if (!catalogData) {
+        try {
+          var res = await fetch('./data/github-catalog.json');
+          if (res.ok) {
+            catalogData = await res.json();
+            window.INCI_GITHUB_CATALOG = catalogData;
           }
-        });
+        } catch (err) {
+          console.warn('Katalog JSON yüklenemedi:', err);
+        }
       }
+      if (catalogData) renderCatalogUI();
 
-      // 2) "Ürünü İncele" detay modalı
+      // Koleksiyon sekme filtre tıklamaları
+      document.addEventListener('click', function (e) {
+        var tab = e.target.closest('[data-col-filter]');
+        if (!tab) return;
+        activeCollectionFilter = tab.getAttribute('data-col-filter') || 'all';
+        renderCatalogUI();
+      });
+
+      // "Ürünü İncele" detay modalı (galeri + parça listesi + kumaşlar)
       var modal = document.getElementById('collectionDetailModal');
       var closeBtn = document.getElementById('detailModalCloseBtn');
       var open3dBtn = document.getElementById('detailModalOpen3dBtn');
       var activeModalRoom3d = 'oturma';
-      var activeModalNotice = '';
 
       function closeModal() {
         if (modal) modal.classList.remove('is-open');
       }
 
-      function openDetailModal(key) {
-        if (!modal) return;
-        var data = COLLECTION_DETAILS[key];
-        if (!data && window.INCI_CATALOG) {
-          var prod = window.INCI_CATALOG.getProductById(key);
-          if (prod) {
-            data = {
-              eyebrow: prod.collectionNumber + ' · ' + prod.collectionName,
-              title: prod.title,
-              desc: prod.shortDescription,
-              cashPrice: prod.pricing.cashPrice,
-              room3d: 'oturma',
-              notice: prod.collectionName + ' 3D modeli hazırlanıyor — şimdilik Ekol 3D showroom deneyimini inceleyebilirsiniz.',
-              pageUrl: prod.detailUrl || prod.collectionUrl || 'anasayfa.html',
-              pieces: (prod.modules || []).map(function (m) {
-                var estDims = /berjer/i.test(m.name)
-                  ? '90 × 86 × 82 cm (Standart Berjer)'
-                  : "230 × 96 × 80 cm (Standart 3'lü Kanepe)";
-                return {
-                  name: m.name + (m.defaultQty > 1 ? ' (×' + m.defaultQty + ')' : ''),
-                  dims: estDims,
-                  price: m.cashPrice,
-                  mat: 'Fırınlanmış gürgen iskelet, yüksek konforlu sünger ve 9 renk silinebilir kumaş seçeneği.'
-                };
-              })
-            };
-          }
+      function renderModalGallery(images, title) {
+        var galEl = document.getElementById('detailModalGallery');
+        if (!galEl) return;
+        if (!images || !images.length) {
+          galEl.style.display = 'none';
+          galEl.innerHTML = '';
+          return;
         }
-        if (!data) return;
+        galEl.style.display = '';
+        galEl.innerHTML =
+          '<div class="detail-modal-main-img"><img id="detailModalMainPhoto" src="' + esc(images[0]) + '" alt="' + esc(title) + '"></div>' +
+          (images.length > 1
+            ? '<div class="detail-modal-thumbs">' +
+                images.map(function (src, i) {
+                  return (
+                    '<button type="button" class="detail-modal-thumb' + (i === 0 ? ' active' : '') + '" data-modal-photo="' + esc(src) + '">' +
+                      '<img src="' + esc(src) + '" alt="' + esc(title) + ' görünüm ' + (i + 1) + '" loading="lazy">' +
+                    '</button>'
+                  );
+                }).join('') +
+              '</div>'
+            : '');
+      }
 
-        activeModalRoom3d = data.room3d || 'oturma';
-        activeModalNotice = data.notice || '';
+      function openDetailModal(key) {
+        if (!modal || !catalogData) return;
+        var item = (catalogData.items || []).find(function (x) {
+          return x.id === key || x.roomAlias === key;
+        });
+        if (!item) return;
 
-        document.getElementById('detailModalEyebrow').textContent = data.eyebrow;
-        document.getElementById('detailModalTitle').textContent = data.title;
-        document.getElementById('detailModalDesc').textContent = data.desc;
-        document.getElementById('detailModalPrice').textContent = safeFormatTRY(data.cashPrice);
-        document.getElementById('detailModalPageLink').setAttribute('href', data.pageUrl);
+        activeModalRoom3d = item.roomAlias || item.id;
+        document.getElementById('detailModalEyebrow').textContent = item.collectionName + ' · 3D Hazır';
+        document.getElementById('detailModalTitle').textContent = item.title;
+        document.getElementById('detailModalDesc').textContent = item.description;
 
-        document.getElementById('detailModalPieces').innerHTML = data.pieces.map(function (p) {
-          return (
-            '<div class="detail-piece-row">' +
-              '<div class="detail-piece-top">' +
-                '<strong>' + p.name + '</strong>' +
-                '<span class="detail-piece-price">' + safeFormatTRY(p.price) + '</span>' +
-              '</div>' +
-              '<div class="detail-piece-dims">Ölçü: ' + p.dims + '</div>' +
-              '<div class="detail-piece-mat">' + p.mat + '</div>' +
-            '</div>'
-          );
-        }).join('');
+        var priceWrap = document.getElementById('detailModalPriceWrap');
+        if (item.cashPrice) {
+          priceWrap.style.display = '';
+          document.getElementById('detailModalPrice').textContent = safeFormatTRY(item.cashPrice);
+        } else {
+          priceWrap.style.display = 'none';
+        }
+        document.getElementById('detailModalPageLink').setAttribute('href', item.pageUrl || item.viewer3dUrl);
+
+        renderModalGallery(item.galleryImages || (item.coverImage ? [item.coverImage] : []), item.title);
+
+        var piecesSec = document.getElementById('detailModalPiecesSection');
+        var piecesList = document.getElementById('detailModalPieces');
+        if (item.pieces && item.pieces.length) {
+          piecesSec.style.display = '';
+          piecesList.innerHTML = item.pieces.map(function (p) {
+            return (
+              '<div class="detail-piece-row">' +
+                '<div class="detail-piece-top">' +
+                  '<strong>' + esc(p.name) + '</strong>' +
+                  '<span class="detail-piece-price">' + safeFormatTRY(p.price) + '</span>' +
+                '</div>' +
+                '<div class="detail-piece-mat">' + esc(p.mat) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        } else {
+          piecesSec.style.display = 'none';
+        }
 
         var fabricsList = (window.INCI_CATALOG && window.INCI_CATALOG.fabrics)
           ? Object.keys(window.INCI_CATALOG.fabrics).map(function (k) { return window.INCI_CATALOG.fabrics[k]; })
@@ -576,7 +489,7 @@
           return (
             '<div class="detail-fabric-chip">' +
               '<span class="detail-fabric-dot" style="background-color:' + f.colorHex + ';"></span>' +
-              '<span>' + f.code + '</span>' +
+              '<span>' + esc(f.code) + '</span>' +
             '</div>'
           );
         }).join('');
@@ -585,6 +498,15 @@
       }
 
       document.addEventListener('click', function (e) {
+        var thumb = e.target.closest('[data-modal-photo]');
+        if (thumb) {
+          var mainPhoto = document.getElementById('detailModalMainPhoto');
+          if (mainPhoto) mainPhoto.src = thumb.getAttribute('data-modal-photo');
+          document.querySelectorAll('.detail-modal-thumb').forEach(function (t) {
+            t.classList.toggle('active', t === thumb);
+          });
+          return;
+        }
         var btn = e.target.closest('[data-open-detail]');
         if (!btn) return;
         e.preventDefault();
@@ -601,7 +523,7 @@
         open3dBtn.addEventListener('click', function () {
           closeModal();
           if (window.InciFullscreen3D) {
-            window.InciFullscreen3D.open(activeModalRoom3d, activeModalNotice ? { notice: activeModalNotice } : {});
+            window.InciFullscreen3D.open(activeModalRoom3d);
           }
         });
       }

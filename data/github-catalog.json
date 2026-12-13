@@ -1,0 +1,115 @@
+{
+  "source": "github-models-renders",
+  "collections": [
+    {
+      "slug": "ekol",
+      "name": "Ekol Koleksiyonu",
+      "shortName": "Ekol",
+      "itemCount": 2,
+      "items": [
+        "ekol_oturma_odasi",
+        "ekol_yemek_odasi"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "ekol_oturma_odasi",
+      "roomAlias": "oturma",
+      "collectionSlug": "ekol",
+      "collectionName": "Ekol Koleksiyonu",
+      "collectionShortName": "Ekol",
+      "title": "Ekol Oturma Odası",
+      "glbUrl": "models/ekol/ekol_oturma_odasi.glb",
+      "fallbackGlbUrl": "public/models/ekol/ekol_oturma_odasi.glb",
+      "fileSizeMB": 2.66,
+      "coverImage": "renders/ekol/ekol_oturma_odasi/04_capraz.png",
+      "renderImages": [
+        "renders/ekol/ekol_oturma_odasi/04_capraz.png",
+        "renders/ekol/ekol_oturma_odasi/03_detay.png"
+      ],
+      "galleryImages": [
+        "renders/ekol/ekol_oturma_odasi/04_capraz.png",
+        "renders/ekol/ekol_oturma_odasi/03_detay.png",
+        "ekoloturmaodası1.jpg",
+        "ekoloturmaodası2.jpg",
+        "ekoloturmaodası3.jpg",
+        "ekoloturmaodası4.jpg"
+      ],
+      "hasRenders": true,
+      "videoUrl": "renders/ekol/ekol_oturma_odasi/ekol_oturma_odasi_tur.mp4",
+      "hasCushions": true,
+      "teamLabel": "3 + 3 + 1 + 1 Takım",
+      "cashPrice": 89500,
+      "description": "Görkem, asalet ve sıcak krem bukle hatların modern-klasik mimariyle buluşması; canlı kumaş konfigüratörü ve 4 parça 3D bilgi noktası.",
+      "pieces": [
+        {
+          "name": "Ekol 3'lü Kanepe (×2)",
+          "price": 31500,
+          "mat": "Fırınlanmış gürgen iskelet, 35 DNS HR sünger, silinebilir bukle kumaş (Kumas_Ana), kombin kırlentler ve ceviz/bronz baza."
+        },
+        {
+          "name": "Ekol Berjer (×2)",
+          "price": 13250,
+          "mat": "Kavisli ergonomik sırt kabuğu, silinebilir bukle döşeme (Kumas_Ana), kombin kırlent ve sabit ceviz ayaklar."
+        },
+        {
+          "name": "Ekol Orta Sehpa",
+          "price": 11900,
+          "mat": "İpek mat krem lake üst tabla, koyu ceviz bordür ve tornalı ceviz ayaklar."
+        },
+        {
+          "name": "Ekol Zigon Sehpa (3'lü)",
+          "price": 7450,
+          "mat": "İç içe geçmeli 3 kademeli krem lake ve tornalı ceviz ayak seti."
+        }
+      ],
+      "pageUrl": "ekol-oturma-urun.html",
+      "viewer3dUrl": "ekol-3d.html?oda=oturma"
+    },
+    {
+      "id": "ekol_yemek_odasi",
+      "roomAlias": "yemek",
+      "collectionSlug": "ekol",
+      "collectionName": "Ekol Koleksiyonu",
+      "collectionShortName": "Ekol",
+      "title": "Ekol Yemek Odası",
+      "glbUrl": "models/ekol/ekol_yemek_odasi.glb",
+      "fallbackGlbUrl": "public/models/ekol/ekol_yemek_odasi.glb",
+      "fileSizeMB": 1.25,
+      "coverImage": "public/images/ekol-yemek-kapak.png",
+      "renderImages": [
+        "renders/ekol/ekol_yemek_odasi/03_detay.png"
+      ],
+      "galleryImages": [
+        "renders/ekol/ekol_yemek_odasi/03_detay.png",
+        "public/images/ekol-yemek-kapak.png"
+      ],
+      "hasRenders": true,
+      "videoUrl": "renders/ekol/ekol_yemek_odasi/ekol_yemek_odasi_tur.mp4",
+      "hasCushions": false,
+      "teamLabel": "Masa + 6 Sandalye + Konsol",
+      "cashPrice": 102500,
+      "description": "İpek mat krem lake yüzeyler, füme bronz detaylar ve ceviz ayaklı yemek sandalyeleriyle eksiksiz 3D yemek odası.",
+      "pieces": [
+        {
+          "name": "Ekol Yemek Masası",
+          "price": 34500,
+          "mat": "Krem lake üst tabla, füme bronz dekoratif orta panel ve sabit bronz-ahşap ayak."
+        },
+        {
+          "name": "Ekol Yemek Sandalyesi (×6)",
+          "price": 5850,
+          "mat": "Yarım ay kavisli sırt, silinebilir bukle kumaş döşeme (Kumas_Ana) ve masif ceviz ayaklar."
+        },
+        {
+          "name": "Ekol Konsol & Ayna",
+          "price": 32900,
+          "mat": "Yuvarlatılmış krem lake gövde, füme bronz üst tabla ve madalyonlu duvar aynası."
+        }
+      ],
+      "pageUrl": "ekol.html#yemek",
+      "viewer3dUrl": "ekol-3d.html?oda=yemek"
+    }
+  ]
+}

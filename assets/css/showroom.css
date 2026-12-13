@@ -139,21 +139,31 @@ h1, h2, h3, h4 {
 .brand-link {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
-  min-height: 40px;
+  min-height: 44px;
   flex: 0 0 auto;
-  max-width: min(200px, 46vw);
+  max-width: min(176px, 44vw);
   background: transparent;
+  line-height: 1;
 }
 
 .brand-logo-img {
+  height: 42px;
   max-height: 44px;
-  height: 44px;
   width: auto;
   max-width: 100%;
+  aspect-ratio: 633 / 245;
   object-fit: contain;
+  object-position: left center;
   display: block;
   background: transparent;
+  flex-shrink: 0;
+}
+
+.footer-brand-col .brand-logo-img {
+  height: 46px;
+  max-height: 46px;
 }
 
 .header-back {
@@ -2163,6 +2173,178 @@ body.drawer-open .selection-drawer {
   .footer-cols {
     gap: 32px;
   }
+}
+
+/* ==========================================================================
+   MOBİL MENÜ LOGO BAŞLIĞI, DİNAMİK GITHUB KOLEKSİYON SEKMELERİ & GALERİ
+   ========================================================================== */
+.mobile-menu-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.mobile-menu-brand .brand-logo-img {
+  height: 36px;
+  max-height: 36px;
+}
+
+.mobile-menu-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.github-collection-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 26px;
+}
+
+.github-col-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.github-col-tab:hover {
+  border-color: var(--brand-green);
+  color: var(--text-primary);
+}
+
+.github-col-tab.active {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: #FFFFFF;
+}
+
+.github-col-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(118, 168, 50, 0.14);
+  color: var(--brand-green-hover);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.github-col-tab.active .github-col-count {
+  background: var(--brand-green);
+  color: #FFFFFF;
+}
+
+.card-3d-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #EFECE4 100%);
+  color: var(--text-primary);
+}
+
+.card-3d-placeholder-orb {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(118, 168, 50, 0.12);
+  border: 1.5px solid rgba(118, 168, 50, 0.36);
+  color: var(--brand-green-hover);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.04em;
+}
+
+.card-3d-placeholder strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card-3d-placeholder small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.detail-modal-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.detail-modal-main-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--bg-media);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+
+.detail-modal-main-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-modal-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.detail-modal-thumb {
+  flex: 0 0 84px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--bg-media);
+  padding: 0;
+  transition: border-color 0.2s ease;
+}
+
+.detail-modal-thumb.active {
+  border-color: var(--brand-green);
+}
+
+.detail-modal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 @media (prefers-reduced-motion: reduce) {

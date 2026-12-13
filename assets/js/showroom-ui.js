@@ -54,7 +54,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Orijinal İnci Home logosunu şeffaf arka plan ve bozulmayan oranla (max-height: 44px) basar
+  // Orijinal İnci Home logosunu şeffaf arka plan ve bozulmayan oranla (633x245) basar
   function handleLogoError(imgEl) {
     if (!imgEl || imgEl.dataset.fallbackApplied) return;
     imgEl.dataset.fallbackApplied = '1';
@@ -62,9 +62,9 @@
   }
 
   function renderBrandLogoHTML() {
-    const logoUrl = (global.INCI_CATALOG && global.INCI_CATALOG.brand && global.INCI_CATALOG.brand.logoUrl) || 'public/images/inci-home-logo.svg';
+    const logoUrl = (global.INCI_CATALOG && global.INCI_CATALOG.brand && global.INCI_CATALOG.brand.logoUrl) || 'public/images/inci-home-logo.png';
     return (
-      '<img src="' + escapeHtml(logoUrl) + '" alt="İnci Home" class="brand-logo-img" decoding="async" onerror="window.InciUI && window.InciUI.handleLogoError(this)">'
+      '<img src="' + escapeHtml(logoUrl) + '" alt="İnci Home" class="brand-logo-img" width="633" height="245" decoding="async" onerror="window.InciUI && window.InciUI.handleLogoError(this)">'
     );
   }
 
@@ -377,10 +377,26 @@
       });
     });
 
-    // Mobil menü
+    // Mobil menü (üstte kurumsal İnci Home logosu ile)
     const hamburgerBtn = document.getElementById('hamburgerBtn');
     const mobileMenu = document.getElementById('mobileMenu');
     if (hamburgerBtn && mobileMenu) {
+      if (!mobileMenu.querySelector('.mobile-menu-brand')) {
+        const brandHead = document.createElement('div');
+        brandHead.className = 'mobile-menu-brand';
+        brandHead.innerHTML =
+          '<a href="anasayfa.html" class="brand-link" aria-label="İnci Home Ana Sayfa">' +
+            renderBrandLogoHTML() +
+          '</a>' +
+          '<button type="button" class="mobile-menu-close" aria-label="Menüyü Kapat">×</button>';
+        mobileMenu.insertBefore(brandHead, mobileMenu.firstChild);
+        const closeBtn = brandHead.querySelector('.mobile-menu-close');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function () {
+            document.body.classList.remove('menu-open');
+          });
+        }
+      }
       hamburgerBtn.addEventListener('click', function () {
         document.body.classList.toggle('menu-open');
       });
