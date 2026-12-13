@@ -229,42 +229,48 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 canvasWrap.appendChild(renderer.domElement);
 
-// Dengeli iç mekan aydınlatması: RoomEnvironment + doğal gün ışığı & tavan dolgu ışığı
+// Dengeli iç mekan aydınlatması: kumaş kıvrımlarındaki bukle kabartmasını gösteren yan/üst yönlü ışık
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 const roomEnv = new RoomEnvironment();
 scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-scene.environmentIntensity = 0.72;
+scene.environmentIntensity = 0.78;
 roomEnv.dispose();
 pmremGenerator.dispose();
 
-const hemiLight = new THREE.HemisphereLight(0xFFFDF7, 0xD9D0C3, 0.68);
-hemiLight.position.set(0, 3.1, 0);
+const hemiLight = new THREE.HemisphereLight(0xFFFBF2, 0xC6B7A4, 0.42);
+hemiLight.position.set(0, 3.05, 0);
 scene.add(hemiLight);
 
-const windowKeyLight = new THREE.DirectionalLight(0xFFF8EE, 1.12);
-windowKeyLight.position.set(2.6, 2.65, 0.9);
+const windowKeyLight = new THREE.DirectionalLight(0xFFF6E8, 1.58);
+windowKeyLight.position.set(2.45, 2.48, 1.38);
+windowKeyLight.target.position.set(-0.25, 0.60, -0.35);
 windowKeyLight.castShadow = true;
-windowKeyLight.shadow.mapSize.set(1024, 1024);
-windowKeyLight.shadow.camera.near = 0.5;
-windowKeyLight.shadow.camera.far = 12;
-windowKeyLight.shadow.camera.left = -4.2;
-windowKeyLight.shadow.camera.right = 4.2;
-windowKeyLight.shadow.camera.top = 4.2;
-windowKeyLight.shadow.camera.bottom = -4.2;
-windowKeyLight.shadow.bias = -0.0005;
+windowKeyLight.shadow.mapSize.set(2048, 2048);
+windowKeyLight.shadow.camera.near = 0.35;
+windowKeyLight.shadow.camera.far = 11;
+windowKeyLight.shadow.camera.left = -3.8;
+windowKeyLight.shadow.camera.right = 3.8;
+windowKeyLight.shadow.camera.top = 3.8;
+windowKeyLight.shadow.camera.bottom = -3.8;
+windowKeyLight.shadow.bias = -0.0004;
+windowKeyLight.shadow.normalBias = 0.025;
+windowKeyLight.shadow.radius = 3;
 scene.add(windowKeyLight);
+scene.add(windowKeyLight.target);
 
-const fillLight = new THREE.DirectionalLight(0xF6F4EF, 0.45);
-fillLight.position.set(-2.4, 2.3, 1.9);
+const fillLight = new THREE.DirectionalLight(0xF5F1EA, 0.42);
+fillLight.position.set(-2.35, 2.18, 1.15);
+fillLight.target.position.set(0.10, 0.62, -0.20);
 scene.add(fillLight);
+scene.add(fillLight.target);
 
-const ceilingPointLight = new THREE.PointLight(0xFFF3E2, 0.80, 9.5, 1.4);
-ceilingPointLight.position.set(0, 2.82, 0);
+const ceilingPointLight = new THREE.PointLight(0xFFEED6, 0.46, 8.5, 1.55);
+ceilingPointLight.position.set(0, 2.76, -0.15);
 scene.add(ceilingPointLight);
 
 // OrbitControls — 4 duvar ve tavan içinde sıkı kilitli kamera kontrolü
@@ -485,9 +491,10 @@ function loadTextureAsync(url, isSRGB, repeat) {
     textureLoader.load(
       url,
       (tex) => {
-        if (isSRGB) tex.colorSpace = THREE.SRGBColorSpace;
+        tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
+        tex.flipY = false;
         tex.repeat.set(repeat[0], repeat[1]);
         tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         tex.needsUpdate = true;
@@ -544,12 +551,58 @@ function matchesSlot(matName, targetSlots) {
 function captureOriginalState(root) {
   const meshOriginals = new Map();
   const matOriginals = new Map();
+  const upgradedFabricMats = new Map();
 
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
     obj.castShadow = true;
     obj.receiveShadow = true;
     if (obj.geometry) ensureBoxUVs(obj.geometry);
+
+    const upgradeFabric = (m) => {
+      if (!m || !m.name) return m;
+      if (m.name === 'Kumas_Ana' || m.name === 'Kumas_Kombin') {
+        if (!upgradedFabricMats.has(m)) {
+          const rep = m.name === 'Kumas_Kombin' ? [1.45, 1.45] : [1.85, 1.85];
+          const cfgTex = (t, isSrgb) => {
+            if (!t) return null;
+            t.wrapS = THREE.RepeatWrapping;
+            t.wrapT = THREE.RepeatWrapping;
+            t.colorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+            t.repeat.set(rep[0], rep[1]);
+            t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            t.needsUpdate = true;
+            return t;
+          };
+          const phys = new THREE.MeshPhysicalMaterial({
+            name: m.name,
+            color: new THREE.Color('#FFFFFF'),
+            map: cfgTex(m.map || null, true),
+            normalMap: cfgTex(m.normalMap || null, false),
+            normalScale: new THREE.Vector2(1.4, 1.4),
+            roughnessMap: cfgTex(m.roughnessMap || null, false),
+            roughness: 0.92,
+            metalness: 0.0,
+            sheen: 0.85,
+            sheenRoughness: 0.75,
+            sheenColor: new THREE.Color(m.name === 'Kumas_Kombin' ? '#EAD8C4' : '#F5EFE2'),
+            ior: 1.35,
+            specularIntensity: 0.22,
+            envMapIntensity: 0.45,
+            side: m.side
+          });
+          upgradedFabricMats.set(m, phys);
+        }
+        return upgradedFabricMats.get(m);
+      }
+      return m;
+    };
+
+    if (Array.isArray(obj.material)) {
+      obj.material = obj.material.map(upgradeFabric);
+    } else {
+      obj.material = upgradeFabric(obj.material);
+    }
 
     const origMatRef = Array.isArray(obj.material) ? [...obj.material] : obj.material;
     meshOriginals.set(obj, origMatRef);
@@ -716,7 +769,7 @@ async function applyPbrFabric(fabricId) {
           mat.map = bundle.map;
           if (bundle.normalMap) {
             mat.normalMap = bundle.normalMap;
-            if (mat.normalScale) mat.normalScale.set(0.85, 0.85);
+            if (mat.normalScale) mat.normalScale.set(1.4, 1.4);
           }
           if (bundle.roughnessMap) {
             mat.roughnessMap = bundle.roughnessMap;
@@ -724,6 +777,12 @@ async function applyPbrFabric(fabricId) {
           if (mat.color) mat.color.set('#FFFFFF');
           if (typeof mat.roughness === 'number') mat.roughness = 0.92;
           if (typeof mat.metalness === 'number') mat.metalness = 0.0;
+          mat.envMapIntensity = 0.45;
+          if ('sheen' in mat) mat.sheen = 0.85;
+          if ('sheenRoughness' in mat) mat.sheenRoughness = 0.75;
+          if ('sheenColor' in mat && mat.sheenColor && fabric.sheen_color) {
+            mat.sheenColor.set(fabric.sheen_color);
+          }
           mat.needsUpdate = true;
           updated++;
         }

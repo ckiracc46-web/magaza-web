@@ -23,23 +23,27 @@ const EKOL_TEX_BASE = './3d-kaynaklar/textures/ekol';
 const FABRIC_PALETTES = {
   main: {
     slot: 'Kumas_Ana',
-    defaultName: 'Krem Bukle',
+    defaultId: '01_Krem_Bukle',
+    defaultName: 'Krem Bukle (BK01)',
+    uvRepeat: [1.85, 1.85], // GLB 3.64/m × 1.85 ≈ 6.73 karo/m (~2-3 mm sık bukle ilmek ölçeği)
     swatches: [
-      { id: '01_Krem_Bukle',           name: 'Krem Bukle',     code: 'BK01', hex: '#D4CBC2', texPrefix: `${EKOL_TEX_BASE}/01_Krem_Bukle` },
-      { id: '02_Vizon_Bukle',          name: 'Vizon Bukle',    code: 'BK02', hex: '#9D8B83', texPrefix: `${EKOL_TEX_BASE}/02_Vizon_Bukle` },
-      { id: '03_Taba_Bukle',           name: 'Taba Bukle',     code: 'BK03', hex: '#9E7D6A', texPrefix: `${EKOL_TEX_BASE}/03_Taba_Bukle` },
-      { id: '04_Toprak_Kahve_Bukle',   name: 'Toprak Kahve',   code: 'BK04', hex: '#766151', texPrefix: `${EKOL_TEX_BASE}/04_Toprak_Kahve_Bukle` },
-      { id: '05_Adacayi_Yesili_Bukle', name: 'Adaçayı Yeşili', code: 'BK05', hex: '#637172', texPrefix: `${EKOL_TEX_BASE}/05_Adacayi_Yesili_Bukle` }
+      { id: '01_Krem_Bukle',           name: 'Krem Bukle',     code: 'BK01', hex: '#E3D9C6', sheenHex: '#F5EFE2', texPrefix: `${EKOL_TEX_BASE}/01_Krem_Bukle` },
+      { id: '02_Vizon_Bukle',          name: 'Vizon Bukle',    code: 'BK02', hex: '#9E8B76', sheenHex: '#CBBBA7', texPrefix: `${EKOL_TEX_BASE}/02_Vizon_Bukle` },
+      { id: '03_Taba_Bukle',           name: 'Taba Bukle',     code: 'BK03', hex: '#8C583A', sheenHex: '#C28C6A', texPrefix: `${EKOL_TEX_BASE}/03_Taba_Bukle` },
+      { id: '04_Toprak_Kahve_Bukle',   name: 'Toprak Kahve',   code: 'BK04', hex: '#5E4534', sheenHex: '#91735D', texPrefix: `${EKOL_TEX_BASE}/04_Toprak_Kahve_Bukle` },
+      { id: '05_Adacayi_Yesili_Bukle', name: 'Adaçayı Yeşili', code: 'BK05', hex: '#556862', sheenHex: '#869B94', texPrefix: `${EKOL_TEX_BASE}/05_Adacayi_Yesili_Bukle` }
     ]
   },
   cushion: {
     slot: 'Kumas_Kombin',
-    defaultName: 'Krem Taba Tüvit',
+    defaultId: '07_Krem_Taba_Tuvit',
+    defaultName: 'Krem Taba Tüvit (TV07)',
+    uvRepeat: [1.45, 1.45], // GLB 3.85/m × 1.45 ≈ 5.58 karo/m (uzaktan net seçilen yatay tüvit örgüsü)
     swatches: [
-      { id: '06_Krem_Vizon_Tuvit',     name: 'Krem Vizon Tüvit', code: 'TV06', hex: '#BDB2AA', texPrefix: `${EKOL_TEX_BASE}/06_Krem_Vizon_Tuvit` },
-      { id: '07_Krem_Taba_Tuvit',      name: 'Krem Taba Tüvit',  code: 'TV07', hex: '#C2AE9F', texPrefix: `${EKOL_TEX_BASE}/07_Krem_Taba_Tuvit` },
-      { id: '08_Krem_KoyuKahve_Tuvit', name: 'Krem Kahve Tüvit', code: 'TV08', hex: '#A89B8F', texPrefix: `${EKOL_TEX_BASE}/08_Krem_KoyuKahve_Tuvit` },
-      { id: '09_Krem_Yesil_Tuvit',     name: 'Krem Yeşil Tüvit', code: 'TV09', hex: '#949A96', texPrefix: `${EKOL_TEX_BASE}/09_Krem_Yesil_Tuvit` }
+      { id: '06_Krem_Vizon_Tuvit',     name: 'Krem Vizon Tüvit',      code: 'TV06', hex: '#BAAB97', sheenHex: '#EFE7D6', texPrefix: `${EKOL_TEX_BASE}/06_Krem_Vizon_Tuvit` },
+      { id: '07_Krem_Taba_Tuvit',      name: 'Krem Taba Tüvit',       code: 'TV07', hex: '#B78C6E', sheenHex: '#EAD8C4', texPrefix: `${EKOL_TEX_BASE}/07_Krem_Taba_Tuvit` },
+      { id: '08_Krem_KoyuKahve_Tuvit', name: 'Krem Koyu Kahve Tüvit', code: 'TV08', hex: '#9B8776', sheenHex: '#DFD5C6', texPrefix: `${EKOL_TEX_BASE}/08_Krem_KoyuKahve_Tuvit` },
+      { id: '09_Krem_Yesil_Tuvit',     name: 'Krem Yeşil Tüvit',      code: 'TV09', hex: '#96A398', sheenHex: '#DAE2DC', texPrefix: `${EKOL_TEX_BASE}/09_Krem_Yesil_Tuvit` }
     ]
   }
 };
@@ -452,46 +456,57 @@ function ensureThreeEngine() {
   renderer.setSize(w, h);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   canvasHostEl.appendChild(renderer.domElement);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new RoomEnvironment();
   scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environmentIntensity = 0.72;
+  scene.environmentIntensity = 0.78;
   envScene.dispose();
   pmrem.dispose();
 
-  const hemi = new THREE.HemisphereLight(0xFFFDF7, 0xD9D0C3, 0.70);
-  hemi.position.set(0, 3.1, 0);
+  // Dengeli ortam ışığı (aşırı parlaklığı giderir, sıcak kumaş doygunluğunu korur)
+  const hemi = new THREE.HemisphereLight(0xFFFBF2, 0xC6B7A4, 0.44);
+  hemi.position.set(0, 3.05, 0);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xFFF8EE, 1.12);
-  keyLight.position.set(2.6, 2.65, 0.9);
+  // Yan/üst yönlü raking gün ışığı + yumuşak gölge (bukle & tüvit ilmek kabartmalarını ortaya çıkarır)
+  const keyLight = new THREE.DirectionalLight(0xFFF6E8, 1.58);
+  keyLight.position.set(2.45, 2.48, 1.38);
+  keyLight.target.position.set(-0.25, 0.60, -0.35);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(512, 512);
-  keyLight.shadow.camera.near = 0.5;
-  keyLight.shadow.camera.far = 12;
-  keyLight.shadow.camera.left = -4.2;
-  keyLight.shadow.camera.right = 4.2;
-  keyLight.shadow.camera.top = 4.2;
-  keyLight.shadow.camera.bottom = -4.2;
-  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 0.35;
+  keyLight.shadow.camera.far = 11;
+  keyLight.shadow.camera.left = -3.8;
+  keyLight.shadow.camera.right = 3.8;
+  keyLight.shadow.camera.top = 3.8;
+  keyLight.shadow.camera.bottom = -3.8;
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.025;
+  keyLight.shadow.radius = 2.5;
   scene.add(keyLight);
+  scene.add(keyLight.target);
 
-  const fillLight = new THREE.DirectionalLight(0xF6F4EF, 0.46);
-  fillLight.position.set(-2.4, 2.3, 1.9);
+  // Karşı yan yumuşak dolgu + kumaş kenar tüy (sheen) ışığı
+  const fillLight = new THREE.DirectionalLight(0xF5F1EA, 0.42);
+  fillLight.position.set(-2.35, 2.18, 1.15);
+  fillLight.target.position.set(0.10, 0.62, -0.20);
   scene.add(fillLight);
+  scene.add(fillLight.target);
 
-  const pointLight = new THREE.PointLight(0xFFF3E2, 0.80, 9.5, 1.4);
-  pointLight.position.set(0, 2.82, 0);
+  // Üstten sıcak showroom avize vurgusu (düşük yoğunluklu, doğal kontrast)
+  const pointLight = new THREE.PointLight(0xFFEED6, 0.46, 8.5, 1.55);
+  pointLight.position.set(0, 2.76, -0.15);
   scene.add(pointLight);
 
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.068;
+  controls.dampingFactor = 0.085;
   controls.enablePan = false;
   controls.rotateSpeed = 0.66;
   controls.zoomSpeed = 0.72;
@@ -503,8 +518,24 @@ function ensureThreeEngine() {
   controls.update();
 
   controls.addEventListener('start', () => {
+    isOrbitDragging = true;
     camAnim = null;
+    requestRenderFrames(4);
   });
+  controls.addEventListener('change', () => {
+    if (isOrbitDragging) requestRenderFrames(4);
+  });
+  controls.addEventListener('end', () => {
+    isOrbitDragging = false;
+    requestRenderFrames(14);
+  });
+  renderer.domElement.addEventListener(
+    'wheel',
+    () => {
+      requestRenderFrames(14);
+    },
+    { passive: true }
+  );
 
   const dracoLoader = new DRACOLoader();
   dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
@@ -517,6 +548,19 @@ function ensureThreeEngine() {
   window.addEventListener('resize', handleResize);
 }
 
+let renderFramesLeft = 0;
+let isOrbitDragging = false;
+
+function requestRenderFrames(count = 2, updateShadows = false) {
+  renderFramesLeft = Math.max(renderFramesLeft, count);
+  if (updateShadows && renderer && renderer.shadowMap) {
+    renderer.shadowMap.needsUpdate = true;
+  }
+  if (isOpen && !rafId) {
+    rafId = requestAnimationFrame(renderLoop);
+  }
+}
+
 function handleResize() {
   if (!isThreeReady || !isOpen) return;
   const w = Math.max(1, canvasHostEl.clientWidth || window.innerWidth);
@@ -524,6 +568,7 @@ function handleResize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
+  requestRenderFrames(2);
   updateHotspotPositions();
 }
 
@@ -561,6 +606,7 @@ function animateCameraTo(posArr, targetArr, duration = 680) {
     controls.target.copy(endTarget);
     clampCameraInsideRoom();
     controls.update();
+    requestRenderFrames(2);
     return;
   }
   camAnim = {
@@ -571,6 +617,7 @@ function animateCameraTo(posArr, targetArr, duration = 680) {
     startTime: performance.now(),
     duration
   };
+  requestRenderFrames(4);
 }
 
 // ==========================================================================
@@ -608,25 +655,45 @@ function hideNotice() {
 }
 
 // ==========================================================================
-// 6. CANLI PBR KUMAŞ DEĞİŞTİRİCİ (YALNIZCA Kumas_Ana & Kumas_Kombin)
+// 6. CANLI PBR KUMAŞ DEĞİŞTİRİCİ (MeshPhysicalMaterial — Kumas_Ana & Kumas_Kombin)
 // ==========================================================================
 const pbrTextureLoader = new THREE.TextureLoader();
 const pbrBundleCache = new Map();
 
-function loadPbrFabricBundle(texPrefix) {
-  if (pbrBundleCache.has(texPrefix)) return pbrBundleCache.get(texPrefix);
+const ROOM_SHELL_NAME_RE = /(duvar|wall|tavan|ceiling|zemin|floor|parke|pencere|window|perde|curtain|kapi|door|hali|rug|supurgelik|boiserie|cita|panel)/i;
+
+function getMaxAnisotropy() {
+  if (renderer && renderer.capabilities && typeof renderer.capabilities.getMaxAnisotropy === 'function') {
+    return Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  }
+  return 4;
+}
+
+function configureFabricTexture(tex, isColor, repeatArr) {
+  if (!tex) return tex;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.anisotropy = getMaxAnisotropy();
+  if (Array.isArray(repeatArr) && repeatArr.length === 2) {
+    tex.repeat.set(repeatArr[0], repeatArr[1]);
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function loadPbrFabricBundle(texPrefix, repeatArr) {
+  const repKey = Array.isArray(repeatArr) ? repeatArr.join('x') : '1x1';
+  const cacheKey = `${texPrefix}|${repKey}`;
+  if (pbrBundleCache.has(cacheKey)) return pbrBundleCache.get(cacheKey);
 
   const loadTex = (url, isColor) =>
     new Promise((resolve) => {
       pbrTextureLoader.load(
         url,
         (tex) => {
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
           tex.flipY = false;
-          tex.anisotropy = 4;
-          if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
-          tex.needsUpdate = true;
+          configureFabricTexture(tex, isColor, repeatArr);
           resolve(tex);
         },
         undefined,
@@ -640,29 +707,81 @@ function loadPbrFabricBundle(texPrefix) {
     loadTex(`${texPrefix}_roughness.jpg`, false)
   ]).then(([map, normalMap, roughnessMap]) => ({ map, normalMap, roughnessMap }));
 
-  pbrBundleCache.set(texPrefix, promise);
+  pbrBundleCache.set(cacheKey, promise);
   return promise;
 }
 
+function getDefaultSwatchForSlot(slotName) {
+  const palette = slotName === 'Kumas_Kombin' ? FABRIC_PALETTES.cushion : FABRIC_PALETTES.main;
+  return palette.swatches.find((s) => s.id === palette.defaultId) || palette.swatches[0];
+}
+
+function buildPhysicalFabricMaterial(srcMat) {
+  const isCushion = srcMat.name === 'Kumas_Kombin';
+  const palette = isCushion ? FABRIC_PALETTES.cushion : FABRIC_PALETTES.main;
+  const defSw = getDefaultSwatchForSlot(srcMat.name);
+  const repeatArr = palette.uvRepeat;
+
+  const map = configureFabricTexture(srcMat.map || null, true, repeatArr);
+  const normalMap = configureFabricTexture(srcMat.normalMap || null, false, repeatArr);
+  const roughnessMap = configureFabricTexture(srcMat.roughnessMap || null, false, repeatArr);
+
+  const phys = new THREE.MeshPhysicalMaterial({
+    name: srcMat.name,
+    color: new THREE.Color('#FFFFFF'),
+    map,
+    normalMap,
+    normalScale: new THREE.Vector2(1.4, 1.4),
+    roughnessMap,
+    roughness: 0.92,
+    metalness: 0.0,
+    sheen: 0.85,
+    sheenRoughness: 0.75,
+    sheenColor: new THREE.Color(defSw.sheenHex),
+    ior: 1.35,
+    specularIntensity: 0.22,
+    envMapIntensity: 0.36,
+    side: srcMat.side
+  });
+
+  phys.userData._origSaved = true;
+  phys.userData._origColor = phys.color.clone();
+  phys.userData._origMap = map;
+  phys.userData._origNormalMap = normalMap;
+  phys.userData._origRoughnessMap = roughnessMap;
+  phys.userData._origRoughness = 0.92;
+  phys.userData._origSheenColor = phys.sheenColor.clone();
+  phys.userData._origNormalScale = phys.normalScale.clone();
+  return phys;
+}
+
 function snapshotRoomFabricDefaults(root) {
+  const upgradedMats = new Map();
+
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
-    obj.castShadow = true;
+
+    // Mimari kabuk (duvar/tavan/zemin/perde) iç yönlü ışığı engellemesin; mobilyalar yumuşak gölge düşürsün
+    const isShell = ROOM_SHELL_NAME_RE.test(obj.name || '') || (obj.parent && ROOM_SHELL_NAME_RE.test(obj.parent.name || ''));
+    obj.castShadow = !isShell;
     obj.receiveShadow = true;
-    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-    mats.forEach((mat) => {
-      if (!mat || !mat.name) return;
+
+    const upgradeOne = (mat) => {
+      if (!mat || !mat.name) return mat;
       if (mat.name === 'Kumas_Ana' || mat.name === 'Kumas_Kombin') {
-        if (!mat.userData._origSaved) {
-          mat.userData._origSaved = true;
-          mat.userData._origColor = mat.color ? mat.color.clone() : new THREE.Color('#FFFFFF');
-          mat.userData._origMap = mat.map || null;
-          mat.userData._origNormalMap = mat.normalMap || null;
-          mat.userData._origRoughnessMap = mat.roughnessMap || null;
-          mat.userData._origRoughness = typeof mat.roughness === 'number' ? mat.roughness : 0.85;
+        if (!upgradedMats.has(mat)) {
+          upgradedMats.set(mat, buildPhysicalFabricMaterial(mat));
         }
+        return upgradedMats.get(mat);
       }
-    });
+      return mat;
+    };
+
+    if (Array.isArray(obj.material)) {
+      obj.material = obj.material.map(upgradeOne);
+    } else {
+      obj.material = upgradeOne(obj.material);
+    }
   });
 }
 
@@ -675,7 +794,7 @@ async function applyFabricColor(groupKey, swatchId) {
   selectedFabric[groupKey] = sw;
   updateFabricUIState();
 
-  const bundle = sw.texPrefix ? await loadPbrFabricBundle(sw.texPrefix) : null;
+  const bundle = sw.texPrefix ? await loadPbrFabricBundle(sw.texPrefix, palette.uvRepeat) : null;
   if (!activeRoomObj || selectedFabric[groupKey] !== sw) return;
 
   activeRoomObj.traverse((obj) => {
@@ -687,7 +806,7 @@ async function applyFabricColor(groupKey, swatchId) {
           mat.map = bundle.map;
           if (bundle.normalMap) {
             mat.normalMap = bundle.normalMap;
-            if (mat.normalScale) mat.normalScale.set(0.88, 0.88);
+            if (mat.normalScale) mat.normalScale.set(1.4, 1.4);
           }
           if (bundle.roughnessMap) {
             mat.roughnessMap = bundle.roughnessMap;
@@ -696,14 +815,19 @@ async function applyFabricColor(groupKey, swatchId) {
         } else if (mat.color) {
           mat.color.set(sw.hex);
         }
-        mat.roughness = 0.85;
+        mat.roughness = 0.92;
         mat.metalness = 0.0;
-        if ('sheen' in mat) mat.sheen = 0.65;
-        if ('sheenRoughness' in mat) mat.sheenRoughness = 0.45;
+        mat.envMapIntensity = 0.36;
+        if ('sheen' in mat) mat.sheen = 0.85;
+        if ('sheenRoughness' in mat) mat.sheenRoughness = 0.75;
+        if ('sheenColor' in mat && mat.sheenColor && sw.sheenHex) {
+          mat.sheenColor.set(sw.sheenHex);
+        }
         mat.needsUpdate = true;
       }
     });
   });
+  requestRenderFrames(4);
 }
 
 function resetFabricColors() {
@@ -721,12 +845,22 @@ function resetFabricColors() {
           mat.normalMap = mat.userData._origNormalMap;
           mat.roughnessMap = mat.userData._origRoughnessMap;
           mat.roughness = mat.userData._origRoughness;
+          mat.metalness = 0.0;
+          if (mat.normalScale && mat.userData._origNormalScale) {
+            mat.normalScale.copy(mat.userData._origNormalScale);
+          }
+          if ('sheen' in mat) mat.sheen = 0.85;
+          if ('sheenRoughness' in mat) mat.sheenRoughness = 0.75;
+          if (mat.sheenColor && mat.userData._origSheenColor) {
+            mat.sheenColor.copy(mat.userData._origSheenColor);
+          }
           mat.needsUpdate = true;
         }
       });
     });
   }
 
+  requestRenderFrames(4);
   updateFabricUIState();
 }
 
@@ -751,7 +885,9 @@ function updateFabricUIState() {
     const gk = btn.getAttribute('data-fabric-group');
     const sid = btn.getAttribute('data-swatch-id');
     const chosen = selectedFabric[gk];
-    btn.classList.toggle('active', Boolean(chosen && chosen.id === sid));
+    const defaultId = FABRIC_PALETTES[gk] ? FABRIC_PALETTES[gk].defaultId : null;
+    const isActive = chosen ? chosen.id === sid : sid === defaultId;
+    btn.classList.toggle('active', Boolean(isActive));
   });
 }
 
@@ -869,8 +1005,8 @@ function addSelectedHotspotToQuote() {
   const room = ROOMS[activeRoomKey];
   const d = entry.data;
   const chosenMain = selectedFabric.main;
-  const fabricCode = chosenMain ? chosenMain.code : 'MT11';
-  const fabricHex = chosenMain ? chosenMain.hex : '#D8D1C6';
+  const fabricCode = chosenMain ? chosenMain.code : 'BK01';
+  const fabricHex = chosenMain ? chosenMain.hex : '#E3D9C6';
 
   if (window.InciUI && typeof window.InciUI.addSelections === 'function') {
     window.InciUI.addSelections([
@@ -967,6 +1103,7 @@ async function loadRoom(roomKey) {
     animateCameraTo(room.defaultCamera.pos, room.defaultCamera.target, 0);
     buildHotspotsForRoom(room, activeRoomObj);
     handleResize();
+    requestRenderFrames(6, true);
     hidePreloader();
   } catch (err) {
     console.error('[İnci Home 3D] Model yükleme hatası:', err);
@@ -975,14 +1112,11 @@ async function loadRoom(roomKey) {
 }
 
 // ==========================================================================
-// 9. RENDER DÖNGÜSÜ VE AÇ / KAPAT YAŞAM DÖNGÜSÜ
+// 9. RENDER DÖNGÜSÜ VE AÇ / KAPAT YAŞAM DÖNGÜSÜ (İhtiyaç Anında Çizim)
 // ==========================================================================
 function renderLoop(now) {
-  if (!isOpen) {
-    rafId = null;
-    return;
-  }
-  rafId = requestAnimationFrame(renderLoop);
+  rafId = null;
+  if (!isOpen) return;
 
   if (camAnim) {
     const t = Math.min(1, (now - camAnim.startTime) / camAnim.duration);
@@ -992,10 +1126,19 @@ function renderLoop(now) {
     if (t >= 1) camAnim = null;
   }
 
-  controls.update();
-  clampCameraInsideRoom();
-  renderer.render(scene, camera);
-  updateHotspotPositions();
+  if (isOrbitDragging || renderFramesLeft > 0 || camAnim) {
+    if (isOrbitDragging || renderFramesLeft > 0) {
+      controls.update();
+    }
+    clampCameraInsideRoom();
+    renderer.render(scene, camera);
+    updateHotspotPositions();
+    if (renderFramesLeft > 0) renderFramesLeft--;
+  }
+
+  if (isOpen && (isOrbitDragging || camAnim || renderFramesLeft > 0)) {
+    rafId = requestAnimationFrame(renderLoop);
+  }
 }
 
 function open(roomKey = 'oturma', options = {}) {
@@ -1013,9 +1156,7 @@ function open(roomKey = 'oturma', options = {}) {
   }
 
   handleResize();
-  if (!rafId) {
-    rafId = requestAnimationFrame(renderLoop);
-  }
+  requestRenderFrames(2);
 
   return loadRoom(roomKey);
 }
@@ -1051,12 +1192,12 @@ function bindTriggers() {
   });
 
   // Standalone ekol-3d.html otomatik tam ekran modu
-  if (document.body.dataset.autoFullscreen3d === 'true') {
+  if (document.body.getAttribute('data-auto-fullscreen-3d') === 'true') {
     const params = new URLSearchParams(window.location.search);
     const paramOda = (params.get('oda') || '').toLowerCase();
     const initialRoom = paramOda === 'yemek' ? 'yemek' : 'oturma';
     buildOverlayDOM();
-    overlayEl.dataset.exitHref = document.body.dataset.exitHref || 'anasayfa.html';
+    overlayEl.dataset.exitHref = document.body.getAttribute('data-exit-href') || 'anasayfa.html';
     open(initialRoom);
   }
 }
@@ -1080,6 +1221,7 @@ window.InciFullscreen3D = {
     isOpen,
     activeRoomKey,
     selectedHotspotId,
+    exposure: renderer ? renderer.toneMappingExposure : null,
     hotspotIds: activeHotspots.map((h) => h.data.id),
     hotspotNames: activeHotspots.map((h) => h.data.name),
     cameraPos: camera ? camera.position.toArray().map((n) => Number(n.toFixed(2))) : null,
@@ -1089,5 +1231,30 @@ window.InciFullscreen3D = {
       main: selectedFabric.main ? selectedFabric.main.name : FABRIC_PALETTES.main.defaultName,
       cushion: selectedFabric.cushion ? selectedFabric.cushion.name : FABRIC_PALETTES.cushion.defaultName
     }
-  })
+  }),
+  inspectMaterials: () => {
+    const out = {};
+    if (!activeRoomObj) return out;
+    activeRoomObj.traverse((obj) => {
+      if (!obj.isMesh || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((m) => {
+        if (!m || (m.name !== 'Kumas_Ana' && m.name !== 'Kumas_Kombin') || out[m.name]) return;
+        out[m.name] = {
+          type: m.type,
+          roughness: m.roughness,
+          metalness: m.metalness,
+          sheen: m.sheen,
+          sheenRoughness: m.sheenRoughness,
+          sheenColor: m.sheenColor ? '#' + m.sheenColor.getHexString() : null,
+          normalScale: m.normalScale ? [m.normalScale.x, m.normalScale.y] : null,
+          mapColorSpace: m.map ? m.map.colorSpace : null,
+          mapRepeat: m.map ? [m.map.repeat.x, m.map.repeat.y] : null,
+          normalColorSpace: m.normalMap ? m.normalMap.colorSpace : null,
+          roughnessColorSpace: m.roughnessMap ? m.roughnessMap.colorSpace : null
+        };
+      });
+    });
+    return out;
+  }
 };
