@@ -16,28 +16,30 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const LOGO_URL = './public/images/inci-home-logo.svg';
 
 // ==========================================================================
-// 1. SADECE KUMAŞ RENK PALETLERİ (Ahşap, tabla ve metal/bronz sabit kalır)
+// 1. SADECE KUMAŞ PBR PALETLERİ (5 Düz Bukle + 4 Kırçıllı Tüvit; Ahşap/Metal sabit)
 // ==========================================================================
+const EKOL_TEX_BASE = './3d-kaynaklar/textures/ekol';
+
 const FABRIC_PALETTES = {
   main: {
     slot: 'Kumas_Ana',
-    defaultName: 'Orijinal Krem',
+    defaultName: 'Krem Bukle',
     swatches: [
-      { id: 'kirik-beyaz', name: 'Kırık Beyaz', code: 'KT02', hex: '#F2EFE9' },
-      { id: 'tas-beji', name: 'Taş Beji', code: 'MT11', hex: '#D8CFC2' },
-      { id: 'vizon', name: 'Vizon', code: 'KT05', hex: '#A89888' },
-      { id: 'adacayi', name: 'Adaçayı', code: 'MT07', hex: '#8C9A8E' },
-      { id: 'antrasit', name: 'Antrasit', code: 'KT11', hex: '#43464B' }
+      { id: '01_Krem_Bukle',           name: 'Krem Bukle',     code: 'BK01', hex: '#D4CBC2', texPrefix: `${EKOL_TEX_BASE}/01_Krem_Bukle` },
+      { id: '02_Vizon_Bukle',          name: 'Vizon Bukle',    code: 'BK02', hex: '#9D8B83', texPrefix: `${EKOL_TEX_BASE}/02_Vizon_Bukle` },
+      { id: '03_Taba_Bukle',           name: 'Taba Bukle',     code: 'BK03', hex: '#9E7D6A', texPrefix: `${EKOL_TEX_BASE}/03_Taba_Bukle` },
+      { id: '04_Toprak_Kahve_Bukle',   name: 'Toprak Kahve',   code: 'BK04', hex: '#766151', texPrefix: `${EKOL_TEX_BASE}/04_Toprak_Kahve_Bukle` },
+      { id: '05_Adacayi_Yesili_Bukle', name: 'Adaçayı Yeşili', code: 'BK05', hex: '#637172', texPrefix: `${EKOL_TEX_BASE}/05_Adacayi_Yesili_Bukle` }
     ]
   },
   cushion: {
     slot: 'Kumas_Kombin',
-    defaultName: 'Orijinal Kombin',
+    defaultName: 'Krem Taba Tüvit',
     swatches: [
-      { id: 'krem', name: 'Krem', code: 'KT02', hex: '#EAE4D7' },
-      { id: 'tarcin', name: 'Tarçın', code: 'KT08', hex: '#B86B4B' },
-      { id: 'koyu-kahve', name: 'Koyu Kahve', code: 'KT09', hex: '#5C4638' },
-      { id: 'acik-gri', name: 'Açık Gri', code: 'MT14', hex: '#B5B7BA' }
+      { id: '06_Krem_Vizon_Tuvit',     name: 'Krem Vizon Tüvit', code: 'TV06', hex: '#BDB2AA', texPrefix: `${EKOL_TEX_BASE}/06_Krem_Vizon_Tuvit` },
+      { id: '07_Krem_Taba_Tuvit',      name: 'Krem Taba Tüvit',  code: 'TV07', hex: '#C2AE9F', texPrefix: `${EKOL_TEX_BASE}/07_Krem_Taba_Tuvit` },
+      { id: '08_Krem_KoyuKahve_Tuvit', name: 'Krem Kahve Tüvit', code: 'TV08', hex: '#A89B8F', texPrefix: `${EKOL_TEX_BASE}/08_Krem_KoyuKahve_Tuvit` },
+      { id: '09_Krem_Yesil_Tuvit',     name: 'Krem Yeşil Tüvit', code: 'TV09', hex: '#949A96', texPrefix: `${EKOL_TEX_BASE}/09_Krem_Yesil_Tuvit` }
     ]
   }
 };
@@ -606,8 +608,42 @@ function hideNotice() {
 }
 
 // ==========================================================================
-// 6. CANLI KUMAŞ RENK DEĞİŞTİRİCİ (YALNIZCA Kumas_Ana & Kumas_Kombin)
+// 6. CANLI PBR KUMAŞ DEĞİŞTİRİCİ (YALNIZCA Kumas_Ana & Kumas_Kombin)
 // ==========================================================================
+const pbrTextureLoader = new THREE.TextureLoader();
+const pbrBundleCache = new Map();
+
+function loadPbrFabricBundle(texPrefix) {
+  if (pbrBundleCache.has(texPrefix)) return pbrBundleCache.get(texPrefix);
+
+  const loadTex = (url, isColor) =>
+    new Promise((resolve) => {
+      pbrTextureLoader.load(
+        url,
+        (tex) => {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.flipY = false;
+          tex.anisotropy = 4;
+          if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+          tex.needsUpdate = true;
+          resolve(tex);
+        },
+        undefined,
+        () => resolve(null)
+      );
+    });
+
+  const promise = Promise.all([
+    loadTex(`${texPrefix}_albedo.jpg`, true),
+    loadTex(`${texPrefix}_normal.jpg`, false),
+    loadTex(`${texPrefix}_roughness.jpg`, false)
+  ]).then(([map, normalMap, roughnessMap]) => ({ map, normalMap, roughnessMap }));
+
+  pbrBundleCache.set(texPrefix, promise);
+  return promise;
+}
+
 function snapshotRoomFabricDefaults(root) {
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
@@ -617,39 +653,57 @@ function snapshotRoomFabricDefaults(root) {
     mats.forEach((mat) => {
       if (!mat || !mat.name) return;
       if (mat.name === 'Kumas_Ana' || mat.name === 'Kumas_Kombin') {
-        if (!mat.userData._origColor && mat.color) {
-          mat.userData._origColor = mat.color.clone();
-          mat.userData._origRoughness = typeof mat.roughness === 'number' ? mat.roughness : 0.88;
+        if (!mat.userData._origSaved) {
+          mat.userData._origSaved = true;
+          mat.userData._origColor = mat.color ? mat.color.clone() : new THREE.Color('#FFFFFF');
+          mat.userData._origMap = mat.map || null;
+          mat.userData._origNormalMap = mat.normalMap || null;
+          mat.userData._origRoughnessMap = mat.roughnessMap || null;
+          mat.userData._origRoughness = typeof mat.roughness === 'number' ? mat.roughness : 0.85;
         }
       }
     });
   });
 }
 
-function applyFabricColor(groupKey, swatchId) {
+async function applyFabricColor(groupKey, swatchId) {
   const palette = FABRIC_PALETTES[groupKey];
   if (!palette) return;
   const sw = palette.swatches.find((s) => s.id === swatchId);
   if (!sw) return;
 
   selectedFabric[groupKey] = sw;
-
-  if (activeRoomObj) {
-    activeRoomObj.traverse((obj) => {
-      if (!obj.isMesh || !obj.material) return;
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      mats.forEach((mat) => {
-        if (mat && mat.name === palette.slot && mat.color) {
-          mat.color.set(sw.hex);
-          mat.roughness = 0.88;
-          mat.metalness = 0.0;
-          mat.needsUpdate = true;
-        }
-      });
-    });
-  }
-
   updateFabricUIState();
+
+  const bundle = sw.texPrefix ? await loadPbrFabricBundle(sw.texPrefix) : null;
+  if (!activeRoomObj || selectedFabric[groupKey] !== sw) return;
+
+  activeRoomObj.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((mat) => {
+      if (mat && mat.name === palette.slot) {
+        if (bundle && bundle.map) {
+          mat.map = bundle.map;
+          if (bundle.normalMap) {
+            mat.normalMap = bundle.normalMap;
+            if (mat.normalScale) mat.normalScale.set(0.88, 0.88);
+          }
+          if (bundle.roughnessMap) {
+            mat.roughnessMap = bundle.roughnessMap;
+          }
+          if (mat.color) mat.color.set('#FFFFFF');
+        } else if (mat.color) {
+          mat.color.set(sw.hex);
+        }
+        mat.roughness = 0.85;
+        mat.metalness = 0.0;
+        if ('sheen' in mat) mat.sheen = 0.65;
+        if ('sheenRoughness' in mat) mat.sheenRoughness = 0.45;
+        mat.needsUpdate = true;
+      }
+    });
+  });
 }
 
 function resetFabricColors() {
@@ -661,11 +715,12 @@ function resetFabricColors() {
       if (!obj.isMesh || !obj.material) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       mats.forEach((mat) => {
-        if (mat && mat.userData && mat.userData._origColor && mat.color) {
-          mat.color.copy(mat.userData._origColor);
-          if (typeof mat.userData._origRoughness === 'number') {
-            mat.roughness = mat.userData._origRoughness;
-          }
+        if (mat && mat.userData && mat.userData._origSaved) {
+          if (mat.color && mat.userData._origColor) mat.color.copy(mat.userData._origColor);
+          mat.map = mat.userData._origMap;
+          mat.normalMap = mat.userData._origNormalMap;
+          mat.roughnessMap = mat.userData._origRoughnessMap;
+          mat.roughness = mat.userData._origRoughness;
           mat.needsUpdate = true;
         }
       });

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "01_Krem_Bukle",
+    "ad": "Krem Bukle",
+    "seri": "Düz Bukle",
+    "slot": "Kumas_Ana",
+    "serit": 1,
+    "preview_color": "#B0A6A0",
+    "albedo": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_roughness.jpg"
+  },
+  {
+    "id": "02_Vizon_Bukle",
+    "ad": "Vizon Bukle",
+    "seri": "Düz Bukle",
+    "slot": "Kumas_Ana",
+    "serit": 3,
+    "preview_color": "#87756E",
+    "albedo": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_roughness.jpg"
+  },
+  {
+    "id": "03_Taba_Bukle",
+    "ad": "Taba Bukle",
+    "seri": "Düz Bukle",
+    "slot": "Kumas_Ana",
+    "serit": 5,
+    "preview_color": "#8A6B5A",
+    "albedo": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_roughness.jpg"
+  },
+  {
+    "id": "04_Toprak_Kahve_Bukle",
+    "ad": "Toprak Kahve Bukle",
+    "seri": "Düz Bukle",
+    "slot": "Kumas_Ana",
+    "serit": 7,
+    "preview_color": "#695647",
+    "albedo": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_roughness.jpg"
+  },
+  {
+    "id": "05_Adacayi_Yesili_Bukle",
+    "ad": "Adaçayı Yeşili Bukle",
+    "seri": "Düz Bukle",
+    "slot": "Kumas_Ana",
+    "serit": 9,
+    "preview_color": "#515B5C",
+    "albedo": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_roughness.jpg"
+  },
+  {
+    "id": "06_Krem_Vizon_Tuvit",
+    "ad": "Krem Vizon Tüvit",
+    "seri": "Kırçıllı Tüvit",
+    "slot": "Kumas_Kombin",
+    "serit": 2,
+    "preview_color": "#A79C95",
+    "albedo": "3d-kaynaklar/textures/ekol/06_Krem_Vizon_Tuvit_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/06_Krem_Vizon_Tuvit_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/06_Krem_Vizon_Tuvit_roughness.jpg"
+  },
+  {
+    "id": "07_Krem_Taba_Tuvit",
+    "ad": "Krem Taba Tüvit",
+    "seri": "Kırçıllı Tüvit",
+    "slot": "Kumas_Kombin",
+    "serit": 4,
+    "preview_color": "#AF9B8F",
+    "albedo": "3d-kaynaklar/textures/ekol/07_Krem_Taba_Tuvit_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/07_Krem_Taba_Tuvit_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/07_Krem_Taba_Tuvit_roughness.jpg"
+  },
+  {
+    "id": "08_Krem_KoyuKahve_Tuvit",
+    "ad": "Krem Koyu Kahve Tüvit",
+    "seri": "Kırçıllı Tüvit",
+    "slot": "Kumas_Kombin",
+    "serit": 6,
+    "preview_color": "#998B80",
+    "albedo": "3d-kaynaklar/textures/ekol/08_Krem_KoyuKahve_Tuvit_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/08_Krem_KoyuKahve_Tuvit_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/08_Krem_KoyuKahve_Tuvit_roughness.jpg"
+  },
+  {
+    "id": "09_Krem_Yesil_Tuvit",
+    "ad": "Krem Yeşil Tüvit",
+    "seri": "Kırçıllı Tüvit",
+    "slot": "Kumas_Kombin",
+    "serit": 8,
+    "preview_color": "#838683",
+    "albedo": "3d-kaynaklar/textures/ekol/09_Krem_Yesil_Tuvit_albedo.jpg",
+    "normal": "3d-kaynaklar/textures/ekol/09_Krem_Yesil_Tuvit_normal.jpg",
+    "roughness": "3d-kaynaklar/textures/ekol/09_Krem_Yesil_Tuvit_roughness.jpg"
+  }
+]

@@ -15,30 +15,102 @@
       "has_cushions": true,
       "draco": true,
       "materyal_slotlari": {
-        "ana_kumas": ["Kumas_Ana"],
-        "kombin_kumas": ["Kumas_Kombin"],
-        "ahsap_metal": ["Ahsap_Baza", "Sehpa_Ahsap", "Sehpa_Tabla", "Ayak_Materyal"]
+        "ana_kumas": [
+          "Kumas_Ana"
+        ],
+        "kombin_kumas": [
+          "Kumas_Kombin"
+        ],
+        "ahsap_metal": [
+          "Ahsap_Baza",
+          "Sehpa_Ahsap",
+          "Sehpa_Tabla",
+          "Ayak_Materyal"
+        ]
       },
       "secilebilir_mobilyalar": [
-        { "node": "Ekol_Uclu_Koltuk_1", "ad": "Ekol 3'lü Kanepe (Ana)", "tur": "uclu_kanepe" },
-        { "node": "Ekol_Uclu_Koltuk_2", "ad": "Ekol 3'lü Kanepe (Yan)", "tur": "uclu_kanepe" },
-        { "node": "Ekol_Berjer_1", "ad": "Ekol Berjer 1", "tur": "berjer" },
-        { "node": "Ekol_Berjer_2", "ad": "Ekol Berjer 2", "tur": "berjer" },
-        { "node": "Ekol_Orta_Sehpa", "ad": "Ekol Orta Sehpa", "tur": "orta_sehpa" },
-        { "node": "Ekol_Zigon_Takimi", "ad": "Ekol Zigon Takımı", "tur": "zigon_sehpa" }
+        {
+          "node": "Ekol_Uclu_Koltuk_1",
+          "ad": "Ekol 3'lü Kanepe (Ana)",
+          "tur": "uclu_kanepe"
+        },
+        {
+          "node": "Ekol_Uclu_Koltuk_2",
+          "ad": "Ekol 3'lü Kanepe (Yan)",
+          "tur": "uclu_kanepe"
+        },
+        {
+          "node": "Ekol_Berjer_1",
+          "ad": "Ekol Berjer 1",
+          "tur": "berjer"
+        },
+        {
+          "node": "Ekol_Berjer_2",
+          "ad": "Ekol Berjer 2",
+          "tur": "berjer"
+        },
+        {
+          "node": "Ekol_Orta_Sehpa",
+          "ad": "Ekol Orta Sehpa",
+          "tur": "orta_sehpa"
+        },
+        {
+          "node": "Ekol_Zigon_Takimi",
+          "ad": "Ekol Zigon Takımı",
+          "tur": "zigon_sehpa"
+        }
       ],
       "kamera_sinirlari": {
         "minX": -2.72,
         "maxX": 2.72,
         "minY": 0.38,
         "maxY": 2.72,
-        "minZ": -2.50,
-        "maxZ": 2.50
+        "minZ": -2.5,
+        "maxZ": 2.5
       },
       "kamera_on_ayarlari": [
-        { "id": "genel", "label": "Genel Salon", "pos": [1.95, 1.48, 2.25], "target": [0.0, 0.70, 0.0] },
-        { "id": "kanepe", "label": "3'lü Kanepe", "pos": [0.95, 1.18, 0.85], "target": [-0.75, 0.62, -1.25] },
-        { "id": "berjer", "label": "Berjer & Sehpa", "pos": [-0.90, 1.22, 1.65], "target": [0.85, 0.56, -0.10] }
+        {
+          "id": "genel",
+          "label": "Genel Salon",
+          "pos": [
+            1.95,
+            1.48,
+            2.25
+          ],
+          "target": [
+            0.0,
+            0.7,
+            0.0
+          ]
+        },
+        {
+          "id": "kanepe",
+          "label": "3'lü Kanepe",
+          "pos": [
+            0.95,
+            1.18,
+            0.85
+          ],
+          "target": [
+            -0.75,
+            0.62,
+            -1.25
+          ]
+        },
+        {
+          "id": "berjer",
+          "label": "Berjer & Sehpa",
+          "pos": [
+            -0.9,
+            1.22,
+            1.65
+          ],
+          "target": [
+            0.85,
+            0.56,
+            -0.1
+          ]
+        }
       ]
     },
     {
@@ -53,28 +125,89 @@
       "has_cushions": false,
       "draco": true,
       "materyal_slotlari": {
-        "ana_kumas": ["Kumas_Ana"],
+        "ana_kumas": [
+          "Kumas_Ana"
+        ],
         "kombin_kumas": [],
-        "ahsap_metal": ["Ahsap_Baza", "Masa_Tabla", "Ayak_Materyal"]
+        "ahsap_metal": [
+          "Ahsap_Baza",
+          "Masa_Tabla",
+          "Ayak_Materyal"
+        ]
       },
       "secilebilir_mobilyalar": [
-        { "node": "Ekol_Yemek_Masasi", "ad": "Ekol Yemek Masası", "tur": "yemek_masasi" },
-        { "node": "Ekol_Yemek_Sandalyesi_1", "ad": "Ekol Yemek Sandalyesi", "tur": "sandalye" },
-        { "node": "Ekol_Konsol", "ad": "Ekol Konsol", "tur": "konsol" },
-        { "node": "Ekol_Konsol_Aynasi", "ad": "Ekol Konsol Aynası", "tur": "ayna" }
+        {
+          "node": "Ekol_Yemek_Masasi",
+          "ad": "Ekol Yemek Masası",
+          "tur": "yemek_masasi"
+        },
+        {
+          "node": "Ekol_Yemek_Sandalyesi_1",
+          "ad": "Ekol Yemek Sandalyesi",
+          "tur": "sandalye"
+        },
+        {
+          "node": "Ekol_Konsol",
+          "ad": "Ekol Konsol",
+          "tur": "konsol"
+        },
+        {
+          "node": "Ekol_Konsol_Aynasi",
+          "ad": "Ekol Konsol Aynası",
+          "tur": "ayna"
+        }
       ],
       "kamera_sinirlari": {
         "minX": -2.72,
         "maxX": 2.72,
         "minY": 0.38,
         "maxY": 2.72,
-        "minZ": -2.50,
-        "maxZ": 2.50
+        "minZ": -2.5,
+        "maxZ": 2.5
       },
       "kamera_on_ayarlari": [
-        { "id": "genel", "label": "Genel Yemek Odası", "pos": [1.95, 1.50, 2.25], "target": [0.0, 0.70, 0.0] },
-        { "id": "masa", "label": "Masa & Sandalyeler", "pos": [-1.72, 1.32, 1.55], "target": [0.0, 0.68, 0.15] },
-        { "id": "konsol", "label": "Konsol & Ayna", "pos": [0.85, 1.32, 0.35], "target": [0.0, 1.00, -2.30] }
+        {
+          "id": "genel",
+          "label": "Genel Yemek Odası",
+          "pos": [
+            1.95,
+            1.5,
+            2.25
+          ],
+          "target": [
+            0.0,
+            0.7,
+            0.0
+          ]
+        },
+        {
+          "id": "masa",
+          "label": "Masa & Sandalyeler",
+          "pos": [
+            -1.72,
+            1.32,
+            1.55
+          ],
+          "target": [
+            0.0,
+            0.68,
+            0.15
+          ]
+        },
+        {
+          "id": "konsol",
+          "label": "Konsol & Ayna",
+          "pos": [
+            0.85,
+            1.32,
+            0.35
+          ],
+          "target": [
+            0.0,
+            1.0,
+            -2.3
+          ]
+        }
       ]
     },
     {
@@ -90,48 +223,163 @@
       "has_cushions": true,
       "draco": false,
       "mimari": {
-        "width": 6.80,
-        "depth": 5.70,
-        "height": 3.20,
-        "center": [0.20, 0.0, 0.25],
+        "width": 6.8,
+        "depth": 5.7,
+        "height": 3.2,
+        "center": [
+          0.2,
+          0.0,
+          0.25
+        ],
         "wallColor": "#F3EFE8",
         "accentWallColor": "#E7E0D5",
         "floorStyle": "warm-oak",
-        "rug": { "width": 3.90, "depth": 3.10, "x": 0.05, "z": 0.05, "color": "#E6DFD3" },
+        "rug": {
+          "width": 3.9,
+          "depth": 3.1,
+          "x": 0.05,
+          "z": 0.05,
+          "color": "#E6DFD3"
+        },
         "windowWall": "back",
         "tvWall": "front",
         "consoleWall": "right",
         "includeCoffeeTable": true,
-        "coffeeTablePos": [-0.05, 0.0, 0.15]
+        "coffeeTablePos": [
+          -0.05,
+          0.0,
+          0.15
+        ]
       },
       "materyal_slotlari": {
-        "ana_kumas": ["Kumas_Ana"],
-        "kombin_kumas": ["Kumas_Kombin"],
-        "ahsap_metal": ["Ahsap_Baza", "Krem_Lake", "Metal_Koyu"]
+        "ana_kumas": [
+          "Kumas_Ana"
+        ],
+        "kombin_kumas": [
+          "Kumas_Kombin"
+        ],
+        "ahsap_metal": [
+          "Ahsap_Baza",
+          "Krem_Lake",
+          "Metal_Koyu"
+        ]
       },
       "secilebilir_mobilyalar": [
-        { "node": "Velar_Kanepe", "ad": "Velar 3'lü Kanepe (Ana)", "tur": "uclu_kanepe" },
-        { "node": "Velar_Kanepe_2", "ad": "Velar 3'lü Kanepe (Yan)", "tur": "uclu_kanepe" },
-        { "node": "Velar_Berjer", "ad": "Velar Berjer 1", "tur": "berjer" },
-        { "node": "Velar_Berjer_2", "ad": "Velar Berjer 2", "tur": "berjer" },
-        { "node": "Velar_TV_Sehpasi", "ad": "Velar TV Ünitesi", "tur": "tv_unitesi" },
-        { "node": "Velar_Konsol", "ad": "Velar Konsol & Ayna", "tur": "konsol" },
-        { "node": "Velar_Gumusluk", "ad": "Velar Gümüşlük Vitrin", "tur": "gumusluk" }
+        {
+          "node": "Velar_Kanepe",
+          "ad": "Velar 3'lü Kanepe (Ana)",
+          "tur": "uclu_kanepe"
+        },
+        {
+          "node": "Velar_Kanepe_2",
+          "ad": "Velar 3'lü Kanepe (Yan)",
+          "tur": "uclu_kanepe"
+        },
+        {
+          "node": "Velar_Berjer",
+          "ad": "Velar Berjer 1",
+          "tur": "berjer"
+        },
+        {
+          "node": "Velar_Berjer_2",
+          "ad": "Velar Berjer 2",
+          "tur": "berjer"
+        },
+        {
+          "node": "Velar_TV_Sehpasi",
+          "ad": "Velar TV Ünitesi",
+          "tur": "tv_unitesi"
+        },
+        {
+          "node": "Velar_Konsol",
+          "ad": "Velar Konsol & Ayna",
+          "tur": "konsol"
+        },
+        {
+          "node": "Velar_Gumusluk",
+          "ad": "Velar Gümüşlük Vitrin",
+          "tur": "gumusluk"
+        }
       ],
       "kamera_sinirlari": {
         "minX": -2.75,
-        "maxX": 3.10,
+        "maxX": 3.1,
         "minY": 0.42,
         "maxY": 2.75,
         "minZ": -2.18,
         "maxZ": 2.65
       },
       "kamera_on_ayarlari": [
-        { "id": "genel", "label": "Genel Salon", "pos": [2.20, 1.55, 2.25], "target": [0.10, 0.65, 0.10] },
-        { "id": "kanepe", "label": "Velar Kanepeler", "pos": [1.55, 1.25, 1.15], "target": [-0.65, 0.55, -0.75] },
-        { "id": "berjer", "label": "Berjer Köşesi", "pos": [-1.25, 1.22, -0.85], "target": [1.20, 0.55, 0.55] },
-        { "id": "konsol", "label": "Konsol & Gümüşlük", "pos": [0.40, 1.32, 0.45], "target": [3.20, 0.95, 0.30] },
-        { "id": "tv", "label": "TV Ünitesi", "pos": [0.25, 1.25, 0.10], "target": [-0.35, 0.55, 2.75] }
+        {
+          "id": "genel",
+          "label": "Genel Salon",
+          "pos": [
+            2.2,
+            1.55,
+            2.25
+          ],
+          "target": [
+            0.1,
+            0.65,
+            0.1
+          ]
+        },
+        {
+          "id": "kanepe",
+          "label": "Velar Kanepeler",
+          "pos": [
+            1.55,
+            1.25,
+            1.15
+          ],
+          "target": [
+            -0.65,
+            0.55,
+            -0.75
+          ]
+        },
+        {
+          "id": "berjer",
+          "label": "Berjer Köşesi",
+          "pos": [
+            -1.25,
+            1.22,
+            -0.85
+          ],
+          "target": [
+            1.2,
+            0.55,
+            0.55
+          ]
+        },
+        {
+          "id": "konsol",
+          "label": "Konsol & Gümüşlük",
+          "pos": [
+            0.4,
+            1.32,
+            0.45
+          ],
+          "target": [
+            3.2,
+            0.95,
+            0.3
+          ]
+        },
+        {
+          "id": "tv",
+          "label": "TV Ünitesi",
+          "pos": [
+            0.25,
+            1.25,
+            0.1
+          ],
+          "target": [
+            -0.35,
+            0.55,
+            2.75
+          ]
+        }
       ]
     }
   ],
@@ -142,35 +390,171 @@
       "kisa_ad": "Salon",
       "aciklama": "3+3+1+1 veya standart oturma grubu iç mimar yerleşimi",
       "mimari": {
-        "width": 6.40,
-        "depth": 5.80,
-        "height": 3.20,
-        "center": [0.0, 0.0, 0.0],
+        "width": 6.4,
+        "depth": 5.8,
+        "height": 3.2,
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "wallColor": "#F4F0E9",
         "accentWallColor": "#E9E3D9",
         "floorStyle": "warm-oak",
-        "rug": { "width": 4.00, "depth": 3.10, "x": 0.0, "z": 0.0, "color": "#E8E2D7" },
+        "rug": {
+          "width": 4.0,
+          "depth": 3.1,
+          "x": 0.0,
+          "z": 0.0,
+          "color": "#E8E2D7"
+        },
         "windowWall": "right",
         "tvWall": "front",
         "consoleWall": "back"
       },
-      "kamera_sinirlari": { "minX": -2.75, "maxX": 2.75, "minY": 0.40, "maxY": 2.75, "minZ": -2.45, "maxZ": 2.45 },
+      "kamera_sinirlari": {
+        "minX": -2.75,
+        "maxX": 2.75,
+        "minY": 0.4,
+        "maxY": 2.75,
+        "minZ": -2.45,
+        "maxZ": 2.45
+      },
       "kamera_on_ayarlari": [
-        { "id": "genel", "label": "Genel Salon", "pos": [2.05, 1.50, 2.20], "target": [0.0, 0.68, 0.0] },
-        { "id": "oturma", "label": "Oturma Alanı", "pos": [1.20, 1.25, 1.45], "target": [-0.40, 0.60, -0.80] },
-        { "id": "detay", "label": "Detay & Kumaş", "pos": [-1.15, 1.12, 1.25], "target": [0.30, 0.55, -0.20] }
+        {
+          "id": "genel",
+          "label": "Genel Salon",
+          "pos": [
+            2.05,
+            1.5,
+            2.2
+          ],
+          "target": [
+            0.0,
+            0.68,
+            0.0
+          ]
+        },
+        {
+          "id": "oturma",
+          "label": "Oturma Alanı",
+          "pos": [
+            1.2,
+            1.25,
+            1.45
+          ],
+          "target": [
+            -0.4,
+            0.6,
+            -0.8
+          ]
+        },
+        {
+          "id": "detay",
+          "label": "Detay & Kumaş",
+          "pos": [
+            -1.15,
+            1.12,
+            1.25
+          ],
+          "target": [
+            0.3,
+            0.55,
+            -0.2
+          ]
+        }
       ],
       "yerlesim_sablonlari": {
-        "uclu_kanepe":    { "position": [0.0, 0.0, -1.65], "rotation_y": 0.0,    "target_width_m": 2.30 },
-        "uclu_kanepe_2":  { "position": [-1.85, 0.0, 0.15], "rotation_y": 1.5708, "target_width_m": 2.30 },
-        "ikili_kanepe":   { "position": [-1.85, 0.0, 0.15], "rotation_y": 1.5708, "target_width_m": 1.85 },
-        "berjer":         { "position": [1.65, 0.0, -0.45], "rotation_y": -1.25,  "target_width_m": 0.88 },
-        "berjer_2":       { "position": [1.45, 0.0, 1.05],  "rotation_y": -2.20,  "target_width_m": 0.88 },
-        "orta_sehpa":     { "position": [0.0, 0.0, 0.05],   "rotation_y": 0.0,    "target_width_m": 1.25 },
-        "zigon_sehpa":    { "position": [-1.45, 0.0, -1.50],"rotation_y": 0.25,   "target_width_m": 0.65 },
-        "puf":            { "position": [0.70, 0.0, 1.25],  "rotation_y": 0.0,    "target_width_m": 0.70 },
-        "tv_unitesi":     { "position": [0.0, 0.0, 2.55],   "rotation_y": 3.1416, "target_width_m": 2.10 },
-        "konsol":         { "position": [-2.75, 0.0, -1.80],"rotation_y": 1.5708, "target_width_m": 1.85 }
+        "uclu_kanepe": {
+          "position": [
+            0.0,
+            0.0,
+            -1.65
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 2.3
+        },
+        "uclu_kanepe_2": {
+          "position": [
+            -1.85,
+            0.0,
+            0.15
+          ],
+          "rotation_y": 1.5708,
+          "target_width_m": 2.3
+        },
+        "ikili_kanepe": {
+          "position": [
+            -1.85,
+            0.0,
+            0.15
+          ],
+          "rotation_y": 1.5708,
+          "target_width_m": 1.85
+        },
+        "berjer": {
+          "position": [
+            1.65,
+            0.0,
+            -0.45
+          ],
+          "rotation_y": -1.25,
+          "target_width_m": 0.88
+        },
+        "berjer_2": {
+          "position": [
+            1.45,
+            0.0,
+            1.05
+          ],
+          "rotation_y": -2.2,
+          "target_width_m": 0.88
+        },
+        "orta_sehpa": {
+          "position": [
+            0.0,
+            0.0,
+            0.05
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 1.25
+        },
+        "zigon_sehpa": {
+          "position": [
+            -1.45,
+            0.0,
+            -1.5
+          ],
+          "rotation_y": 0.25,
+          "target_width_m": 0.65
+        },
+        "puf": {
+          "position": [
+            0.7,
+            0.0,
+            1.25
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 0.7
+        },
+        "tv_unitesi": {
+          "position": [
+            0.0,
+            0.0,
+            2.55
+          ],
+          "rotation_y": 3.1416,
+          "target_width_m": 2.1
+        },
+        "konsol": {
+          "position": [
+            -2.75,
+            0.0,
+            -1.8
+          ],
+          "rotation_y": 1.5708,
+          "target_width_m": 1.85
+        }
       }
     },
     "kose-salon": {
@@ -179,31 +563,135 @@
       "kisa_ad": "Köşe Salon",
       "aciklama": "L-köşe koltuk, berjer, orta sehpa ve TV ünitesi kurgusu",
       "mimari": {
-        "width": 6.20,
-        "depth": 5.60,
-        "height": 3.20,
-        "center": [0.0, 0.0, 0.0],
+        "width": 6.2,
+        "depth": 5.6,
+        "height": 3.2,
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "wallColor": "#F3EFE8",
         "accentWallColor": "#E5DED2",
         "floorStyle": "warm-oak",
-        "rug": { "width": 3.80, "depth": 3.00, "x": -0.15, "z": 0.0, "color": "#E6E0D5" },
+        "rug": {
+          "width": 3.8,
+          "depth": 3.0,
+          "x": -0.15,
+          "z": 0.0,
+          "color": "#E6E0D5"
+        },
         "windowWall": "right",
         "tvWall": "front",
         "consoleWall": "back"
       },
-      "kamera_sinirlari": { "minX": -2.65, "maxX": 2.65, "minY": 0.40, "maxY": 2.75, "minZ": -2.35, "maxZ": 2.35 },
+      "kamera_sinirlari": {
+        "minX": -2.65,
+        "maxX": 2.65,
+        "minY": 0.4,
+        "maxY": 2.75,
+        "minZ": -2.35,
+        "maxZ": 2.35
+      },
       "kamera_on_ayarlari": [
-        { "id": "genel", "label": "Genel Köşe Salon", "pos": [2.10, 1.50, 2.05], "target": [-0.25, 0.65, -0.20] },
-        { "id": "kose", "label": "Köşe Koltuk", "pos": [1.35, 1.22, 1.15], "target": [-0.65, 0.58, -0.75] },
-        { "id": "detay", "label": "Berjer & Sehpa", "pos": [-1.20, 1.18, 1.40], "target": [0.55, 0.55, 0.15] }
+        {
+          "id": "genel",
+          "label": "Genel Köşe Salon",
+          "pos": [
+            2.1,
+            1.5,
+            2.05
+          ],
+          "target": [
+            -0.25,
+            0.65,
+            -0.2
+          ]
+        },
+        {
+          "id": "kose",
+          "label": "Köşe Koltuk",
+          "pos": [
+            1.35,
+            1.22,
+            1.15
+          ],
+          "target": [
+            -0.65,
+            0.58,
+            -0.75
+          ]
+        },
+        {
+          "id": "detay",
+          "label": "Berjer & Sehpa",
+          "pos": [
+            -1.2,
+            1.18,
+            1.4
+          ],
+          "target": [
+            0.55,
+            0.55,
+            0.15
+          ]
+        }
       ],
       "yerlesim_sablonlari": {
-        "kose_koltuk":    { "position": [-0.75, 0.0, -0.95],"rotation_y": 0.0,    "target_width_m": 3.05 },
-        "uclu_kanepe":    { "position": [-0.45, 0.0, -1.45],"rotation_y": 0.0,    "target_width_m": 2.40 },
-        "berjer":         { "position": [1.65, 0.0, 0.25],  "rotation_y": -1.75,  "target_width_m": 0.88 },
-        "orta_sehpa":     { "position": [0.15, 0.0, 0.20],  "rotation_y": 0.0,    "target_width_m": 1.20 },
-        "puf":            { "position": [1.20, 0.0, 1.25],  "rotation_y": -0.40,  "target_width_m": 0.75 },
-        "tv_unitesi":     { "position": [0.15, 0.0, 2.45],  "rotation_y": 3.1416, "target_width_m": 2.10 }
+        "kose_koltuk": {
+          "position": [
+            -0.75,
+            0.0,
+            -0.95
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 3.05
+        },
+        "uclu_kanepe": {
+          "position": [
+            -0.45,
+            0.0,
+            -1.45
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 2.4
+        },
+        "berjer": {
+          "position": [
+            1.65,
+            0.0,
+            0.25
+          ],
+          "rotation_y": -1.75,
+          "target_width_m": 0.88
+        },
+        "orta_sehpa": {
+          "position": [
+            0.15,
+            0.0,
+            0.2
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 1.2
+        },
+        "puf": {
+          "position": [
+            1.2,
+            0.0,
+            1.25
+          ],
+          "rotation_y": -0.4,
+          "target_width_m": 0.75
+        },
+        "tv_unitesi": {
+          "position": [
+            0.15,
+            0.0,
+            2.45
+          ],
+          "rotation_y": 3.1416,
+          "target_width_m": 2.1
+        }
       }
     },
     "yemek": {
@@ -212,35 +700,171 @@
       "kisa_ad": "Yemek",
       "aciklama": "Yemek masası, 6 sandalye, konsol ve gümüşlük düzeni",
       "mimari": {
-        "width": 6.20,
-        "depth": 5.60,
-        "height": 3.20,
-        "center": [0.0, 0.0, 0.0],
+        "width": 6.2,
+        "depth": 5.6,
+        "height": 3.2,
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "wallColor": "#F5F2EC",
         "accentWallColor": "#EAE4DA",
         "floorStyle": "warm-oak",
-        "rug": { "width": 3.60, "depth": 2.60, "x": 0.0, "z": 0.20, "color": "#E9E4DB" },
+        "rug": {
+          "width": 3.6,
+          "depth": 2.6,
+          "x": 0.0,
+          "z": 0.2,
+          "color": "#E9E4DB"
+        },
         "windowWall": "right",
         "tvWall": "none",
         "consoleWall": "back"
       },
-      "kamera_sinirlari": { "minX": -2.65, "maxX": 2.65, "minY": 0.40, "maxY": 2.75, "minZ": -2.35, "maxZ": 2.35 },
+      "kamera_sinirlari": {
+        "minX": -2.65,
+        "maxX": 2.65,
+        "minY": 0.4,
+        "maxY": 2.75,
+        "minZ": -2.35,
+        "maxZ": 2.35
+      },
       "kamera_on_ayarlari": [
-        { "id": "genel", "label": "Genel Yemek Odası", "pos": [1.95, 1.52, 2.15], "target": [0.0, 0.72, 0.0] },
-        { "id": "masa", "label": "Masa & Sandalyeler", "pos": [-1.70, 1.32, 1.50], "target": [0.0, 0.68, 0.20] },
-        { "id": "konsol", "label": "Konsol & Vitrin", "pos": [0.85, 1.30, 0.40], "target": [0.0, 0.95, -2.25] }
+        {
+          "id": "genel",
+          "label": "Genel Yemek Odası",
+          "pos": [
+            1.95,
+            1.52,
+            2.15
+          ],
+          "target": [
+            0.0,
+            0.72,
+            0.0
+          ]
+        },
+        {
+          "id": "masa",
+          "label": "Masa & Sandalyeler",
+          "pos": [
+            -1.7,
+            1.32,
+            1.5
+          ],
+          "target": [
+            0.0,
+            0.68,
+            0.2
+          ]
+        },
+        {
+          "id": "konsol",
+          "label": "Konsol & Vitrin",
+          "pos": [
+            0.85,
+            1.3,
+            0.4
+          ],
+          "target": [
+            0.0,
+            0.95,
+            -2.25
+          ]
+        }
       ],
       "yerlesim_sablonlari": {
-        "yemek_masasi":   { "position": [0.0, 0.0, 0.20],   "rotation_y": 0.0,    "target_width_m": 2.10 },
-        "sandalye":       { "position": [-0.62, 0.0, -0.55],"rotation_y": 0.0,    "target_width_m": 0.54 },
-        "sandalye_2":     { "position": [0.0, 0.0, -0.55],  "rotation_y": 0.0,    "target_width_m": 0.54 },
-        "sandalye_3":     { "position": [0.62, 0.0, -0.55], "rotation_y": 0.0,    "target_width_m": 0.54 },
-        "sandalye_4":     { "position": [-0.62, 0.0, 0.95], "rotation_y": 3.1416, "target_width_m": 0.54 },
-        "sandalye_5":     { "position": [0.0, 0.0, 0.95],   "rotation_y": 3.1416, "target_width_m": 0.54 },
-        "sandalye_6":     { "position": [0.62, 0.0, 0.95],  "rotation_y": 3.1416, "target_width_m": 0.54 },
-        "konsol":         { "position": [0.0, 0.0, -2.35],  "rotation_y": 0.0,    "target_width_m": 2.05 },
-        "gumusluk":       { "position": [-2.45, 0.0, -1.60],"rotation_y": 1.5708, "target_width_m": 1.00 },
-        "ayna":           { "position": [0.0, 1.15, -2.62], "rotation_y": 0.0,    "target_width_m": 1.20 }
+        "yemek_masasi": {
+          "position": [
+            0.0,
+            0.0,
+            0.2
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 2.1
+        },
+        "sandalye": {
+          "position": [
+            -0.62,
+            0.0,
+            -0.55
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 0.54
+        },
+        "sandalye_2": {
+          "position": [
+            0.0,
+            0.0,
+            -0.55
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 0.54
+        },
+        "sandalye_3": {
+          "position": [
+            0.62,
+            0.0,
+            -0.55
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 0.54
+        },
+        "sandalye_4": {
+          "position": [
+            -0.62,
+            0.0,
+            0.95
+          ],
+          "rotation_y": 3.1416,
+          "target_width_m": 0.54
+        },
+        "sandalye_5": {
+          "position": [
+            0.0,
+            0.0,
+            0.95
+          ],
+          "rotation_y": 3.1416,
+          "target_width_m": 0.54
+        },
+        "sandalye_6": {
+          "position": [
+            0.62,
+            0.0,
+            0.95
+          ],
+          "rotation_y": 3.1416,
+          "target_width_m": 0.54
+        },
+        "konsol": {
+          "position": [
+            0.0,
+            0.0,
+            -2.35
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 2.05
+        },
+        "gumusluk": {
+          "position": [
+            -2.45,
+            0.0,
+            -1.6
+          ],
+          "rotation_y": 1.5708,
+          "target_width_m": 1.0
+        },
+        "ayna": {
+          "position": [
+            0.0,
+            1.15,
+            -2.62
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 1.2
+        }
       }
     },
     "yatak": {
@@ -249,31 +873,135 @@
       "kisa_ad": "Yatak",
       "aciklama": "Çift kişilik karyola, 2 komodin, gardırop ve şifonyer düzeni",
       "mimari": {
-        "width": 5.80,
-        "depth": 5.40,
-        "height": 3.10,
-        "center": [0.0, 0.0, 0.0],
+        "width": 5.8,
+        "depth": 5.4,
+        "height": 3.1,
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "wallColor": "#F4F1EC",
         "accentWallColor": "#E4DDD3",
         "floorStyle": "soft-oak",
-        "rug": { "width": 3.20, "depth": 2.40, "x": 0.0, "z": -0.25, "color": "#EAE4DA" },
+        "rug": {
+          "width": 3.2,
+          "depth": 2.4,
+          "x": 0.0,
+          "z": -0.25,
+          "color": "#EAE4DA"
+        },
         "windowWall": "right",
         "tvWall": "none",
         "consoleWall": "back"
       },
-      "kamera_sinirlari": { "minX": -2.45, "maxX": 2.45, "minY": 0.40, "maxY": 2.65, "minZ": -2.25, "maxZ": 2.25 },
+      "kamera_sinirlari": {
+        "minX": -2.45,
+        "maxX": 2.45,
+        "minY": 0.4,
+        "maxY": 2.65,
+        "minZ": -2.25,
+        "maxZ": 2.25
+      },
       "kamera_on_ayarlari": [
-        { "id": "genel", "label": "Genel Yatak Odası", "pos": [1.85, 1.48, 2.05], "target": [0.0, 0.72, -0.35] },
-        { "id": "karyola", "label": "Karyola & Başlık", "pos": [-1.25, 1.25, 1.35], "target": [0.0, 0.68, -1.05] },
-        { "id": "gardirob", "label": "Gardırop & Şifonyer", "pos": [1.45, 1.35, 0.15], "target": [-2.10, 1.05, 0.15] }
+        {
+          "id": "genel",
+          "label": "Genel Yatak Odası",
+          "pos": [
+            1.85,
+            1.48,
+            2.05
+          ],
+          "target": [
+            0.0,
+            0.72,
+            -0.35
+          ]
+        },
+        {
+          "id": "karyola",
+          "label": "Karyola & Başlık",
+          "pos": [
+            -1.25,
+            1.25,
+            1.35
+          ],
+          "target": [
+            0.0,
+            0.68,
+            -1.05
+          ]
+        },
+        {
+          "id": "gardirob",
+          "label": "Gardırop & Şifonyer",
+          "pos": [
+            1.45,
+            1.35,
+            0.15
+          ],
+          "target": [
+            -2.1,
+            1.05,
+            0.15
+          ]
+        }
       ],
       "yerlesim_sablonlari": {
-        "karyola":        { "position": [0.0, 0.0, -1.25],  "rotation_y": 0.0,    "target_width_m": 2.05 },
-        "komodin":        { "position": [-1.42, 0.0, -2.15],"rotation_y": 0.0,    "target_width_m": 0.62 },
-        "komodin_2":      { "position": [1.42, 0.0, -2.15], "rotation_y": 0.0,    "target_width_m": 0.62 },
-        "gardirob":       { "position": [-2.42, 0.0, 0.35], "rotation_y": 1.5708, "target_width_m": 2.40 },
-        "sifonyer":       { "position": [0.35, 0.0, 2.28],  "rotation_y": 3.1416, "target_width_m": 1.35 },
-        "puf":            { "position": [0.0, 0.0, 0.35],   "rotation_y": 0.0,    "target_width_m": 1.30 }
+        "karyola": {
+          "position": [
+            0.0,
+            0.0,
+            -1.25
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 2.05
+        },
+        "komodin": {
+          "position": [
+            -1.42,
+            0.0,
+            -2.15
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 0.62
+        },
+        "komodin_2": {
+          "position": [
+            1.42,
+            0.0,
+            -2.15
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 0.62
+        },
+        "gardirob": {
+          "position": [
+            -2.42,
+            0.0,
+            0.35
+          ],
+          "rotation_y": 1.5708,
+          "target_width_m": 2.4
+        },
+        "sifonyer": {
+          "position": [
+            0.35,
+            0.0,
+            2.28
+          ],
+          "rotation_y": 3.1416,
+          "target_width_m": 1.35
+        },
+        "puf": {
+          "position": [
+            0.0,
+            0.0,
+            0.35
+          ],
+          "rotation_y": 0.0,
+          "target_width_m": 1.3
+        }
       }
     }
   },
@@ -286,7 +1014,10 @@
       "albedo": "3d-kaynaklar/textures/velar/kumas_ana_albedo.png",
       "normal": "3d-kaynaklar/textures/velar/kumas_ana_normal.png",
       "roughness": "3d-kaynaklar/textures/velar/kumas_ana_roughness.png",
-      "uv_repeat": [4, 4]
+      "uv_repeat": [
+        4,
+        4
+      ]
     },
     {
       "id": "velar-kombin-vizon",
@@ -296,7 +1027,10 @@
       "albedo": "3d-kaynaklar/textures/velar/kumas_kombin_albedo.png",
       "normal": "3d-kaynaklar/textures/velar/kumas_kombin_normal.png",
       "roughness": "3d-kaynaklar/textures/velar/kumas_kombin_roughness.png",
-      "uv_repeat": [4, 4]
+      "uv_repeat": [
+        4,
+        4
+      ]
     },
     {
       "id": "mt11",
@@ -306,7 +1040,10 @@
       "albedo": "kumasmt11.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "mt07",
@@ -316,7 +1053,10 @@
       "albedo": "kumasmt07.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "kt02",
@@ -326,7 +1066,10 @@
       "albedo": "kumaskt02.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "kt04",
@@ -336,7 +1079,10 @@
       "albedo": "kumaskt04.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "kt05",
@@ -346,7 +1092,10 @@
       "albedo": "kumaskt05.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "kt08",
@@ -356,7 +1105,10 @@
       "albedo": "kumaskt08.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "kt09",
@@ -366,7 +1118,10 @@
       "albedo": "kumaskt09.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "kt11",
@@ -376,7 +1131,10 @@
       "albedo": "kumaskt11.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     },
     {
       "id": "mt14",
@@ -386,7 +1144,10 @@
       "albedo": "kumasmt14.jpg",
       "normal": null,
       "roughness": null,
-      "uv_repeat": [5, 5]
+      "uv_repeat": [
+        5,
+        5
+      ]
     }
   ],
   "koleksiyonlar": {
@@ -395,10 +1156,224 @@
       "aciklama": "Görkem, asalet ve sıcak krem hatların asil mimariyle buluşması.",
       "urun_sayfasi": "ekol-oturma-urun.html",
       "odalar": {
-        "salon": { "mevcut_oda_id": "ekol-oturma", "mobilyalar": [], "kumaslar": [] },
-        "kose-salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yemek": { "mevcut_oda_id": "ekol-yemek", "mobilyalar": [], "kumaslar": [] },
-        "yatak": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] }
+        "salon": {
+          "mevcut_oda_id": "ekol-oturma",
+          "mobilyalar": [],
+          "kumaslar": [
+            {
+              "id": "01_krem_bukle",
+              "ad": "Krem Bukle",
+              "kod": "01_Krem_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#B0A6A0",
+              "albedo": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "02_vizon_bukle",
+              "ad": "Vizon Bukle",
+              "kod": "02_Vizon_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#87756E",
+              "albedo": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "03_taba_bukle",
+              "ad": "Taba Bukle",
+              "kod": "03_Taba_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#8A6B5A",
+              "albedo": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "04_toprak_kahve_bukle",
+              "ad": "Toprak Kahve Bukle",
+              "kod": "04_Toprak_Kahve_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#695647",
+              "albedo": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "05_adacayi_yesili_bukle",
+              "ad": "Adaçayı Yeşili Bukle",
+              "kod": "05_Adacayi_Yesili_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#515B5C",
+              "albedo": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "06_krem_vizon_tuvit",
+              "ad": "Krem Vizon Tüvit",
+              "kod": "06_Krem_Vizon_Tuvit",
+              "slot": "Kumas_Kombin",
+              "preview_color": "#A79C95",
+              "albedo": "3d-kaynaklar/textures/ekol/06_Krem_Vizon_Tuvit_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/06_Krem_Vizon_Tuvit_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/06_Krem_Vizon_Tuvit_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "07_krem_taba_tuvit",
+              "ad": "Krem Taba Tüvit",
+              "kod": "07_Krem_Taba_Tuvit",
+              "slot": "Kumas_Kombin",
+              "preview_color": "#AF9B8F",
+              "albedo": "3d-kaynaklar/textures/ekol/07_Krem_Taba_Tuvit_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/07_Krem_Taba_Tuvit_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/07_Krem_Taba_Tuvit_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "08_krem_koyukahve_tuvit",
+              "ad": "Krem Koyu Kahve Tüvit",
+              "kod": "08_Krem_KoyuKahve_Tuvit",
+              "slot": "Kumas_Kombin",
+              "preview_color": "#998B80",
+              "albedo": "3d-kaynaklar/textures/ekol/08_Krem_KoyuKahve_Tuvit_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/08_Krem_KoyuKahve_Tuvit_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/08_Krem_KoyuKahve_Tuvit_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "09_krem_yesil_tuvit",
+              "ad": "Krem Yeşil Tüvit",
+              "kod": "09_Krem_Yesil_Tuvit",
+              "slot": "Kumas_Kombin",
+              "preview_color": "#838683",
+              "albedo": "3d-kaynaklar/textures/ekol/09_Krem_Yesil_Tuvit_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/09_Krem_Yesil_Tuvit_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/09_Krem_Yesil_Tuvit_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        "kose-salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yemek": {
+          "mevcut_oda_id": "ekol-yemek",
+          "mobilyalar": [],
+          "kumaslar": [
+            {
+              "id": "01_krem_bukle",
+              "ad": "Krem Bukle",
+              "kod": "01_Krem_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#B0A6A0",
+              "albedo": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/01_Krem_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "02_vizon_bukle",
+              "ad": "Vizon Bukle",
+              "kod": "02_Vizon_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#87756E",
+              "albedo": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/02_Vizon_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "03_taba_bukle",
+              "ad": "Taba Bukle",
+              "kod": "03_Taba_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#8A6B5A",
+              "albedo": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/03_Taba_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "04_toprak_kahve_bukle",
+              "ad": "Toprak Kahve Bukle",
+              "kod": "04_Toprak_Kahve_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#695647",
+              "albedo": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/04_Toprak_Kahve_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "05_adacayi_yesili_bukle",
+              "ad": "Adaçayı Yeşili Bukle",
+              "kod": "05_Adacayi_Yesili_Bukle",
+              "slot": "Kumas_Ana",
+              "preview_color": "#515B5C",
+              "albedo": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_albedo.jpg",
+              "normal": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_normal.jpg",
+              "roughness": "3d-kaynaklar/textures/ekol/05_Adacayi_Yesili_Bukle_roughness.jpg",
+              "uv_repeat": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        "yatak": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        }
       }
     },
     "velar": {
@@ -406,10 +1381,26 @@
       "aciklama": "Doğal ahşap baza, bukle kumaş dokuları ve sıcak LED vitrin kurgusu.",
       "urun_sayfasi": "anasayfa.html",
       "odalar": {
-        "salon": { "mevcut_oda_id": "velar-oturma", "mobilyalar": [], "kumaslar": [] },
-        "kose-salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yemek": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yatak": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] }
+        "salon": {
+          "mevcut_oda_id": "velar-oturma",
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "kose-salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yemek": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yatak": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        }
       }
     },
     "okyanus": {
@@ -417,10 +1408,26 @@
       "aciklama": "Ferahlık, dinginlik ve açık tonlu zarif hatlar.",
       "urun_sayfasi": "urun-detay.html?urun=okyanus-oturma",
       "odalar": {
-        "salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "kose-salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yemek": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yatak": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] }
+        "salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "kose-salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yemek": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yatak": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        }
       }
     },
     "pirlanta": {
@@ -428,10 +1435,26 @@
       "aciklama": "Işıltı, netlik ve zamansız kapitone detaylar.",
       "urun_sayfasi": "urun-detay.html?urun=pirlanta-oturma",
       "odalar": {
-        "salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "kose-salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yemek": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yatak": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] }
+        "salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "kose-salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yemek": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yatak": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        }
       }
     },
     "alyans": {
@@ -439,10 +1462,26 @@
       "aciklama": "Sade, zamansız ve birbirini tamamlayan modern çizgiler.",
       "urun_sayfasi": "urun-detay.html?urun=alyans-oturma",
       "odalar": {
-        "salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "kose-salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yemek": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yatak": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] }
+        "salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "kose-salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yemek": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yatak": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        }
       }
     },
     "yildiz": {
@@ -450,10 +1489,26 @@
       "aciklama": "Parıltılı metal detaylar ve yumuşak dokulu geniş oturumlar.",
       "urun_sayfasi": "urun-detay.html?urun=yildiz-oturma",
       "odalar": {
-        "salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "kose-salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yemek": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yatak": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] }
+        "salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "kose-salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yemek": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yatak": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        }
       }
     },
     "atlas": {
@@ -461,10 +1516,26 @@
       "aciklama": "Geniş, kuşatıcı hatların köklü dinginlik ve konforla buluşması.",
       "urun_sayfasi": "urun-detay.html?urun=atlas-oturma",
       "odalar": {
-        "salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "kose-salon": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yemek": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] },
-        "yatak": { "mevcut_oda_id": null, "mobilyalar": [], "kumaslar": [] }
+        "salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "kose-salon": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yemek": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        },
+        "yatak": {
+          "mevcut_oda_id": null,
+          "mobilyalar": [],
+          "kumaslar": []
+        }
       }
     }
   }
