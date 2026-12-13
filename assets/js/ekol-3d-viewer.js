@@ -225,53 +225,28 @@ const renderer = new THREE.WebGLRenderer({
   antialias: true,
   powerPreference: 'high-performance'
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = false;
 canvasWrap.appendChild(renderer.domElement);
 
-// Dengeli iç mekan aydınlatması: kumaş kıvrımlarındaki bukle kabartmasını gösteren yan/üst yönlü ışık
+// Mobil 60 FPS için hafif ve hızlı aydınlatma: RoomEnvironment + tek yönlü hafif ışık
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 const roomEnv = new RoomEnvironment();
 scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-scene.environmentIntensity = 0.78;
+scene.environmentIntensity = 0.85;
 roomEnv.dispose();
 pmremGenerator.dispose();
 
-const hemiLight = new THREE.HemisphereLight(0xFFFBF2, 0xC6B7A4, 0.42);
-hemiLight.position.set(0, 3.05, 0);
-scene.add(hemiLight);
-
-const windowKeyLight = new THREE.DirectionalLight(0xFFF6E8, 1.58);
-windowKeyLight.position.set(2.45, 2.48, 1.38);
-windowKeyLight.target.position.set(-0.25, 0.60, -0.35);
-windowKeyLight.castShadow = true;
-windowKeyLight.shadow.mapSize.set(2048, 2048);
-windowKeyLight.shadow.camera.near = 0.35;
-windowKeyLight.shadow.camera.far = 11;
-windowKeyLight.shadow.camera.left = -3.8;
-windowKeyLight.shadow.camera.right = 3.8;
-windowKeyLight.shadow.camera.top = 3.8;
-windowKeyLight.shadow.camera.bottom = -3.8;
-windowKeyLight.shadow.bias = -0.0004;
-windowKeyLight.shadow.normalBias = 0.025;
-windowKeyLight.shadow.radius = 3;
+const windowKeyLight = new THREE.DirectionalLight(0xFFF6E8, 1.55);
+windowKeyLight.position.set(2.45, 2.52, 1.42);
+windowKeyLight.target.position.set(-0.25, 0.58, -0.35);
+windowKeyLight.castShadow = false;
 scene.add(windowKeyLight);
 scene.add(windowKeyLight.target);
-
-const fillLight = new THREE.DirectionalLight(0xF5F1EA, 0.42);
-fillLight.position.set(-2.35, 2.18, 1.15);
-fillLight.target.position.set(0.10, 0.62, -0.20);
-scene.add(fillLight);
-scene.add(fillLight.target);
-
-const ceilingPointLight = new THREE.PointLight(0xFFEED6, 0.46, 8.5, 1.55);
-ceilingPointLight.position.set(0, 2.76, -0.15);
-scene.add(ceilingPointLight);
 
 // OrbitControls — 4 duvar ve tavan içinde sıkı kilitli kamera kontrolü
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -496,7 +471,7 @@ function loadTextureAsync(url, isSRGB, repeat) {
         tex.wrapT = THREE.RepeatWrapping;
         tex.flipY = false;
         tex.repeat.set(repeat[0], repeat[1]);
-        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
         tex.needsUpdate = true;
         resolve(tex);
       },
@@ -555,8 +530,8 @@ function captureOriginalState(root) {
 
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
-    obj.castShadow = true;
-    obj.receiveShadow = true;
+    obj.castShadow = false;
+    obj.receiveShadow = false;
     if (obj.geometry) ensureBoxUVs(obj.geometry);
 
     const upgradeFabric = (m) => {
@@ -570,7 +545,7 @@ function captureOriginalState(root) {
             t.wrapT = THREE.RepeatWrapping;
             t.colorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
             t.repeat.set(rep[0], rep[1]);
-            t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
             t.needsUpdate = true;
             return t;
           };

@@ -72,8 +72,14 @@ def create_materials():
         bsdf.inputs["Base Color"].default_value = color
         bsdf.inputs["Metallic"].default_value = metallic
         bsdf.inputs["Roughness"].default_value = roughness
-        bsdf.inputs["Specular"].default_value = specular
-        bsdf.inputs["Sheen"].default_value = sheen
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = specular
+        elif "Specular" in bsdf.inputs:
+            bsdf.inputs["Specular"].default_value = specular
+        if "Sheen Weight" in bsdf.inputs:
+            bsdf.inputs["Sheen Weight"].default_value = sheen
+        elif "Sheen" in bsdf.inputs:
+            bsdf.inputs["Sheen"].default_value = sheen
         nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
         mat.diffuse_color = color
         mats.append(mat)
@@ -281,18 +287,18 @@ def build_c_wrap_armrest(bm, uv_layer, side=1):
     ctrl_spine = [
         # 1) Üst-iç dolgun yuvarlak rulo (oturum üstüne yumuşakça oturur)
         (0.896, 0.470, 0.084, 0.032),
-        (0.930, 0.508, 0.106, 0.030),
+        (0.932, 0.508, 0.106, 0.030),
         (0.996, 0.514, 0.108, 0.030),   # Üst tepe (Z_top ~ 0.622, iç yuva Z ~ 0.484)
         # 2) Kalın kavisli üst-dış omuz ve dolgun yuvarlak dış yan gövde
-        (1.060, 0.478, 0.096, 0.028),
-        (1.086, 0.392, 0.086, 0.027),   # İç yuva X ~ 1.059
-        (1.090, 0.270, 0.085, 0.027),   # En dış bombe: 1.090 + 0.085 = 1.175
-        (1.080, 0.150, 0.078, 0.026),
-        # 3) Kalın, dolgun alt zemin rulosu (Z = 0.000 tam temas) ve yukarı sarım
-        (1.044, 0.068, 0.064, 0.024),
-        (0.992, 0.052, 0.052, 0.023),   # Zemin temas rulosu: Z_min = 0.000, iç yuva Z ~ 0.075
-        (0.938, 0.062, 0.050, 0.022),   # Kapsül altından içe-yukarı dolgun sarım
-        (0.908, 0.106, 0.046, 0.022),   # Oturum alt köşesine yumuşak rulo bitişi
+        (1.060, 0.476, 0.096, 0.028),
+        (1.088, 0.390, 0.086, 0.027),   # İç yuva X ~ 1.061
+        (1.090, 0.285, 0.085, 0.027),   # En dış bombe: 1.090 + 0.085 = 1.175
+        # 3) Geniş kavisli, yumuşak oval ön-alt yay (sivri alt köşe tamamen ovalleştirildi)
+        (1.070, 0.188, 0.084, 0.026),   # Dış yan erkenden geniş oval kavise döner
+        (1.032, 0.114, 0.082, 0.025),   # Geniş yarıçaplı, dolgun alt-dış oval omuz
+        (0.984, 0.082, 0.082, 0.024),   # Dolgun oval zemin rulosu: Z_min = 0.000, iç yuva Z ~ 0.106
+        (0.934, 0.102, 0.076, 0.024),   # Kapsül altından simetrik yumuşak oval yükseliş
+        (0.904, 0.158, 0.064, 0.023),   # Oturum yan alt köşesine pürüzsüz dolgun birleşim
     ]
 
     spine = catmull_rom_sample(ctrl_spine, samples_per_seg=3)
@@ -398,11 +404,15 @@ def build_c_wrap_armrest(bm, uv_layer, side=1):
     for i in range(n_s):
         x, z, ro, ri = spine[i]
         nx, nz = normals[i]
-        extended_stations.append((x, z, nx, nz, ro, ri, hy_base, ry_base, arc_s[i]))
+        # Alt yayda (Z < 0.255) ön kenarı sivrilmeden yumuşak oval bir yayla hafifçe geriye yuvarla
+        bottom_oval_w = 1.0 - smoothstep(0.082, 0.255, z)
+        hy_loc = hy_base - 0.024 * (bottom_oval_w ** 1.35)
+        ry_loc = ry_base * (1.0 + 0.26 * bottom_oval_w)
+        extended_stations.append((x, z, nx, nz, ro, ri, hy_loc, ry_loc, arc_s[i]))
 
     x1, z1, ro1, ri1 = spine[-1]
     tx1, tz1 = tangents[-1]
-    nx1, nz1 = normals[-1]
+    nx1, nz1 = normals[n_s - 1]
     r_cap1 = 0.55 * ro1 + 0.45 * ri1
     for phi_deg in (26.0, 52.0, 76.0):
         phi = math.radians(phi_deg)
@@ -410,8 +420,8 @@ def build_c_wrap_armrest(bm, uv_layer, side=1):
         c_phi = math.cos(phi)
         cx = x1 + tx1 * (r_cap1 * s_phi)
         cz = z1 + tz1 * (r_cap1 * s_phi)
-        hy_loc = hy_base - (1.0 - c_phi) * 0.056
-        ry_loc = ry_base * (0.45 + 0.55 * c_phi)
+        hy_loc = (hy_base - 0.018) - (1.0 - c_phi) * 0.056
+        ry_loc = (ry_base * 1.18) * (0.45 + 0.55 * c_phi)
         extended_stations.append((cx, cz, nx1, nz1, ro1 * c_phi, ri1 * c_phi, hy_loc, ry_loc, arc_s[-1] + r_cap1 * s_phi))
 
     rings = []
@@ -519,12 +529,12 @@ def build_arm_bronze_insert(bm, uv_layer, side=1):
     # Z: [0.066, 0.494] -> yükseklik 0.428 m
     # Y: ön bombe -0.484 m'ye kadar dışa doğru yumuşak yuvarlak şişer
     cx = side * 0.991
-    cy = -0.402
-    cz = 0.278
+    cy = -0.396
+    cz = 0.294
     rx = 0.078    # Yatay yarıçap (genişlik 15.6 cm — oyuğu sıfır boşlukla doldurur)
-    ry = 0.096    # Ön-arka derinlik yarıçapı (dışa doğru tam bombeli silindir)
-    rz_dome = 0.068
-    h_cyl = 0.308  # Toplam Z = 0.308 + 2*0.068 = 0.444 m (üst-alt oyuğu tam doldurur)
+    ry = 0.092    # Ön-arka derinlik yarıçapı (dışa doğru tam bombeli silindir)
+    rz_dome = 0.066
+    h_cyl = 0.264  # Toplam Z = 0.264 + 2*0.066 = 0.396 m -> Z in [0.096, 0.492], kalın oval alt yuvaya sıfır oturur
 
     n_theta = 24
     # Z profilleri: alt kubbe (5 adım) + gövde (4 adım) + üst kubbe (5 adım)

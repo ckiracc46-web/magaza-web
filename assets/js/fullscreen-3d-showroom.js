@@ -457,52 +457,23 @@ function ensureThreeEngine() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = false;
   canvasHostEl.appendChild(renderer.domElement);
 
+  // Mobil 60 FPS için hafif ve hızlı aydınlatma: RoomEnvironment + tek yönlü hafif ışık
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new RoomEnvironment();
   scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environmentIntensity = 0.78;
+  scene.environmentIntensity = 0.85;
   envScene.dispose();
   pmrem.dispose();
 
-  // Dengeli ortam ışığı (aşırı parlaklığı giderir, sıcak kumaş doygunluğunu korur)
-  const hemi = new THREE.HemisphereLight(0xFFFBF2, 0xC6B7A4, 0.44);
-  hemi.position.set(0, 3.05, 0);
-  scene.add(hemi);
-
-  // Yan/üst yönlü raking gün ışığı + yumuşak gölge (bukle & tüvit ilmek kabartmalarını ortaya çıkarır)
-  const keyLight = new THREE.DirectionalLight(0xFFF6E8, 1.58);
-  keyLight.position.set(2.45, 2.48, 1.38);
-  keyLight.target.position.set(-0.25, 0.60, -0.35);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.camera.near = 0.35;
-  keyLight.shadow.camera.far = 11;
-  keyLight.shadow.camera.left = -3.8;
-  keyLight.shadow.camera.right = 3.8;
-  keyLight.shadow.camera.top = 3.8;
-  keyLight.shadow.camera.bottom = -3.8;
-  keyLight.shadow.bias = -0.0004;
-  keyLight.shadow.normalBias = 0.025;
-  keyLight.shadow.radius = 2.5;
+  const keyLight = new THREE.DirectionalLight(0xFFF6E8, 1.55);
+  keyLight.position.set(2.45, 2.52, 1.42);
+  keyLight.target.position.set(-0.25, 0.58, -0.35);
+  keyLight.castShadow = false;
   scene.add(keyLight);
   scene.add(keyLight.target);
-
-  // Karşı yan yumuşak dolgu + kumaş kenar tüy (sheen) ışığı
-  const fillLight = new THREE.DirectionalLight(0xF5F1EA, 0.42);
-  fillLight.position.set(-2.35, 2.18, 1.15);
-  fillLight.target.position.set(0.10, 0.62, -0.20);
-  scene.add(fillLight);
-  scene.add(fillLight.target);
-
-  // Üstten sıcak showroom avize vurgusu (düşük yoğunluklu, doğal kontrast)
-  const pointLight = new THREE.PointLight(0xFFEED6, 0.46, 8.5, 1.55);
-  pointLight.position.set(0, 2.76, -0.15);
-  scene.add(pointLight);
 
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -551,11 +522,8 @@ function ensureThreeEngine() {
 let renderFramesLeft = 0;
 let isOrbitDragging = false;
 
-function requestRenderFrames(count = 2, updateShadows = false) {
+function requestRenderFrames(count = 2) {
   renderFramesLeft = Math.max(renderFramesLeft, count);
-  if (updateShadows && renderer && renderer.shadowMap) {
-    renderer.shadowMap.needsUpdate = true;
-  }
   if (isOpen && !rafId) {
     rafId = requestAnimationFrame(renderLoop);
   }
@@ -660,11 +628,9 @@ function hideNotice() {
 const pbrTextureLoader = new THREE.TextureLoader();
 const pbrBundleCache = new Map();
 
-const ROOM_SHELL_NAME_RE = /(duvar|wall|tavan|ceiling|zemin|floor|parke|pencere|window|perde|curtain|kapi|door|hali|rug|supurgelik|boiserie|cita|panel)/i;
-
 function getMaxAnisotropy() {
   if (renderer && renderer.capabilities && typeof renderer.capabilities.getMaxAnisotropy === 'function') {
-    return Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    return Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
   }
   return 4;
 }
@@ -740,7 +706,7 @@ function buildPhysicalFabricMaterial(srcMat) {
     sheenColor: new THREE.Color(defSw.sheenHex),
     ior: 1.35,
     specularIntensity: 0.22,
-    envMapIntensity: 0.36,
+    envMapIntensity: 0.42,
     side: srcMat.side
   });
 
@@ -760,11 +726,8 @@ function snapshotRoomFabricDefaults(root) {
 
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
-
-    // Mimari kabuk (duvar/tavan/zemin/perde) iç yönlü ışığı engellemesin; mobilyalar yumuşak gölge düşürsün
-    const isShell = ROOM_SHELL_NAME_RE.test(obj.name || '') || (obj.parent && ROOM_SHELL_NAME_RE.test(obj.parent.name || ''));
-    obj.castShadow = !isShell;
-    obj.receiveShadow = true;
+    obj.castShadow = false;
+    obj.receiveShadow = false;
 
     const upgradeOne = (mat) => {
       if (!mat || !mat.name) return mat;
@@ -817,7 +780,7 @@ async function applyFabricColor(groupKey, swatchId) {
         }
         mat.roughness = 0.92;
         mat.metalness = 0.0;
-        mat.envMapIntensity = 0.36;
+        mat.envMapIntensity = 0.42;
         if ('sheen' in mat) mat.sheen = 0.85;
         if ('sheenRoughness' in mat) mat.sheenRoughness = 0.75;
         if ('sheenColor' in mat && mat.sheenColor && sw.sheenHex) {
@@ -1103,7 +1066,7 @@ async function loadRoom(roomKey) {
     animateCameraTo(room.defaultCamera.pos, room.defaultCamera.target, 0);
     buildHotspotsForRoom(room, activeRoomObj);
     handleResize();
-    requestRenderFrames(6, true);
+    requestRenderFrames(4);
     hidePreloader();
   } catch (err) {
     console.error('[İnci Home 3D] Model yükleme hatası:', err);
