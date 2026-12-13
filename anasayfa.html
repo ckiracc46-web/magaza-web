@@ -436,26 +436,26 @@
 <script src="assets/js/pdf-generator.js"></script>
 <script type="module" src="assets/js/fullscreen-3d-showroom.js"></script>
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (!window.INCI_CATALOG || !window.InciUI) return;
-
-    // 1) Ana sayfa kart fiyatlarını merkezi products.js verisinden senkronize et
-    document.querySelectorAll('[data-collection-card]').forEach(function (card) {
-      var prodId = card.getAttribute('data-collection-card');
-      var product = window.INCI_CATALOG.getProductById(prodId);
-      if (!product) return;
-      var cashEl = card.querySelector('[data-card-cash]');
-      var instEl = card.querySelector('[data-card-inst]');
-      var teamEl = card.querySelector('[data-card-team]');
-      if (cashEl) cashEl.textContent = window.InciUI.formatTRY(product.pricing.cashPrice);
-      if (teamEl) teamEl.textContent = product.pricing.teamLabel;
-      if (instEl) {
-        var inst9 = window.InciUI.calcInstallmentPlan(product.pricing.cashPrice, 9);
-        instEl.textContent = '9 Taksit: ' + window.InciUI.formatTRY(inst9.monthly) + ' / ay';
+  (function () {
+    function safeFormatTRY(val) {
+      if (window.InciUI && typeof window.InciUI.formatTRY === 'function') {
+        return window.InciUI.formatTRY(val);
       }
-    });
+      return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Math.round(Number(val) || 0)) + ' ₺';
+    }
 
-    // 2) "Ürünü İncele" detay modal verileri (parça listesi, ölçüler ve kumaş seçenekleri)
+    var FALLBACK_FABRICS = [
+      { code: 'MT11', colorHex: '#D8D1C6' },
+      { code: 'MT07', colorHex: '#B6AEA2' },
+      { code: 'KT02', colorHex: '#E5DFD6' },
+      { code: 'KT04', colorHex: '#C7BCAD' },
+      { code: 'KT05', colorHex: '#AAA093' },
+      { code: 'KT08', colorHex: '#7D766D' },
+      { code: 'KT09', colorHex: '#656059' },
+      { code: 'KT11', colorHex: '#484540' },
+      { code: 'MT14', colorHex: '#8C8378' }
+    ];
+
     var COLLECTION_DETAILS = {
       'ekol-oturma': {
         eyebrow: 'Koleksiyon I · 3D Hazır',
@@ -468,7 +468,7 @@
           { name: "Ekol 3'lü Kanepe", dims: '235 × 98 × 80 cm', price: 31500, mat: 'Gürgen iskelet, 35 DNS HR sünger, silinebilir dokuma kumaş ve ceviz baza.' },
           { name: 'Ekol Berjer', dims: '92 × 88 × 82 cm', price: 13250, mat: 'Kavisli ergonomik sırt kabuğu, dokuma kumaş döşeme ve ceviz ayaklar.' },
           { name: 'Ekol Orta Sehpa', dims: '120 × 72 × 42 cm', price: 11900, mat: 'İpek mat krem lake üst tabla, ceviz bordür ve tornalı ceviz ayaklar.' },
-          { name: 'Ekol Zigon Sehpa (3\'lü)', dims: '58×42×56 · 46×38×49 · 35×34×42 cm', price: 7450, mat: 'İç içe geçmeli 3 kademeli krem lake ve ceviz ayak seti.' }
+          { name: "Ekol Zigon Sehpa (3'lü)", dims: '58×42×56 · 46×38×49 · 35×34×42 cm', price: 7450, mat: 'İç içe geçmeli 3 kademeli krem lake ve ceviz ayak seti.' }
         ]
       },
       'ekol-yemek': {
@@ -486,106 +486,136 @@
       }
     };
 
-    var modal = document.getElementById('collectionDetailModal');
-    var closeBtn = document.getElementById('detailModalCloseBtn');
-    var open3dBtn = document.getElementById('detailModalOpen3dBtn');
-    var activeModalRoom3d = 'oturma';
-    var activeModalNotice = '';
-
-    function closeModal() {
-      if (!modal) return;
-      modal.classList.remove('is-open');
-    }
-
-    function openDetailModal(key) {
-      if (!modal) return;
-      var data = COLLECTION_DETAILS[key];
-      if (!data) {
-        var prod = window.INCI_CATALOG.getProductById(key);
-        if (!prod) return;
-        data = {
-          eyebrow: prod.collectionNumber + ' · ' + prod.collectionName,
-          title: prod.title,
-          desc: prod.shortDescription,
-          cashPrice: prod.pricing.cashPrice,
-          room3d: 'oturma',
-          notice: prod.collectionName + ' 3D modeli hazırlanıyor — şimdilik Ekol 3D showroom deneyimini inceleyebilirsiniz.',
-          pageUrl: prod.detailUrl || prod.collectionUrl || 'anasayfa.html',
-          pieces: (prod.modules || []).map(function (m) {
-            var estDims = /berjer/i.test(m.name)
-              ? '90 × 86 × 82 cm (Standart Berjer)'
-              : '230 × 96 × 80 cm (Standart 3\'lü Kanepe)';
-            return {
-              name: m.name + (m.defaultQty > 1 ? ' (×' + m.defaultQty + ')' : ''),
-              dims: estDims,
-              price: m.cashPrice,
-              mat: 'Fırınlanmış gürgen iskelet, yüksek konforlu sünger ve 9 renk silinebilir kumaş seçeneği.'
-            };
-          })
-        };
+    function initHomeShowcase() {
+      // 1) Kart fiyatlarını merkezi products.js verisinden senkronize et
+      if (window.INCI_CATALOG && window.InciUI) {
+        document.querySelectorAll('[data-collection-card]').forEach(function (card) {
+          var prodId = card.getAttribute('data-collection-card');
+          var product = window.INCI_CATALOG.getProductById(prodId);
+          if (!product) return;
+          var cashEl = card.querySelector('[data-card-cash]');
+          var instEl = card.querySelector('[data-card-inst]');
+          var teamEl = card.querySelector('[data-card-team]');
+          if (cashEl) cashEl.textContent = safeFormatTRY(product.pricing.cashPrice);
+          if (teamEl) teamEl.textContent = product.pricing.teamLabel;
+          if (instEl) {
+            var inst9 = window.InciUI.calcInstallmentPlan(product.pricing.cashPrice, 9);
+            instEl.textContent = '9 Taksit: ' + safeFormatTRY(inst9.monthly) + ' / ay';
+          }
+        });
       }
 
-      activeModalRoom3d = data.room3d || 'oturma';
-      activeModalNotice = data.notice || '';
+      // 2) "Ürünü İncele" detay modalı
+      var modal = document.getElementById('collectionDetailModal');
+      var closeBtn = document.getElementById('detailModalCloseBtn');
+      var open3dBtn = document.getElementById('detailModalOpen3dBtn');
+      var activeModalRoom3d = 'oturma';
+      var activeModalNotice = '';
 
-      document.getElementById('detailModalEyebrow').textContent = data.eyebrow;
-      document.getElementById('detailModalTitle').textContent = data.title;
-      document.getElementById('detailModalDesc').textContent = data.desc;
-      document.getElementById('detailModalPrice').textContent = window.InciUI.formatTRY(data.cashPrice);
-      document.getElementById('detailModalPageLink').setAttribute('href', data.pageUrl);
+      function closeModal() {
+        if (modal) modal.classList.remove('is-open');
+      }
 
-      document.getElementById('detailModalPieces').innerHTML = data.pieces.map(function (p) {
-        return (
-          '<div class="detail-piece-row">' +
-            '<div class="detail-piece-top">' +
-              '<strong>' + p.name + '</strong>' +
-              '<span class="detail-piece-price">' + window.InciUI.formatTRY(p.price) + '</span>' +
-            '</div>' +
-            '<div class="detail-piece-dims">Ölçü: ' + p.dims + '</div>' +
-            '<div class="detail-piece-mat">' + p.mat + '</div>' +
-          '</div>'
-        );
-      }).join('');
-
-      var fabricsObj = window.INCI_CATALOG.fabrics || {};
-      document.getElementById('detailModalFabrics').innerHTML = Object.keys(fabricsObj).map(function (k) {
-        var f = fabricsObj[k];
-        return (
-          '<div class="detail-fabric-chip">' +
-            '<span class="detail-fabric-dot" style="background-color:' + f.colorHex + ';"></span>' +
-            '<span>' + f.code + '</span>' +
-          '</div>'
-        );
-      }).join('');
-
-      modal.classList.add('is-open');
-    }
-
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-open-detail]');
-      if (!btn) return;
-      e.preventDefault();
-      openDetailModal(btn.getAttribute('data-open-detail'));
-    });
-
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (modal) {
-      modal.addEventListener('click', function (e) {
-        if (e.target === modal) closeModal();
-      });
-    }
-    if (open3dBtn) {
-      open3dBtn.addEventListener('click', function () {
-        closeModal();
-        if (window.InciFullscreen3D) {
-          window.InciFullscreen3D.open(activeModalRoom3d, activeModalNotice ? { notice: activeModalNotice } : {});
+      function openDetailModal(key) {
+        if (!modal) return;
+        var data = COLLECTION_DETAILS[key];
+        if (!data && window.INCI_CATALOG) {
+          var prod = window.INCI_CATALOG.getProductById(key);
+          if (prod) {
+            data = {
+              eyebrow: prod.collectionNumber + ' · ' + prod.collectionName,
+              title: prod.title,
+              desc: prod.shortDescription,
+              cashPrice: prod.pricing.cashPrice,
+              room3d: 'oturma',
+              notice: prod.collectionName + ' 3D modeli hazırlanıyor — şimdilik Ekol 3D showroom deneyimini inceleyebilirsiniz.',
+              pageUrl: prod.detailUrl || prod.collectionUrl || 'anasayfa.html',
+              pieces: (prod.modules || []).map(function (m) {
+                var estDims = /berjer/i.test(m.name)
+                  ? '90 × 86 × 82 cm (Standart Berjer)'
+                  : "230 × 96 × 80 cm (Standart 3'lü Kanepe)";
+                return {
+                  name: m.name + (m.defaultQty > 1 ? ' (×' + m.defaultQty + ')' : ''),
+                  dims: estDims,
+                  price: m.cashPrice,
+                  mat: 'Fırınlanmış gürgen iskelet, yüksek konforlu sünger ve 9 renk silinebilir kumaş seçeneği.'
+                };
+              })
+            };
+          }
         }
+        if (!data) return;
+
+        activeModalRoom3d = data.room3d || 'oturma';
+        activeModalNotice = data.notice || '';
+
+        document.getElementById('detailModalEyebrow').textContent = data.eyebrow;
+        document.getElementById('detailModalTitle').textContent = data.title;
+        document.getElementById('detailModalDesc').textContent = data.desc;
+        document.getElementById('detailModalPrice').textContent = safeFormatTRY(data.cashPrice);
+        document.getElementById('detailModalPageLink').setAttribute('href', data.pageUrl);
+
+        document.getElementById('detailModalPieces').innerHTML = data.pieces.map(function (p) {
+          return (
+            '<div class="detail-piece-row">' +
+              '<div class="detail-piece-top">' +
+                '<strong>' + p.name + '</strong>' +
+                '<span class="detail-piece-price">' + safeFormatTRY(p.price) + '</span>' +
+              '</div>' +
+              '<div class="detail-piece-dims">Ölçü: ' + p.dims + '</div>' +
+              '<div class="detail-piece-mat">' + p.mat + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var fabricsList = (window.INCI_CATALOG && window.INCI_CATALOG.fabrics)
+          ? Object.keys(window.INCI_CATALOG.fabrics).map(function (k) { return window.INCI_CATALOG.fabrics[k]; })
+          : FALLBACK_FABRICS;
+
+        document.getElementById('detailModalFabrics').innerHTML = fabricsList.map(function (f) {
+          return (
+            '<div class="detail-fabric-chip">' +
+              '<span class="detail-fabric-dot" style="background-color:' + f.colorHex + ';"></span>' +
+              '<span>' + f.code + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        modal.classList.add('is-open');
+      }
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-open-detail]');
+        if (!btn) return;
+        e.preventDefault();
+        openDetailModal(btn.getAttribute('data-open-detail'));
+      });
+
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeModal();
+        });
+      }
+      if (open3dBtn) {
+        open3dBtn.addEventListener('click', function () {
+          closeModal();
+          if (window.InciFullscreen3D) {
+            window.InciFullscreen3D.open(activeModalRoom3d, activeModalNotice ? { notice: activeModalNotice } : {});
+          }
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) closeModal();
       });
     }
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) closeModal();
-    });
-  });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHomeShowcase);
+    } else {
+      initHomeShowcase();
+    }
+  })();
 </script>
 </body>
 </html>

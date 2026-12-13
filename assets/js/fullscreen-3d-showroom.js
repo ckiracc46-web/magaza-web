@@ -446,7 +446,7 @@ function ensureThreeEngine() {
     antialias: true,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(w, h);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -469,7 +469,7 @@ function ensureThreeEngine() {
   const keyLight = new THREE.DirectionalLight(0xFFF8EE, 1.12);
   keyLight.position.set(2.6, 2.65, 0.9);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.mapSize.set(512, 512);
   keyLight.shadow.camera.near = 0.5;
   keyLight.shadow.camera.far = 12;
   keyLight.shadow.camera.left = -4.2;
