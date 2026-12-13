@@ -54,33 +54,17 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Logo img hata verdiğinde (inci-home-logo.png henüz klasöre atılmadıysa)
-  // src yoluna dokunmadan temiz kurumsal vektörel logo yedeğini gösterir
+  // Orijinal İnci Home logosunu şeffaf arka plan ve bozulmayan oranla (max-height: 44px) basar
   function handleLogoError(imgEl) {
     if (!imgEl || imgEl.dataset.fallbackApplied) return;
     imgEl.dataset.fallbackApplied = '1';
-    imgEl.style.display = 'none';
-    const next = imgEl.nextElementSibling;
-    if (next && next.classList.contains('brand-logo-fallback')) {
-      next.style.display = 'inline-flex';
-    }
+    imgEl.src = './public/images/inci-home-logo.svg';
   }
 
   function renderBrandLogoHTML() {
     const logoUrl = (global.INCI_CATALOG && global.INCI_CATALOG.brand && global.INCI_CATALOG.brand.logoUrl) || 'public/images/inci-home-logo.svg';
     return (
-      '<img src="' + escapeHtml(logoUrl) + '" alt="İnci Home" class="brand-logo-img" onerror="window.InciUI && window.InciUI.handleLogoError(this)">' +
-      '<span class="brand-logo-fallback" style="display:none;">' +
-        '<svg class="brand-mark-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-          '<rect width="40" height="40" rx="11" fill="#76A832"/>' +
-          '<circle cx="20" cy="14" r="4.5" fill="#FFFFFF"/>' +
-          '<path d="M11 28C11 23.0294 15.0294 19 20 19C24.9706 19 29 23.0294 29 28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>' +
-        '</svg>' +
-        '<span class="brand-wordmark">' +
-          '<span class="brand-wordmark-main">inci <span>home</span></span>' +
-          '<span class="brand-wordmark-sub">showroom</span>' +
-        '</span>' +
-      '</span>'
+      '<img src="' + escapeHtml(logoUrl) + '" alt="İnci Home" class="brand-logo-img" decoding="async" onerror="window.InciUI && window.InciUI.handleLogoError(this)">'
     );
   }
 

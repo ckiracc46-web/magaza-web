@@ -725,3 +725,668 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   TAM EKRAN (100vw x 100vh, z-index: 9999) 3D SHOWROOM & HOTSPOT DENEYİMİ
+   ========================================================================== */
+body.fs3d-open {
+  overflow: hidden !important;
+}
+
+.fs3d-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 9999;
+  background: #EFECE5;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fs3d-overlay.is-open {
+  display: flex;
+}
+
+.fs3d-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(circle at 50% 42%, #F7F5F0 0%, #E7E2D7 100%);
+}
+
+.fs3d-canvas-host:active {
+  cursor: grabbing;
+}
+
+.fs3d-canvas-host canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Üst Kontrol Barı */
+.fs3d-topbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  pointer-events: none;
+}
+
+.fs3d-topbar-left {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.fs3d-logo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.10);
+  flex-shrink: 0;
+}
+
+.fs3d-logo-img {
+  max-height: 36px;
+  height: 36px;
+  width: auto;
+  max-width: 165px;
+  object-fit: contain;
+  display: block;
+  background: transparent;
+}
+
+.fs3d-room-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.10);
+}
+
+.fs3d-room-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fs3d-room-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-page);
+}
+
+.fs3d-room-tab.active {
+  background: var(--brand-green);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(118, 168, 50, 0.32);
+}
+
+.fs3d-room-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.78;
+}
+
+.fs3d-room-tab.active .fs3d-room-tab-dot {
+  opacity: 1;
+}
+
+.fs3d-exit-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  background: rgba(17, 17, 17, 0.88);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 10px 26px rgba(17, 17, 17, 0.20);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fs3d-exit-btn:hover {
+  background: #111111;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(17, 17, 17, 0.28);
+}
+
+/* 3D Bilgi / Önizleme Bandı (Modeli hazırlanan koleksiyonlar için) */
+.fs3d-notice-pill {
+  position: absolute;
+  top: 76px;
+  left: 20px;
+  z-index: 18;
+  max-width: min(460px, calc(100vw - 40px));
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--brand-green-border);
+  border-left: 4px solid var(--brand-green);
+  font-size: 12px;
+  color: var(--text-secondary);
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.10);
+  display: none;
+}
+
+.fs3d-notice-pill.is-visible {
+  display: block;
+}
+
+/* 3D Hotspots Katmanı */
+.fs3d-hotspots-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fs3d-hotspot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+  transition: opacity 0.2s ease;
+}
+
+.fs3d-hotspot.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fs3d-hotspot.is-active {
+  z-index: 5;
+}
+
+.fs3d-hotspot-dot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  color: #111111;
+  border: 2.5px solid var(--brand-green);
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.fs3d-hotspot-dot::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(118, 168, 50, 0.65);
+  animation: fs3dHotspotPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.fs3d-hotspot:hover .fs3d-hotspot-dot,
+.fs3d-hotspot.is-active .fs3d-hotspot-dot {
+  background: var(--brand-green);
+  color: #FFFFFF;
+  transform: scale(1.12);
+}
+
+.fs3d-hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(17, 17, 17, 0.90);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.22);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.fs3d-hotspot:hover .fs3d-hotspot-label,
+.fs3d-hotspot:focus-visible .fs3d-hotspot-label,
+.fs3d-hotspot.is-active .fs3d-hotspot-label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@keyframes fs3dHotspotPulse {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+/* Sağ Yan Ürün Detay Kartı (Hotspot Tıklanınca Açılır) */
+.fs3d-detail-card {
+  position: absolute;
+  top: 84px;
+  right: 20px;
+  z-index: 22;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100vh - 220px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 22px 50px rgba(17, 17, 17, 0.20);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(22px);
+  transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease;
+}
+
+.fs3d-detail-card.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.fs3d-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fs3d-detail-head h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.fs3d-detail-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.fs3d-detail-close:hover {
+  background: var(--text-primary);
+  color: #FFFFFF;
+}
+
+.fs3d-detail-dims-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.fs3d-detail-box-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-green);
+  margin-bottom: 4px;
+}
+
+.fs3d-detail-dims-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.fs3d-detail-specs {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.fs3d-detail-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.fs3d-detail-price {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--brand-green);
+}
+
+.fs3d-detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fs3d-detail-actions .btn {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  width: 100%;
+}
+
+/* Alt Panel — Sadece Ana Kumaş (Kumas_Ana) ve Kombin Kırlent (Kumas_Kombin) */
+.fs3d-bottom-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(1020px, calc(100vw - 28px));
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(17, 17, 17, 0.09);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(17, 17, 17, 0.16);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fs3d-fabric-groups {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fs3d-fabric-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fs3d-fabric-group.is-hidden {
+  display: none;
+}
+
+.fs3d-fabric-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-light);
+}
+
+.fs3d-fabric-divider.is-hidden {
+  display: none;
+}
+
+.fs3d-fabric-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 96px;
+}
+
+.fs3d-fabric-title strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.fs3d-fabric-title span {
+  font-size: 10.5px;
+  color: var(--brand-green);
+  font-weight: 600;
+}
+
+.fs3d-swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.fs3d-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.fs3d-swatch-btn:hover {
+  border-color: var(--brand-green-border);
+  background: #FFFFFF;
+}
+
+.fs3d-swatch-btn.active {
+  border-color: var(--brand-green);
+  background: var(--brand-green-soft);
+  box-shadow: 0 0 0 2px rgba(118, 168, 50, 0.18);
+}
+
+.fs3d-swatch-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 17, 17, 0.18);
+  flex-shrink: 0;
+}
+
+.fs3d-bottom-utils {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fs3d-util-btn {
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.fs3d-util-btn:hover {
+  border-color: var(--brand-green);
+  color: var(--brand-green);
+}
+
+/* Tam Ekran 3D Yükleme Ekranı (Orijinal İnci Home Logosu) */
+.fs3d-preloader {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(250, 249, 246, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.fs3d-preloader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.fs3d-preloader-logo {
+  max-height: 44px;
+  height: 44px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  background: transparent;
+}
+
+@media (max-width: 900px) {
+  .fs3d-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .fs3d-logo-chip {
+    padding: 5px 10px;
+  }
+
+  .fs3d-logo-img {
+    max-height: 28px;
+    height: 28px;
+    width: auto;
+    max-width: 130px;
+  }
+
+  .fs3d-room-tab {
+    padding: 7px 11px;
+    font-size: 11.5px;
+  }
+
+  .fs3d-exit-btn {
+    padding: 8px 13px;
+    font-size: 12px;
+  }
+
+  .fs3d-detail-card {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: 132px;
+    width: auto;
+    max-height: 46vh;
+    padding: 16px;
+    transform: translateY(16px);
+  }
+
+  .fs3d-detail-card.is-open {
+    transform: translateY(0);
+  }
+
+  .fs3d-bottom-bar {
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  .fs3d-fabric-divider {
+    display: none;
+  }
+
+  .fs3d-fabric-groups {
+    gap: 10px;
+  }
+
+  .fs3d-swatches {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .fs3d-swatch-btn span:not(.fs3d-swatch-circle) {
+    font-size: 11px;
+  }
+}

@@ -6,6 +6,10 @@
     {
       "source": "/",
       "destination": "/anasayfa.html"
+    },
+    {
+      "source": "/models/:path*",
+      "destination": "/public/models/:path*"
     }
   ]
 }

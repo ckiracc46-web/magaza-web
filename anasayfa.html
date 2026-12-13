@@ -10,6 +10,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/showroom.css">
+  <link rel="stylesheet" href="assets/css/viewer-3d.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
@@ -19,8 +28,8 @@
 
     <nav class="main-nav" aria-label="Ana Menü">
       <ul>
-        <li><a href="#koleksiyon-1">Koleksiyonlar</a></li>
-        <li><a href="ekol-3d.html">3D Oda Turu</a></li>
+        <li><a href="#koleksiyonlar">Koleksiyonlar</a></li>
+        <li><a href="ekol-3d.html" data-open-3d="oturma">3D Oda Turu</a></li>
         <li><a href="#uyku-setleri">Uyku Merkezi</a></li>
         <li><a href="#siparis-sureci">Sipariş Süreci</a></li>
         <li><a href="#iletisim">İletişim</a></li>
@@ -40,8 +49,8 @@
 </header>
 
 <div class="mobile-menu" id="mobileMenu">
-  <a href="#koleksiyon-1">Koleksiyonlar <span>→</span></a>
-  <a href="ekol-3d.html">3D Oda Turu <span>→</span></a>
+  <a href="#koleksiyonlar">Koleksiyonlar <span>→</span></a>
+  <a href="ekol-3d.html" data-open-3d="oturma">3D Oda Turu <span>→</span></a>
   <a href="#uyku-setleri">Uyku Merkezi <span>→</span></a>
   <a href="#siparis-sureci">Sipariş Süreci <span>→</span></a>
   <a href="#iletisim">İletişim <span>→</span></a>
@@ -59,15 +68,15 @@
       <div class="hero-copy">
         <span class="eyebrow">Evinizin İncisi</span>
         <h1>Yaşam alanlarınıza <span>ferah</span> ve zamansız dokunuşlar.</h1>
-        <p class="hero-lead">İnci Home showroom koleksiyonlarını keşfedin, kumaş ve parça kombinasyonlarınızı belirleyin, tek tıkla A4 müşteri satış teklifinizi oluşturun.</p>
+        <p class="hero-lead">İnci Home showroom koleksiyonlarını keşfedin, tam ekran 3D odalarda kumaş tonlarını canlı deneyin ve tek tıkla A4 müşteri satış teklifinizi oluşturun.</p>
         <div class="hero-cta-row">
-          <a href="#koleksiyon-1" class="btn btn-primary btn-lg">Koleksiyonları Keşfet →</a>
-          <a href="ekol-3d.html" class="btn btn-dark btn-lg">3D Oda Turunu Aç</a>
+          <button type="button" class="btn btn-primary btn-lg" data-open-3d="oturma">3D Oda Turunu Aç</button>
+          <a href="#koleksiyonlar" class="btn btn-dark btn-lg">Koleksiyonları Keşfet →</a>
           <a href="ekol-oturma-urun.html" class="btn btn-secondary btn-lg">Ekol Oturma Grubu</a>
         </div>
         <div class="hero-trust">
-          <span>Kumaş &amp; Renk Konfigüratörü</span>
-          <span>Peşin ve Taksitli Fiyat Şeffaflığı</span>
+          <span>Tam Ekran 3D Oda &amp; Bilgi Noktaları</span>
+          <span>Canlı Kumaş Konfigüratörü</span>
           <span>Tek Tıkla A4 Satış PDF'i</span>
         </div>
       </div>
@@ -78,10 +87,10 @@
         </div>
         <div class="hero-card-caption">
           <div>
-            <strong>Ekol Oturma Grubu</strong>
-            <small>9 farklı kumaş seçeneği · Anlık teklif PDF'i</small>
+            <strong>Ekol Oturma Odası</strong>
+            <small>Tam ekran 3D tur · Canlı kumaş &amp; ürün detay noktaları</small>
           </div>
-          <a href="ekol-oturma-urun.html" class="btn btn-primary btn-sm">İncele →</a>
+          <button type="button" class="btn btn-primary btn-sm" data-open-3d="oturma">3D Gör</button>
         </div>
       </div>
     </div>
@@ -92,25 +101,26 @@
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="eyebrow">Oturma Grupları &amp; Koleksiyonlar</span>
-          <h2>Altı farklı karakter, tek bir showroom anlayışı</h2>
-          <p>Her koleksiyon kendi malzeme dilini, kumaş kartelasını ve mekân kurgusunu taşır. Oturma grubu fiyatlarını inceleyebilir veya ilgili koleksiyona geçebilirsiniz.</p>
+          <span class="eyebrow">Koleksiyonlar Vitrini</span>
+          <h2>Özgün koleksiyonlar, tam ekran 3D showroom deneyimi</h2>
+          <p>Her koleksiyon kartından tam ekran 3D odaya geçebilir ya da parça listesi, ölçü ve kumaş seçeneklerini anında inceleyebilirsiniz.</p>
         </div>
       </div>
 
       <div class="collections-grid">
-        <!-- Koleksiyon I: Ekol -->
+        <!-- Koleksiyon I: Ekol Oturma Odası -->
         <article class="showroom-card" id="koleksiyon-1" data-collection-card="ekol-oturma">
           <div class="card-media">
             <span class="card-badge-num">Koleksiyon I</span>
-            <img src="ekol.jpg" data-original-src="ekol.jpg" alt="Ekol Koleksiyonu" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Ekol Koleksiyonu')">
+            <span class="card-badge-3d">3D Hazır</span>
+            <img src="ekol.jpg" data-original-src="ekol.jpg" alt="Ekol Oturma Odası" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Ekol Oturma Odası')">
           </div>
           <div class="card-body">
             <div class="card-top-row">
-              <h3 class="card-title">Ekol</h3>
+              <h3 class="card-title">Ekol Oturma Odası</h3>
               <span class="price-pill" data-card-team>3 + 3 + 1 + 1 Takım</span>
             </div>
-            <p class="card-desc">Görkem, asalet ve sıcak krem hatların asil mimariyle buluşması.</p>
+            <p class="card-desc">Görkem, asalet ve sıcak krem hatların asil mimariyle buluşması; canlı kumaş konfigüratörü ve 4 parça 3D bilgi noktası.</p>
             <div class="card-meta-bar">
               <div class="card-price-wrap">
                 <span class="card-price-label">Oturma Grubu Peşin</span>
@@ -119,8 +129,35 @@
               <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
             </div>
             <div class="card-actions">
-              <a class="btn btn-primary" href="ekol.html">Koleksiyonu İncele →</a>
-              <a class="btn btn-secondary" href="ekol-oturma-urun.html">Oturma Grubu</a>
+              <button type="button" class="btn btn-primary" data-open-3d="oturma">3D Gör</button>
+              <button type="button" class="btn btn-secondary" data-open-detail="ekol-oturma">Ürünü İncele</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Koleksiyon I-B: Ekol Yemek Odası -->
+        <article class="showroom-card" id="koleksiyon-ekol-yemek">
+          <div class="card-media">
+            <span class="card-badge-num">Koleksiyon I · Yemek</span>
+            <span class="card-badge-3d">3D Hazır</span>
+            <img src="public/images/ekol-yemek-kapak.png" data-original-src="public/images/ekol-yemek-kapak.png" alt="Ekol Yemek Odası" loading="lazy" onerror="window.InciUI.handleImageError(this, 'Ekol Yemek Odası', 'ekol.jpg')">
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <h3 class="card-title">Ekol Yemek Odası</h3>
+              <span class="price-pill">Masa + 6 Sandalye + Konsol</span>
+            </div>
+            <p class="card-desc">Krem lake ve füme bronz detayların zarif dengesi; masa, 6 sandalye ve organik aynalı konsol ile tam ekran 3D yemek odası.</p>
+            <div class="card-meta-bar">
+              <div class="card-price-wrap">
+                <span class="card-price-label">Yemek Odası Takım</span>
+                <span class="card-price-value">102.500 ₺</span>
+              </div>
+              <span class="card-price-installment">9 Taksit imkânı</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-primary" data-open-3d="yemek">3D Gör</button>
+              <button type="button" class="btn btn-secondary" data-open-detail="ekol-yemek">Ürünü İncele</button>
             </div>
           </div>
         </article>
@@ -145,8 +182,8 @@
               <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
             </div>
             <div class="card-actions">
-              <a class="btn btn-primary" href="okyanus.html">Koleksiyonu İncele →</a>
-              <a class="btn btn-secondary" href="urun-detay.html?urun=okyanus-oturma">Oturma Grubu</a>
+              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Okyanus 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
+              <button type="button" class="btn btn-secondary" data-open-detail="okyanus-oturma">Ürünü İncele</button>
             </div>
           </div>
         </article>
@@ -171,8 +208,8 @@
               <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
             </div>
             <div class="card-actions">
-              <a class="btn btn-primary" href="pirlanta.html">Koleksiyonu İncele →</a>
-              <a class="btn btn-secondary" href="urun-detay.html?urun=pirlanta-oturma">Oturma Grubu</a>
+              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Pırlanta 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
+              <button type="button" class="btn btn-secondary" data-open-detail="pirlanta-oturma">Ürünü İncele</button>
             </div>
           </div>
         </article>
@@ -197,8 +234,8 @@
               <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
             </div>
             <div class="card-actions">
-              <a class="btn btn-primary" href="alyans.html">Koleksiyonu İncele →</a>
-              <a class="btn btn-secondary" href="urun-detay.html?urun=alyans-oturma">Oturma Grubu</a>
+              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Alyans 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
+              <button type="button" class="btn btn-secondary" data-open-detail="alyans-oturma">Ürünü İncele</button>
             </div>
           </div>
         </article>
@@ -223,8 +260,8 @@
               <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
             </div>
             <div class="card-actions">
-              <a class="btn btn-primary" href="yildiz.html">Koleksiyonu İncele →</a>
-              <a class="btn btn-secondary" href="urun-detay.html?urun=yildiz-oturma">Oturma Grubu</a>
+              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Yıldız 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
+              <button type="button" class="btn btn-secondary" data-open-detail="yildiz-oturma">Ürünü İncele</button>
             </div>
           </div>
         </article>
@@ -249,8 +286,8 @@
               <span class="card-price-installment" data-card-inst>9 Taksit imkânı</span>
             </div>
             <div class="card-actions">
-              <a class="btn btn-primary" href="atlas.html">Koleksiyonu İncele →</a>
-              <a class="btn btn-secondary" href="urun-detay.html?urun=atlas-oturma">Oturma Grubu</a>
+              <button type="button" class="btn btn-primary" data-open-3d="oturma" data-open-3d-notice="Atlas 3D sahnesi hazırlanıyor — şu an Ekol 3D showroom deneyimini tam ekran inceleyebilirsiniz.">3D Gör</button>
+              <button type="button" class="btn btn-secondary" data-open-detail="atlas-oturma">Ürünü İncele</button>
             </div>
           </div>
         </article>
@@ -324,6 +361,40 @@
   </section>
 </main>
 
+<!-- KOLEKSİYON DETAY MODALI ("Ürünü İncele") -->
+<div class="detail-modal-backdrop" id="collectionDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+  <div class="detail-modal-card">
+    <div class="detail-modal-header">
+      <div>
+        <span class="eyebrow" id="detailModalEyebrow">Koleksiyon Detayı</span>
+        <h3 id="detailModalTitle">Koleksiyon</h3>
+        <p id="detailModalDesc"></p>
+      </div>
+      <button type="button" class="drawer-close" id="detailModalCloseBtn" aria-label="Kapat">×</button>
+    </div>
+    <div class="detail-modal-body">
+      <div>
+        <div class="fs3d-detail-box-label" style="margin-bottom:10px;">Parça Listesi &amp; Ölçü Bilgileri</div>
+        <div class="detail-pieces-list" id="detailModalPieces"></div>
+      </div>
+      <div>
+        <div class="fs3d-detail-box-label" style="margin-bottom:10px;">Kumaş Seçenekleri</div>
+        <div class="detail-fabrics-grid" id="detailModalFabrics"></div>
+      </div>
+    </div>
+    <div class="detail-modal-footer">
+      <div>
+        <div class="card-price-label">Peşin Takım Fiyatı</div>
+        <div class="card-price-value" id="detailModalPrice">—</div>
+      </div>
+      <div class="detail-modal-actions">
+        <button type="button" class="btn btn-primary" id="detailModalOpen3dBtn">3D Odada Gör</button>
+        <a href="ekol-oturma-urun.html" class="btn btn-secondary" id="detailModalPageLink">Detay Sayfası &amp; PDF →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <footer class="site-footer" id="iletisim">
   <div class="container">
     <div class="footer-top">
@@ -340,8 +411,8 @@
         </div>
         <div class="footer-col">
           <h4>Keşfet</h4>
-          <a href="#koleksiyon-1">Koleksiyonlar</a>
-          <a href="ekol-3d.html">3D Oda Turu</a>
+          <a href="#koleksiyonlar">Koleksiyonlar</a>
+          <a href="ekol-3d.html" data-open-3d="oturma">3D Oda Turu</a>
           <a href="ekol-oturma-urun.html">Ekol Oturma Grubu</a>
           <a href="uyku-merkezi.html">Uyku Merkezi</a>
         </div>
@@ -363,10 +434,12 @@
 <script src="data/products.js"></script>
 <script src="assets/js/showroom-ui.js"></script>
 <script src="assets/js/pdf-generator.js"></script>
+<script type="module" src="assets/js/fullscreen-3d-showroom.js"></script>
 <script>
-  // Ana sayfa vitrin kartlarındaki fiyatları merkezi products.js verisinden senkronize et
   document.addEventListener('DOMContentLoaded', function () {
     if (!window.INCI_CATALOG || !window.InciUI) return;
+
+    // 1) Ana sayfa kart fiyatlarını merkezi products.js verisinden senkronize et
     document.querySelectorAll('[data-collection-card]').forEach(function (card) {
       var prodId = card.getAttribute('data-collection-card');
       var product = window.INCI_CATALOG.getProductById(prodId);
@@ -380,6 +453,137 @@
         var inst9 = window.InciUI.calcInstallmentPlan(product.pricing.cashPrice, 9);
         instEl.textContent = '9 Taksit: ' + window.InciUI.formatTRY(inst9.monthly) + ' / ay';
       }
+    });
+
+    // 2) "Ürünü İncele" detay modal verileri (parça listesi, ölçüler ve kumaş seçenekleri)
+    var COLLECTION_DETAILS = {
+      'ekol-oturma': {
+        eyebrow: 'Koleksiyon I · 3D Hazır',
+        title: 'Ekol Oturma Odası',
+        desc: 'Görkem, asalet ve sıcak krem hatların modern-klasik mimariyle buluştuğu 3+3+1+1 oturma kurgusu.',
+        cashPrice: 89500,
+        room3d: 'oturma',
+        pageUrl: 'ekol-oturma-urun.html',
+        pieces: [
+          { name: "Ekol 3'lü Kanepe", dims: '235 × 98 × 80 cm', price: 31500, mat: 'Gürgen iskelet, 35 DNS HR sünger, silinebilir dokuma kumaş ve ceviz baza.' },
+          { name: 'Ekol Berjer', dims: '92 × 88 × 82 cm', price: 13250, mat: 'Kavisli ergonomik sırt kabuğu, dokuma kumaş döşeme ve ceviz ayaklar.' },
+          { name: 'Ekol Orta Sehpa', dims: '120 × 72 × 42 cm', price: 11900, mat: 'İpek mat krem lake üst tabla, ceviz bordür ve tornalı ceviz ayaklar.' },
+          { name: 'Ekol Zigon Sehpa (3\'lü)', dims: '58×42×56 · 46×38×49 · 35×34×42 cm', price: 7450, mat: 'İç içe geçmeli 3 kademeli krem lake ve ceviz ayak seti.' }
+        ]
+      },
+      'ekol-yemek': {
+        eyebrow: 'Koleksiyon I · Yemek Odası · 3D Hazır',
+        title: 'Ekol Yemek Odası',
+        desc: 'İpek mat krem lake yüzeyler, füme bronz detaylar ve ceviz ayaklı yemek sandalyeleriyle eksiksiz yemek alanı.',
+        cashPrice: 102500,
+        room3d: 'yemek',
+        pageUrl: 'ekol.html#yemek',
+        pieces: [
+          { name: 'Ekol Yemek Masası', dims: '205 × 98 × 77 cm', price: 34500, mat: 'Krem lake üst tabla, füme bronz orta panel ve sabit bronz-ahşap ayak.' },
+          { name: 'Ekol Yemek Sandalyesi (6 Adet)', dims: '56 × 56 × 79 cm (Oturum: 46 cm)', price: 5850, mat: 'Yarım ay kavisli sırt, silinebilir kumaş döşeme ve masif ceviz ayaklar.' },
+          { name: 'Ekol Konsol & Ayna', dims: 'Konsol: 210 × 48 × 82 cm · Ayna: 95 × 4 × 105 cm', price: 32900, mat: 'Yuvarlatılmış krem lake gövde, füme bronz üst tabla ve madalyonlu ayna.' }
+        ]
+      }
+    };
+
+    var modal = document.getElementById('collectionDetailModal');
+    var closeBtn = document.getElementById('detailModalCloseBtn');
+    var open3dBtn = document.getElementById('detailModalOpen3dBtn');
+    var activeModalRoom3d = 'oturma';
+    var activeModalNotice = '';
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.remove('is-open');
+    }
+
+    function openDetailModal(key) {
+      if (!modal) return;
+      var data = COLLECTION_DETAILS[key];
+      if (!data) {
+        var prod = window.INCI_CATALOG.getProductById(key);
+        if (!prod) return;
+        data = {
+          eyebrow: prod.collectionNumber + ' · ' + prod.collectionName,
+          title: prod.title,
+          desc: prod.shortDescription,
+          cashPrice: prod.pricing.cashPrice,
+          room3d: 'oturma',
+          notice: prod.collectionName + ' 3D modeli hazırlanıyor — şimdilik Ekol 3D showroom deneyimini inceleyebilirsiniz.',
+          pageUrl: prod.detailUrl || prod.collectionUrl || 'anasayfa.html',
+          pieces: (prod.modules || []).map(function (m) {
+            var estDims = /berjer/i.test(m.name)
+              ? '90 × 86 × 82 cm (Standart Berjer)'
+              : '230 × 96 × 80 cm (Standart 3\'lü Kanepe)';
+            return {
+              name: m.name + (m.defaultQty > 1 ? ' (×' + m.defaultQty + ')' : ''),
+              dims: estDims,
+              price: m.cashPrice,
+              mat: 'Fırınlanmış gürgen iskelet, yüksek konforlu sünger ve 9 renk silinebilir kumaş seçeneği.'
+            };
+          })
+        };
+      }
+
+      activeModalRoom3d = data.room3d || 'oturma';
+      activeModalNotice = data.notice || '';
+
+      document.getElementById('detailModalEyebrow').textContent = data.eyebrow;
+      document.getElementById('detailModalTitle').textContent = data.title;
+      document.getElementById('detailModalDesc').textContent = data.desc;
+      document.getElementById('detailModalPrice').textContent = window.InciUI.formatTRY(data.cashPrice);
+      document.getElementById('detailModalPageLink').setAttribute('href', data.pageUrl);
+
+      document.getElementById('detailModalPieces').innerHTML = data.pieces.map(function (p) {
+        return (
+          '<div class="detail-piece-row">' +
+            '<div class="detail-piece-top">' +
+              '<strong>' + p.name + '</strong>' +
+              '<span class="detail-piece-price">' + window.InciUI.formatTRY(p.price) + '</span>' +
+            '</div>' +
+            '<div class="detail-piece-dims">Ölçü: ' + p.dims + '</div>' +
+            '<div class="detail-piece-mat">' + p.mat + '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      var fabricsObj = window.INCI_CATALOG.fabrics || {};
+      document.getElementById('detailModalFabrics').innerHTML = Object.keys(fabricsObj).map(function (k) {
+        var f = fabricsObj[k];
+        return (
+          '<div class="detail-fabric-chip">' +
+            '<span class="detail-fabric-dot" style="background-color:' + f.colorHex + ';"></span>' +
+            '<span>' + f.code + '</span>' +
+          '</div>'
+        );
+      }).join('');
+
+      modal.classList.add('is-open');
+    }
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-open-detail]');
+      if (!btn) return;
+      e.preventDefault();
+      openDetailModal(btn.getAttribute('data-open-detail'));
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+    }
+    if (open3dBtn) {
+      open3dBtn.addEventListener('click', function () {
+        closeModal();
+        if (window.InciFullscreen3D) {
+          window.InciFullscreen3D.open(activeModalRoom3d, activeModalNotice ? { notice: activeModalNotice } : {});
+        }
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) closeModal();
     });
   });
 </script>
